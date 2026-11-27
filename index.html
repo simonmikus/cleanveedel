@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clean Veedel</title>
+<meta name="description" content="Müll in Köln melden und selbst beseitigen. Die Heatmap zeigt, wo am meisten liegt.">
+<meta name="theme-color" content="#c8001a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --red: #c8001a;
+    --red-dark: #9e0014;
+    --ink: #1d1d1f;
+    --muted: #6b6b70;
+    --bg: #ffffff;
+    --line: #e6e6e8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+
+  .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: var(--red); color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+  .bar h1 { margin: 0; font-size: 22px; letter-spacing: .5px; font-weight: 800; }
+  .bar h1 span { font-weight: 400; }
+  .bar p { margin: 0; font-size: 13px; opacity: .9; font-style: italic; }
+  .lang { background: #fff; color: var(--red); border: 0; border-radius: 999px;
+    padding: 6px 12px; font-weight: 700; font-size: 14px; }
+
+  #map { position: fixed; inset: 0; z-index: 1; }
+
+  .count { position: fixed; top: calc(76px + env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%); z-index: 900; background: #fff; border-radius: 999px;
+    padding: 6px 14px; font-size: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.15); white-space: nowrap; }
+
+  .fab { position: fixed; z-index: 900; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom));
+    background: var(--red); color: #fff; border: 0; border-radius: 999px;
+    padding: 16px 24px; font-size: 18px; font-weight: 700;
+    box-shadow: 0 6px 20px rgba(200,0,26,.4); }
+  .fab:active { background: var(--red-dark); }
+
+  .sheet { position: fixed; z-index: 1100; left: 0; right: 0; bottom: 0;
+    max-height: 58vh; overflow-y: auto; background: #fff;
+    border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -6px 30px rgba(0,0,0,.2);
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .sheet h2 { margin: 0 0 4px; font-size: 20px; }
+  .sheet .hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .pos { margin: 8px 0 12px; font-size: 14px; color: var(--muted); min-height: 1.2em; }
+  .pos.ok { color: #0a7a33; font-weight: 600; }
+  .cats { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cats label { border: 2px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 15px; }
+  .cats input { position: absolute; opacity: 0; pointer-events: none; }
+  .cats label:has(input:checked) { border-color: var(--red); background: #fff1f2; color: var(--red); font-weight: 600; }
+  textarea { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 10px;
+    font: inherit; resize: vertical; margin-bottom: 12px; }
+  textarea:focus { outline: none; border-color: var(--red); }
+  .msg { min-height: 1.2em; margin: 8px 0; font-size: 15px; }
+  .msg.err { color: var(--red); }
+  .msg.ok { color: #0a7a33; font-weight: 600; }
+  .row { display: flex; gap: 10px; }
+  .row button { flex: 1; padding: 14px; border-radius: 12px; border: 0; font-weight: 700; }
+  .primary { background: var(--red); color: #fff; }
+  .primary:disabled { opacity: .5; }
+  .ghost { background: #f2f2f4; color: var(--ink); }
+  .locate { width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--line);
+    background: #fff; font-weight: 600; }
+
+  .leaflet-popup-content { font-size: 14px; }
+  @media (min-width: 720px) {
+    .sheet { left: auto; right: 16px; bottom: 16px; width: 380px; border-radius: var(--radius); max-height: 80vh; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div>
+    <h1>Clean <span>Veedel</span></h1>
+    <p data-i18n="slogan"></p>
+  </div>
+  <button id="lang" class="lang" type="button" aria-label="Sprache wechseln / switch language">EN</button>
+</header>
+
+<div id="map" role="application" aria-label="Karte"></div>
+<div id="count" class="count" aria-live="polite"></div>
+<button id="fab" class="fab" type="button" data-i18n="report"></button>
+
+<section id="sheet" class="sheet" hidden role="dialog" aria-labelledby="sheetTitle">
+  <h2 id="sheetTitle" data-i18n="report"></h2>
+  <p class="hint" data-i18n="pick"></p>
+  <button id="locate" class="locate" type="button" data-i18n="locate"></button>
+  <p id="pos" class="pos"></p>
+  <form id="form" novalidate>
+    <fieldset id="cats" class="cats"></fieldset>
+    <textarea id="desc" maxlength="500" rows="2"></textarea>
+    <div id="ts"></div>
+    <p id="msg" class="msg" role="status"></p>
+    <div class="row">
+      <button id="cancel" class="ghost" type="button" data-i18n="cancel"></button>
+      <button id="send" class="primary" type="submit" data-i18n="send"></button>
+    </div>
+  </form>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script>
+"use strict";
+
+// Öffentliche Werte. Geheime Schlüssel gehören NIE in diese Datei.
+const CFG = {
+  url: "https://ifnouiasuwgcgjztgcrb.supabase.co",
+  key: "sb_publishable_DvQyYZBhYNmFQ4N99mSPpg_WU5LL071",
+  turnstileSiteKey: "0x4AAAAAAGV2JV4cDfDnco4k"
+};
+const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
+const CATEGORIES = ["kleinmuell", "sperrmuell", "glas", "sonstiges"];
+
+const T = {
+  de: {
+    slogan: "Sauber dein Veedel werden wird.",
+    report: "Müll melden",
+    pick: "Tippe auf die Karte, wo der Müll liegt, oder nutze deinen Standort.",
+    locate: "📍 Mein Standort",
+    locating: "Standort wird gesucht …",
+    posSet: "✓ Stelle gewählt",
+    noPos: "Bitte wähle zuerst die Stelle auf der Karte.",
+    noCat: "Bitte wähle aus, was dort liegt.",
+    desc: "Was liegt da? (optional)",
+    send: "Melden",
+    sending: "Wird gesendet …",
+    cancel: "Abbrechen",
+    thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
+    outside: "Diese Stelle liegt nicht in Köln.",
+    duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet.",
+    captcha: "Der Spamschutz hat nicht geklappt. Bitte warte kurz und versuch es nochmal.",
+    noCaptcha: "Der Spamschutz lädt noch. Bitte einen Moment warten.",
+    geoErr: "Dein Standort konnte nicht ermittelt werden. Tippe stattdessen auf die Karte.",
+    error: "Das hat nicht geklappt. Bitte versuch es später nochmal.",
+    loadErr: "Meldungen konnten nicht geladen werden.",
+    count: "{n} offene Meldungen",
+    count1: "1 offene Meldung",
+    count0: "Noch keine Meldungen. Sei die erste Person!",
+    reported: "Gemeldet am",
+    cat_kleinmuell: "Kleinmüll", cat_sperrmuell: "Sperrmüll", cat_glas: "Glas", cat_sonstiges: "Sonstiges"
+  },
+  en: {
+    slogan: "Clean your Veedel, you will.",
+    report: "Report litter",
+    pick: "Tap the map where the litter is, or use your location.",
+    locate: "📍 My location",
+    locating: "Finding your location …",
+    posSet: "✓ Spot selected",
+    noPos: "Please choose the spot on the map first.",
+    noCat: "Please choose what is there.",
+    desc: "What is there? (optional)",
+    send: "Report",
+    sending: "Sending …",
+    cancel: "Cancel",
+    thanks: "Thanks! Your report is now on the map.",
+    outside: "This spot is not in Cologne.",
+    duplicate: "Litter was already reported here in the last 24 hours.",
+    captcha: "Spam protection failed. Please wait a moment and try again.",
+    noCaptcha: "Spam protection is still loading. Please wait a moment.",
+    geoErr: "Your location could not be found. Tap the map instead.",
+    error: "That did not work. Please try again later.",
+    loadErr: "Reports could not be loaded.",
+    count: "{n} open reports",
+    count1: "1 open report",
+    count0: "No reports yet. Be the first!",
+    reported: "Reported on",
+    cat_kleinmuell: "Small litter", cat_sperrmuell: "Bulky waste", cat_glas: "Glass", cat_sonstiges: "Other"
+  }
+};
+
+let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
+const t = (k) => T[lang][k];
+const $ = (id) => document.getElementById(id);
+
+// ---------- Karte ----------
+const map = L.map("map", { zoomControl: false }).setView([50.9375, 6.9603], 12);
+L.control.zoom({ position: "bottomleft" }).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+map.setMaxBounds([[50.75, 6.65], [51.17, 7.30]]);
+map.setMinZoom(11);
+
+const heat = L.heatLayer([], {
+  radius: 28, blur: 22, maxZoom: 16,
+  gradient: { 0.3: "#ffd6d9", 0.6: "#ff6b75", 1.0: "#c8001a" }
+}).addTo(map);
+const dots = L.layerGroup();
+let reports = [];
+
+function popupFor(r) {
+  const el = document.createElement("div");
+  const b = document.createElement("strong");
+  b.textContent = t("cat_" + r.category) || r.category;
+  const d = document.createElement("div");
+  d.textContent = t("reported") + " " + new Date(r.created_at).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
+  el.append(b, d);
+  return el;
+}
+
+function draw() {
+  heat.setLatLngs(reports.map((r) => [r.lat, r.lng, 1]));
+  dots.clearLayers();
+  for (const r of reports) {
+    L.circleMarker([r.lat, r.lng], {
+      radius: 7, color: "#fff", weight: 2, fillColor: "#c8001a", fillOpacity: 1
+    }).bindPopup(() => popupFor(r)).addTo(dots);
+  }
+  updateCount();
+}
+
+function toggleDots() {
+  if (map.getZoom() >= 15) map.addLayer(dots); else map.removeLayer(dots);
+}
+map.on("zoomend", toggleDots);
+
+function updateCount() {
+  const n = reports.length;
+  $("count").textContent = n === 0 ? t("count0") : n === 1 ? t("count1") : t("count").replace("{n}", n);
+}
+
+async function loadReports() {
+  try {
+    const res = await fetch(
+      CFG.url + "/rest/v1/reports?select=id,lat,lng,category,created_at&status=eq.open&order=created_at.desc&limit=5000",
+      { headers: { apikey: CFG.key } }
+    );
+    if (!res.ok) throw new Error(res.status);
+    reports = await res.json();
+    draw();
+  } catch (e) {
+    $("count").textContent = t("loadErr");
+  }
+}
+
+// ---------- Melden ----------
+let picking = false;
+let pos = null;
+let pin = null;
+let tsWidget = null;
+let tsToken = null;
+
+function inKoeln(p) {
+  return p.lat >= KOELN.minLat && p.lat <= KOELN.maxLat && p.lng >= KOELN.minLng && p.lng <= KOELN.maxLng;
+}
+
+function setMsg(text, kind) {
+  const m = $("msg");
+  m.textContent = text || "";
+  m.className = "msg" + (kind ? " " + kind : "");
+}
+
+function setPos(latlng) {
+  const p = { lat: latlng.lat, lng: latlng.lng };
+  if (!inKoeln(p)) { setMsg(t("outside"), "err"); return; }
+  pos = p;
+  if (pin) pin.setLatLng(latlng);
+  else {
+    pin = L.marker(latlng, { draggable: true }).addTo(map);
+    pin.on("dragend", () => setPos(pin.getLatLng()));
+  }
+  $("pos").textContent = t("posSet");
+  $("pos").className = "pos ok";
+  setMsg("");
+}
+
+map.on("click", (e) => { if (picking) setPos(e.latlng); });
+
+function renderCats() {
+  const box = $("cats");
+  const chosen = box.querySelector("input:checked")?.value;
+  box.innerHTML = "";
+  for (const c of CATEGORIES) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio"; input.name = "cat"; input.value = c;
+    if (c === chosen) input.checked = true;
+    label.append(input, document.createTextNode(t("cat_" + c)));
+    box.append(label);
+  }
+}
+
+function renderTurnstile() {
+  if (!window.turnstile) { setTimeout(renderTurnstile, 300); return; }
+  if (tsWidget !== null) { turnstile.reset(tsWidget); tsToken = null; return; }
+  tsWidget = turnstile.render("#ts", {
+    sitekey: CFG.turnstileSiteKey,
+    language: lang,
+    callback: (tok) => { tsToken = tok; },
+    "expired-callback": () => { tsToken = null; },
+    "error-callback": () => { tsToken = null; }
+  });
+}
+
+function openSheet() {
+  picking = true;
+  $("sheet").hidden = false;
+  $("fab").hidden = true;
+  $("pos").textContent = "";
+  $("pos").className = "pos";
+  setMsg("");
+  renderTurnstile();
+}
+
+function closeSheet() {
+  picking = false;
+  pos = null;
+  if (pin) { map.removeLayer(pin); pin = null; }
+  $("form").reset();
+  $("sheet").hidden = true;
+  $("fab").hidden = false;
+}
+
+$("fab").addEventListener("click", openSheet);
+$("cancel").addEventListener("click", closeSheet);
+
+$("locate").addEventListener("click", () => {
+  if (!navigator.geolocation) { setMsg(t("geoErr"), "err"); return; }
+  $("pos").textContent = t("locating");
+  navigator.geolocation.getCurrentPosition(
+    (g) => {
+      const ll = L.latLng(g.coords.latitude, g.coords.longitude);
+      setPos(ll);
+      if (pos) map.setView(ll, 17);
+    },
+    () => { $("pos").textContent = ""; setMsg(t("geoErr"), "err"); },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const category = $("cats").querySelector("input:checked")?.value;
+  if (!pos) { setMsg(t("noPos"), "err"); return; }
+  if (!category) { setMsg(t("noCat"), "err"); return; }
+  if (!tsToken) { setMsg(t("noCaptcha"), "err"); return; }
+
+  const send = $("send");
+  send.disabled = true;
+  setMsg(t("sending"));
+  try {
+    const res = await fetch(CFG.url + "/functions/v1/submit-report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CFG.key },
+      body: JSON.stringify({
+        lat: pos.lat, lng: pos.lng, category,
+        description: $("desc").value.trim() || null,
+        token: tsToken
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 201 && data.report) {
+      reports.unshift(data.report);
+      draw();
+      setMsg(t("thanks"), "ok");
+      setTimeout(closeSheet, 1600);
+    } else if (res.status === 409) {
+      setMsg(t("duplicate"), "err");
+    } else if (res.status === 403) {
+      setMsg(t("captcha"), "err");
+    } else if (res.status === 422 && data.error === "outside") {
+      setMsg(t("outside"), "err");
+    } else {
+      setMsg(t("error"), "err");
+    }
+  } catch (err) {
+    setMsg(t("error"), "err");
+  } finally {
+    send.disabled = false;
+    if (window.turnstile && tsWidget !== null) { turnstile.reset(tsWidget); tsToken = null; }
+  }
+});
+
+// ---------- Sprache ----------
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $("desc").placeholder = t("desc");
+  $("lang").textContent = lang === "de" ? "EN" : "DE";
+  renderCats();
+  updateCount();
+}
+$("lang").addEventListener("click", () => { lang = lang === "de" ? "en" : "de"; applyLang(); });
+
+applyLang();
+toggleDots();
+loadReports();
+</script>
+</body>
+</html>
