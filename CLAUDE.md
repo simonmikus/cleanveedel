@@ -31,7 +31,7 @@ Aktiv = mindestens eine bestätigte Beseitigung im Monat.
 * Supabase Project URL: https://ifnouiasuwgcgjztgcrb.supabase.co
 * Supabase Publishable Key: sb\_publishable\_DvQyYZBhYNmFQ4N99mSPpg\_WU5LL071
 * Turnstile Site Key: 0x4AAAAAAGV2JV4cDfDnco4k
-* Website: https://simonmikus.github.io/cleanveedel/ (später https://cleanveedel.de)
+* Website: https://cleanveedel.de
 
 ## NIE ins Repo
 
