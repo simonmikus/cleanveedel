@@ -54,7 +54,7 @@ Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migr
 
 
 
-1. Meldefluss mit Simon auf dem Handy testen, Fehler beheben.
+1. Meldefluss auf dem Desktop prüfen, Fehler beheben.
 2. Punkte-Logik nach Simons Entscheidung umbauen (ersetzt die manuelle Bestätigung `verified`):
 
    * Punkte nur für das Beseitigen von Meldungen anderer Personen.
@@ -64,5 +64,4 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
 bevor gebaut wird (Kosten unter 5 €/Monat beachten).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
 4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
-5. Eigene Domain verbinden (CNAME-Datei, DNS, HTTPS erzwingen).
 
