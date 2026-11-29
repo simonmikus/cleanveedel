@@ -3,111 +3,442 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clean Veedel</title>
-<meta name="description" content="Müll in Köln melden und selbst beseitigen. Die Heatmap zeigt, wo am meisten liegt.">
-<meta name="theme-color" content="#c8001a">
+<title>Clean Veedel – Müll in Köln melden und wegräumen</title>
+<meta name="description" content="Mitmach-Karte für Köln: Müll melden, wegräumen und sehen, welches Veedel am meisten aufräumt.">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
+  /* Schriften: Montserrat und Inter werden später als Dateien im Repo gehostet (nie von Google).
+     Bis dahin greift die Systemschrift. */
   :root {
-    --red: #c8001a;
-    --red-dark: #9e0014;
-    --ink: #1d1d1f;
-    --muted: #6b6b70;
-    --bg: #ffffff;
-    --line: #e6e6e8;
-    --radius: 16px;
+    --red: #C8102E; --red-dark: #8F0B21;
+    --ink: #1A1A1A; --text: #3D3935; --muted: #5A5550; --soft: #6B6560;
+    --line: #E5E1DC; --line2: #EFEBE6; --input: #D6D1CB; --sand: #F6F3EF;
+    --green: #1E7F4F; --gray: #6B7280; --depot: #B45309;
+    --lila: #7A3FB0; --lila-bg: #F0E9F7; --lila-ink: #4B2370; --pill-gray: #F1EFED;
+    --head-h: 113px;
+    --brand: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
-    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  button { font: inherit; cursor: pointer; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--head-h); }
+  body { margin: 0; background: #fff; color: var(--ink);
+    font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--red); } a:hover { color: var(--red-dark); }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  h1, h2, h3 { font-family: var(--brand); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  [hidden] { display: none !important; }
 
-  .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-    background: var(--red); color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
-  .bar h1 { margin: 0; font-size: 22px; letter-spacing: .5px; font-weight: 800; }
-  .bar h1 span { font-weight: 400; }
-  .bar h1 { white-space: nowrap; }
-  .bar h1 small { font-size: 12px; font-weight: 400; letter-spacing: 0; opacity: .85; }
-  .bar p { margin: 0; font-size: 13px; opacity: .9; font-style: italic; }
-  .lang { background: #fff; color: var(--red); border: 0; border-radius: 999px;
-    padding: 6px 12px; font-weight: 700; font-size: 14px; }
+  /* ---------- Kopfzeile ---------- */
+  .site { position: sticky; top: 0; z-index: 1000; background: #fff; border-bottom: 1px solid var(--line);
+    overflow: hidden; max-height: 200px; transition: max-height .3s; padding-top: env(safe-area-inset-top); }
+  .head { display: flex; align-items: center; gap: 24px; height: 68px; }
+  .brand { text-decoration: none; font-family: var(--brand); font-size: 24px; letter-spacing: .01em; white-space: nowrap; }
+  .brand .w1 { font-weight: 300; color: var(--text); }
+  .brand .w2 { font-weight: 500; color: var(--red); }
+  .test { font-size: 12px; color: var(--muted); margin-left: 6px; font-family: Inter, system-ui, sans-serif; letter-spacing: 0; }
+  .nav { display: flex; align-items: center; gap: 24px; flex: 1; }
+  .nav .links { display: flex; gap: 22px; flex: 1; flex-wrap: wrap; }
+  .nav .links a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+  .nav .links a:hover { color: var(--red); }
+  .nav-foot { display: flex; align-items: center; gap: 16px; flex-direction: row-reverse; }
+  .lang { background: none; border: 0; font-size: 14px; color: var(--muted); padding: 8px 4px; white-space: nowrap; }
+  .lang b { color: var(--ink); }
+  .login { height: 44px; padding: 0 20px; border-radius: 22px; border: 2px solid var(--ink); background: #fff;
+    font-weight: 600; font-size: 15px; }
+  .burger { display: none; width: 48px; height: 48px; border: 0; background: none; margin-left: auto;
+    align-items: center; justify-content: center; }
 
-  #map { position: fixed; inset: 0; z-index: 1; }
+  .pills { border-top: 1px solid var(--line2); }
+  .pills .wrap { display: flex; gap: 10px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+  .pill { height: 40px; padding: 0 14px 0 18px; border-radius: 20px; border: 0; font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.06); transition: transform .15s, box-shadow .15s; }
+  .pill:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+  .pill .dot { width: 8px; height: 8px; border-radius: 4px; flex: none; }
+  .pill svg { opacity: .8; margin-left: 2px; }
+  .pill.clean { background: var(--green); color: #fff; } .pill.clean .dot { background: #fff; }
+  .pill.open { background: var(--pill-gray); color: var(--text); } .pill.open .dot { background: var(--red); }
+  .pill.active { background: var(--lila-bg); color: var(--lila-ink); } .pill.active .dot { background: var(--lila); }
+  .short { display: none; }
 
-  .count { position: fixed; top: calc(76px + env(safe-area-inset-top)); left: 50%;
-    transform: translateX(-50%); z-index: 900; background: #fff; border-radius: 999px;
-    padding: 6px 14px; font-size: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.15); white-space: nowrap; }
+  /* ---------- Start ---------- */
+  .hero { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between;
+    padding-top: 48px; padding-bottom: 24px; }
+  .kicker { margin: 0 0 10px; font-weight: 600; color: var(--red); font-size: 15px; letter-spacing: .08em; }
+  .hero h1 { margin: 0; font-weight: 700; font-size: clamp(36px, 5vw, 60px); line-height: 1.05; letter-spacing: -.01em; }
+  .hero > div { flex: 1 1 520px; }
+  .hero > p { flex: 1 1 360px; margin: 0; font-size: 18px; color: var(--text); }
 
-  .fab { position: fixed; z-index: 900; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom));
-    background: var(--red); color: #fff; border: 0; border-radius: 999px;
-    padding: 16px 24px; font-size: 18px; font-weight: 700;
-    box-shadow: 0 6px 20px rgba(200,0,26,.4); }
-  .fab:active { background: var(--red-dark); }
+  /* ---------- Karte ---------- */
+  #karte { padding-bottom: 56px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .chipbtn { height: 40px; padding: 0 16px; border-radius: 20px; font-weight: 600; font-size: 14px; }
+  .chipbtn.on { border: 0; background: var(--red); color: #fff; }
+  .chipbtn.off { border: 1px solid var(--input); background: #fff; color: var(--soft); }
+  .legend { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text); }
+  .legend > span { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 7px; display: inline-block; }
+  .maprow { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .mapwrap { flex: 999 1 560px; min-width: 0; position: relative; height: 560px; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--line2); }
+  #map { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
+  .locate { position: absolute; z-index: 500; right: 10px; top: 112px; width: 44px; height: 44px; border-radius: 10px;
+    border: 1px solid var(--input); background: #fff; font-size: 20px; }
+  .intro { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 26px; margin: 0; padding: 12px 14px;
+    border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; }
+  .toast { position: absolute; z-index: 600; left: 50%; top: 16px; transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 10px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,.2);
+    width: max-content; max-width: calc(100% - 120px); text-align: center; }
 
-  .sheet { position: fixed; z-index: 1100; left: 0; right: 0; bottom: 0;
-    max-height: 58vh; overflow-y: auto; background: #fff;
-    border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -6px 30px rgba(0,0,0,.2);
-    padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
-  .sheet h2 { margin: 0 0 4px; font-size: 20px; }
-  .sheet .hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
-  .pos { margin: 8px 0 12px; font-size: 14px; color: var(--muted); min-height: 1.2em; }
-  .pos.ok { color: #0a7a33; font-weight: 600; }
-  .cats { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .cats label { border: 2px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 15px; }
-  .cats input { position: absolute; opacity: 0; pointer-events: none; }
-  .cats label:has(input:checked) { border-color: var(--red); background: #fff1f2; color: var(--red); font-weight: 600; }
-  textarea { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 10px;
-    font: inherit; resize: vertical; margin-bottom: 12px; }
-  textarea:focus { outline: none; border-color: var(--red); }
-  .msg { min-height: 1.2em; margin: 8px 0; font-size: 15px; }
-  .msg.err { color: var(--red); }
-  .msg.ok { color: #0a7a33; font-weight: 600; }
-  .row { display: flex; gap: 10px; }
-  .row button { flex: 1; padding: 14px; border-radius: 12px; border: 0; font-weight: 700; }
-  .primary { background: var(--red); color: #fff; }
-  .primary:disabled { opacity: .5; }
-  .ghost { background: #f2f2f4; color: var(--ink); }
-  .locate { width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--line);
-    background: #fff; font-weight: 600; }
+  .leaflet-container { font-family: inherit; }
+  .leaflet-touch .leaflet-bar { border: 0; box-shadow: none; }
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 42px; font-size: 22px; border-radius: 10px !important;
+    border: 1px solid var(--input); margin-bottom: 6px; color: var(--ink); }
+  .leaflet-control-attribution { font-size: 11px; background: rgba(255,255,255,.85) !important; color: var(--text); }
+  .leaflet-control-attribution a { color: var(--text); }
 
-  .leaflet-popup-content { font-size: 14px; }
-  @media (min-width: 720px) {
-    .sheet { left: auto; right: 16px; bottom: 16px; width: 380px; border-radius: var(--radius); max-height: 80vh; }
+  .pin { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
+    border: 3px solid #fff; color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .pin.open { background: var(--red); } .pin.clean { background: var(--green); }
+  .pin.marked { background: var(--gray); } .pin.depot { background: var(--depot); border-radius: 6px; }
+  .pin.sel { border-color: var(--ink); }
+  .draft { display: block; width: 26px; height: 26px; border-radius: 50%; border: 3px dashed var(--red); background: rgba(200,16,46,.2); }
+
+  /* ---------- Seitenleiste / Fenster von unten ---------- */
+  .panel { flex: 1 1 320px; min-width: 280px; border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: #fff; }
+  .panel > div, .panel > form { display: flex; flex-direction: column; gap: 12px; }
+  .panel h2 { margin: 0; font-weight: 700; font-size: 24px; }
+  .panel p { margin: 0; font-size: 15px; color: var(--text); }
+  .grab { display: none; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--input); }
+  .badge { align-self: flex-start; padding: 4px 10px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 600; }
+  .panel p.meta { font-size: 14px; color: var(--muted); }
+  .cats { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cats legend { font-weight: 600; font-size: 14px; margin-bottom: 8px; padding: 0; }
+  .chip { position: relative; border: 2px solid var(--input); border-radius: 22px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:has(input:checked) { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .chip:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  textarea, input[type=text] { width: 100%; border: 1px solid var(--input); border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 15px; }
+  textarea { resize: vertical; }
+  textarea:focus, input:focus { outline: none; border-color: var(--ink); }
+  .msg { min-height: 1.2em; font-size: 14px; margin: 0; }
+  .msg.err { color: var(--red) !important; } .msg.ok { color: var(--green) !important; font-weight: 600; }
+  .row { display: flex; gap: 8px; }
+  .btn { height: 48px; padding: 0 20px; border-radius: 24px; font-weight: 700; font-size: 15px; border: 0; }
+  .btn.red { background: var(--red); color: #fff; flex: 1; }
+  .btn.green { background: var(--green); color: #fff; }
+  .btn.line { background: #fff; border: 2px solid var(--ink); font-weight: 600; }
+  .btn.ghost { background: #fff; border: 1px solid var(--input); font-weight: 600; }
+  .btn:disabled { opacity: .45; }
+  .linkbtn { align-self: flex-start; background: none; border: 0; padding: 8px 0; color: var(--muted); font-size: 14px; text-decoration: underline; }
+  .panel p.note, .note { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .panel p.strong { font-weight: 600; color: var(--ink); }
+  .pin-actions { display: flex; flex-direction: column; gap: 10px; }
+
+  /* ---------- Abschnitte ---------- */
+  .sand { background: var(--sand); }
+  .block { padding-top: 56px; padding-bottom: 56px; }
+  .block h2 { margin: 0 0 24px; font-weight: 700; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .step { background: #fff; border-radius: 16px; overflow: hidden; }
+  .step .img { position: relative; height: 190px; overflow: hidden; background: var(--line2); }
+  .step .img img { position: absolute; width: 760px; height: 524px; max-width: none; }
+  .step .img .pin { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; font-size: 17px; }
+  .step .place { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 12px; background: #fff; font-size: 13px; font-weight: 600; }
+  .step .txt { padding: 20px 24px 24px; }
+  .step h3 { margin: 0 0 8px; font-size: 20px; } .step h3 span { color: var(--red); }
+  .step p { margin: 0; color: var(--text); }
+  .small { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+  .rank { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .rank .empty { flex: 2 1 420px; max-width: 720px; margin: 0; padding: 24px; border-radius: 12px; background: var(--sand); color: var(--text); }
+  .lead { margin: -12px 0 24px; color: var(--text); }
+  .honor { flex: 1 1 300px; border-radius: 16px; padding: 24px; background: var(--ink); color: #fff; display: flex; flex-direction: column; gap: 12px; }
+  .honor .k { margin: 0; font-weight: 600; color: #7EE2A8; letter-spacing: .06em; font-size: 13px; }
+  .honor h3 { margin: 0; font-size: 24px; line-height: 1.2; }
+  .podium { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+  .podium div { flex: 1; border-radius: 8px 8px 0 0; background: var(--text); display: flex; align-items: center; justify-content: center;
+    font-family: var(--brand); font-weight: 700; font-size: 22px; }
+  .honor p { margin: 0; font-size: 15px; color: var(--line); }
+
+  .faq { max-width: 880px; }
+  .faq details { background: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 8px; }
+  .faq summary { font-weight: 600; font-size: 17px; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; float: right; color: var(--muted); }
+  .faq details[open] summary::after { content: "−"; }
+  .faq details p { margin: 12px 0 0; color: var(--text); line-height: 1.55; }
+  .ask { margin-top: 24px; background: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ask input:disabled { background: var(--sand); }
+  .ask .btn { align-self: flex-start; background: var(--ink); color: #fff; height: 44px; font-weight: 600; }
+
+  .about { display: flex; flex-wrap: wrap; gap: 48px; padding-top: 64px; padding-bottom: 64px; }
+  .about > div:first-child { flex: 1 1 480px; }
+  .about > div:first-child p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: var(--text); }
+  .about .kicker { margin-bottom: 8px; color: var(--red) !important; font-size: 15px !important; }
+  .about h2 { margin: 0 0 20px; font-weight: 700; font-size: clamp(32px, 4.5vw, 42px); line-height: 1.1; }
+  .goals { flex: 1 1 360px; display: flex; flex-direction: column; gap: 12px; }
+  .goals h3 { margin: 0; font-size: 20px; font-family: inherit; }
+  .goals .g { margin: 0; padding: 16px; border-radius: 12px; background: var(--sand); font-weight: 600; }
+  .partner { margin-top: 8px; padding: 20px; border-radius: 12px; border: 2px dashed var(--red); }
+  .partner p { margin: 0 0 6px; } .partner p + p { margin: 0; font-size: 15px; color: var(--text); }
+
+  .contact { display: flex; flex-wrap: wrap; gap: 40px; }
+  .contact > div { flex: 1 1 320px; }
+  .contact > div p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--text); }
+  .contact h2 { margin-bottom: 12px; }
+  .contact form { flex: 2 1 480px; background: #fff; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .contact label.f { font-weight: 600; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .contact input[type=text] { height: 48px; }
+
+  footer { background: var(--ink); color: #fff; }
+  footer .wrap { padding-top: 32px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+  footer .brand { font-size: 18px; } footer .brand .w1 { color: #fff; } footer .brand .w2 { color: #FF6B7F; }
+  footer .sp { flex: 1; }
+  footer a { color: #fff; } footer a:hover { color: #FF6B7F; }
+  footer .test { color: #bbb; }
+
+  /* ---------- Smartphone ---------- */
+  @media (max-width: 899px) {
+    html { scroll-padding-top: 0; }
+    .wrap { padding: 0 16px; }
+    .head { height: 56px; gap: 8px; }
+    .brand { font-size: 22px; }
+    .burger { display: flex; }
+    .nav { display: none; position: fixed; z-index: 1100; top: calc(60px + env(safe-area-inset-top)); right: 8px; width: 232px;
+      flex-direction: column; align-items: stretch; gap: 0; background: #fff; border: 1px solid var(--line);
+      border-radius: 16px; padding: 6px 0 12px; box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+    body.menu-open .nav { display: flex; }
+    .nav .links { flex-direction: column; gap: 0; }
+    .nav .links a { padding: 12px 18px; font-size: 16px; }
+    .nav-foot { flex-direction: row; padding: 10px 14px 0; border-top: 1px solid var(--line2); margin-top: 4px; gap: 10px; }
+    .login { flex: 1; height: 48px; border: 0; background: var(--ink); color: #fff; }
+    .pills .wrap { padding: 8px 12px; gap: 6px; flex-wrap: nowrap; }
+    .pill { flex: 1; justify-content: center; height: 36px; padding: 0 8px; font-size: 12px; gap: 6px; }
+    .pill svg, .long { display: none; } .short { display: inline; }
+    body.zoomed .site { max-height: 0; border-bottom-width: 0; padding-top: 0; }
+
+    .hero, .toolbar { display: none; }
+    #karte { padding: 0; }
+    #karte > .wrap { padding: 0; }
+    .mapwrap { flex-basis: 100%; height: calc(100svh - var(--head-h)); min-height: 380px; border-radius: 0; border: 0; }
+    body:not(.sheet-open) .intro { display: block; }
+    .panel { position: fixed; z-index: 1050; left: 0; right: 0; bottom: 0; min-width: 0; max-height: 72svh; overflow-y: auto;
+      border: 0; border-radius: 20px 20px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(0,0,0,.15); }
+    body:not(.sheet-open) .panel { display: none; }
+    #p-intro { display: none !important; }
+    .grab { display: block; }
+    .panel h2 { font-size: 22px; }
+    .steps { grid-template-columns: 1fr; }
+    .linkbtn { align-self: center; }
   }
 </style>
 </head>
 <body>
 
-<header class="bar">
-  <div>
-    <h1>Clean <span>Veedel</span> <small data-i18n="beta"></small></h1>
-    <p data-i18n="slogan"></p>
+<header class="site" id="top">
+  <div class="wrap head">
+    <a class="brand" href="#start" aria-label="Clean Veedel"><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
+    <nav class="nav" id="nav" aria-label="Hauptmenü">
+      <div class="links">
+        <a href="#karte" data-i18n="nMap"></a>
+        <a href="#sogehts" data-i18n="nHow"></a>
+        <a href="#rangliste" data-i18n="nRank"></a>
+        <a href="#fragen" data-i18n="nFaq"></a>
+        <a href="#ueber" data-i18n="nAbout"></a>
+        <a href="#kontakt" data-i18n="nContact"></a>
+      </div>
+      <div class="nav-foot">
+        <button type="button" class="login" id="login" data-i18n="login"></button>
+        <button type="button" class="lang" id="lang" aria-label="Sprache wechseln / switch language"></button>
+      </div>
+    </nav>
+    <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path id="burgerPath" d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
-  <button id="lang" class="lang" type="button" aria-label="Sprache wechseln / switch language">EN</button>
+  <div class="pills">
+    <div class="wrap">
+      <button type="button" class="pill clean" data-go="karte"><span class="dot"></span><span><strong id="nClean">–</strong> <span class="long" data-i18n="pClean"></span><span class="short" data-i18n="pCleanS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pill open" data-go="karte"><span class="dot"></span><span><strong id="nOpen">–</strong> <span class="long" data-i18n="pOpen"></span><span class="short" data-i18n="pOpenS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pill active" data-go="rangliste"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
 </header>
 
-<div id="map" role="application" aria-label="Karte"></div>
-<div id="count" class="count" aria-live="polite"></div>
-<button id="fab" class="fab" type="button" data-i18n="report"></button>
-
-<section id="sheet" class="sheet" hidden role="dialog" aria-labelledby="sheetTitle">
-  <h2 id="sheetTitle" data-i18n="report"></h2>
-  <p class="hint" data-i18n="pick"></p>
-  <button id="locate" class="locate" type="button" data-i18n="locate"></button>
-  <p id="pos" class="pos"></p>
-  <form id="form" novalidate>
-    <fieldset id="cats" class="cats"></fieldset>
-    <textarea id="desc" maxlength="500" rows="2"></textarea>
-    <div id="ts"></div>
-    <p id="msg" class="msg" role="status"></p>
-    <div class="row">
-      <button id="cancel" class="ghost" type="button" data-i18n="cancel"></button>
-      <button id="send" class="primary" type="submit" data-i18n="send"></button>
-    </div>
-  </form>
+<main>
+<section id="start" class="wrap hero">
+  <div>
+    <p class="kicker" data-i18n="kicker"></p>
+    <h1 data-i18n="slogan"></h1>
+  </div>
+  <p data-i18n="heroText"></p>
 </section>
+
+<section id="karte">
+  <div class="wrap">
+    <div class="toolbar">
+      <button type="button" class="chipbtn on" aria-pressed="true" data-i18n="fTrash"></button>
+      <button type="button" class="chipbtn off" disabled data-i18n="fDanger"></button>
+      <div class="legend">
+        <span><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
+        <span><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
+      </div>
+    </div>
+    <div class="maprow">
+      <div class="mapwrap">
+        <div id="map" role="application" aria-label="Karte"></div>
+        <button type="button" class="locate" id="locate" data-i18n-aria="locate">📍</button>
+        <p class="intro" data-i18n="introMobile"></p>
+        <div class="toast" id="toast" role="status" hidden></div>
+      </div>
+
+      <aside class="panel" id="panel" aria-live="polite">
+        <div id="p-intro">
+          <h2 data-i18n="introTitle"></h2>
+          <p data-i18n="introText"></p>
+        </div>
+
+        <form id="p-new" hidden novalidate>
+          <span class="grab"></span>
+          <h2 data-i18n="newTitle"></h2>
+          <p data-i18n="newText"></p>
+          <fieldset class="cats" id="cats"><legend data-i18n="what"></legend></fieldset>
+          <textarea id="desc" maxlength="500" rows="2"></textarea>
+          <div id="ts"></div>
+          <p id="msg" class="msg" role="status"></p>
+          <div class="row">
+            <button type="submit" class="btn red" id="send" data-i18n="send"></button>
+            <button type="button" class="btn ghost" data-close data-i18n="cancel"></button>
+          </div>
+        </form>
+
+        <div id="p-pin" hidden>
+          <span class="grab"></span>
+          <span class="badge" id="pinBadge"></span>
+          <h2 id="pinTitle"></h2>
+          <p class="meta" id="pinMeta"></p>
+          <p id="pinDesc"></p>
+          <div class="pin-actions" id="pinOpen">
+            <p class="strong" data-i18n="gone"></p>
+            <button type="button" class="btn green" disabled data-i18n="confirmAcc"></button>
+            <button type="button" class="btn line" disabled data-i18n="markGuest"></button>
+            <p class="note" data-i18n="soon"></p>
+          </div>
+          <p id="pinClean" data-i18n="cleanText"></p>
+          <button type="button" class="linkbtn" data-close data-i18n="close"></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="sogehts" class="sand">
+  <div class="wrap block">
+    <h2 data-i18n="nHow"></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="img"><img src="assets/koeln-ausschnitt.jpg" alt="" loading="lazy" style="left: calc(50% - 228px); top: calc(50% - 258px)"><span class="pin open">!</span><span class="place">Venloer Straße</span></div>
+        <div class="txt"><h3><span>1</span> <b data-i18n="s1t"></b></h3><p data-i18n="s1"></p></div>
+      </div>
+      <div class="step">
+        <div class="img"><img src="assets/koeln-ausschnitt.jpg" alt="" loading="lazy" style="left: calc(50% - 302px); top: calc(50% - 318px)"><span class="pin depot">D</span><span class="place">Hans-Böckler-Platz</span></div>
+        <div class="txt"><h3><span>2</span> <b data-i18n="s2t"></b></h3><p data-i18n="s2"></p></div>
+      </div>
+      <div class="step">
+        <div class="img"><img src="assets/koeln-ausschnitt.jpg" alt="" loading="lazy" style="left: calc(50% - 428px); top: calc(50% - 222px)"><span class="pin clean">✓</span><span class="place">Stadtgarten</span></div>
+        <div class="txt"><h3><span>3</span> <b data-i18n="s3t"></b></h3><p data-i18n="s3"></p></div>
+      </div>
+    </div>
+    <p class="small" data-i18n="osmCrop"></p>
+  </div>
+</section>
+
+<section id="rangliste" class="wrap block">
+  <h2 data-i18n="rankTitle"></h2>
+  <p class="lead" data-i18n="rankLead"></p>
+  <div class="rank">
+    <p class="empty" data-i18n="rankEmpty"></p>
+    <div class="honor">
+      <p class="k" data-i18n="honorK"></p>
+      <h3 data-i18n="honorT"></h3>
+      <div class="podium" aria-hidden="true">
+        <div style="height:64px">2</div><div style="height:92px;background:var(--red);font-size:26px">1</div><div style="height:48px;font-size:20px">3</div>
+      </div>
+      <p data-i18n="honorP"></p>
+    </div>
+  </div>
+</section>
+
+<section id="fragen" class="sand">
+  <div class="wrap block faq">
+    <h2 data-i18n="faqTitle"></h2>
+    <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+    <details open><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+    <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+    <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
+    <div class="ask">
+      <label for="frage" style="font-weight:600" data-i18n="askL"></label>
+      <input id="frage" type="text" disabled data-i18n-ph="askPh">
+      <button type="button" class="btn" disabled data-i18n="askBtn"></button>
+    </div>
+  </div>
+</section>
+
+<section id="ueber" class="wrap about">
+  <div>
+    <p class="kicker" data-i18n="aboutK"></p>
+    <h2 data-i18n="aboutT"></h2>
+    <p data-i18n="about1"></p>
+    <p data-i18n="about2"></p>
+    <p data-i18n="about3"></p>
+  </div>
+  <div class="goals">
+    <h3 data-i18n="goalsT"></h3>
+    <p class="g" data-i18n="g1"></p>
+    <p class="g" data-i18n="g2"></p>
+    <p class="g" data-i18n="g3"></p>
+    <div class="partner">
+      <p><strong data-i18n="partnerT"></strong></p>
+      <p><span data-i18n="partnerP"></span> <a href="#kontakt" data-i18n="partnerL"></a></p>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt" class="sand">
+  <div class="wrap block contact">
+    <div>
+      <h2 data-i18n="nContact"></h2>
+      <p data-i18n="contactP"></p>
+    </div>
+    <form id="contact" novalidate>
+      <fieldset class="cats" id="topics"><legend data-i18n="topicL"></legend></fieldset>
+      <label class="f"><span data-i18n="nameL"></span><input type="text" id="kName" maxlength="80" autocomplete="name"></label>
+      <label class="f"><span data-i18n="msgL"></span><textarea id="kText" rows="5" maxlength="3000"></textarea></label>
+      <div class="row" style="align-items:center;flex-wrap:wrap;gap:12px">
+        <button type="submit" class="btn red" style="flex:none;padding:0 28px" data-i18n="kSend"></button>
+        <span class="note"><span data-i18n="kNote"></span> <a href="datenschutz.html" data-i18n="privacy"></a></span>
+      </div>
+      <p id="kMsg" class="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></span>
+    <span class="sp"></span>
+    <a href="#kontakt" data-i18n="nContact"></a>
+    <a href="impressum.html" data-i18n="imprint"></a>
+    <a href="datenschutz.html" data-i18n="privacy"></a>
+    <a href="https://www.instagram.com/cleanveedel" rel="noopener">Instagram</a>
+  </div>
+</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
@@ -123,136 +454,288 @@ const CFG = {
 };
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
 const CATEGORIES = ["kleinmuell", "sperrmuell", "glas", "sonstiges"];
+const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
+const ZOOM_PINS = 15;    // ab hier einzelne Punkte statt Heatmap, Kopfzeile am Handy weg
+const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
 
 const T = {
   de: {
-    slogan: "Sauber dein Veedel werden wird.",
     beta: "Testversion",
-    report: "Müll melden",
-    pick: "Tippe auf die Karte, wo der Müll liegt, oder nutze deinen Standort.",
-    locate: "📍 Mein Standort",
-    locating: "Standort wird gesucht …",
-    posSet: "✓ Stelle gewählt",
-    noPos: "Bitte wähle zuerst die Stelle auf der Karte.",
-    noCat: "Bitte wähle aus, was dort liegt.",
-    desc: "Was liegt da? (optional)",
-    send: "Melden",
-    sending: "Wird gesendet …",
-    cancel: "Abbrechen",
+    nMap: "Karte", nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nAbout: "Über uns", nContact: "Kontakt",
+    login: "Anmelden", loginSoon: "Konten kommen bald – zum Launch im Januar 2027.",
+    menuOpen: "Menü öffnen", menuClose: "Menü schließen",
+    pClean: "Ecken diese Woche sauber", pCleanS: "sauber",
+    pOpen: "offene Stellen", pOpenS: "offen",
+    pActive: "Aufräumer aktiv", pActiveS: "aktiv",
+    kicker: "KÖLN · PILOT",
+    slogan: "Zusammen für saubere Veedel.",
+    heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg oder bestätige, dass eine Ecke wieder sauber ist.",
+    fTrash: "Müll", fDanger: "Gefahr · später",
+    lOpen: "offen", lClean: "sauber (bleibt ein paar Tage)",
+    locate: "Mein Standort",
+    introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
+    introTitle: "Tippe auf einen Punkt",
+    introText: "Ein Punkt öffnet die Meldung. Ein Tipp auf eine freie Stelle meldet neuen Müll, sobald Straßen zu erkennen sind.",
+    closer: "Näher heran, bis Straßen zu sehen sind.",
+    newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.",
+    what: "Was liegt da?", desc: "Beschreibung (optional, bitte keine Namen)",
+    send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
     thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
     outside: "Diese Stelle liegt nicht in Köln.",
     duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet.",
+    noCat: "Bitte wähle aus, was dort liegt.",
     captcha: "Der Spamschutz hat nicht geklappt. Bitte warte kurz und versuch es nochmal.",
     noCaptcha: "Der Spamschutz lädt noch. Bitte einen Moment warten.",
-    geoErr: "Dein Standort konnte nicht ermittelt werden. Tippe stattdessen auf die Karte.",
+    geoErr: "Dein Standort konnte nicht ermittelt werden.",
     error: "Das hat nicht geklappt. Bitte versuch es später nochmal.",
     loadErr: "Meldungen konnten nicht geladen werden.",
-    count: "{n} offene Meldungen",
-    count1: "1 offene Meldung",
-    count0: "Noch keine Meldungen. Sei die erste Person!",
+    st_open: "Offen", st_cleaned: "Sauber",
     reported: "Gemeldet am",
-    cat_kleinmuell: "Kleinmüll", cat_sperrmuell: "Sperrmüll", cat_glas: "Glas", cat_sonstiges: "Sonstiges"
+    gone: "Weggeräumt?", confirmAcc: "Mit Konto bestätigen · Punkte", markGuest: "Ohne Konto markieren",
+    soon: "Abhaken kommt mit den Konten zum Launch im Januar 2027.",
+    cleanText: "Diese Ecke ist sauber. Der Punkt bleibt ein paar Tage grün und verschwindet dann.",
+    cat_kleinmuell: "Kleinmüll", cat_sperrmuell: "Sperrmüll", cat_glas: "Glas", cat_sonstiges: "Sonstiges",
+    s1t: "Melden", s1: "Zoome heran und tippe auf die Stelle in der Karte. Ohne Konto.",
+    s2t: "Wegräumen", s2: "In die Tüte, den Müllsack, den öffentlichen Mülleimer oder als Depot zum Abholen.",
+    s3t: "Bestätigen", s3: "Mit Konto bestätigst du mit Vorher-Nachher-Foto und sammelst Punkte. Die Ecke wird grün.",
+    osmCrop: "Kartenausschnitt: © OpenStreetMap-Mitwirkende",
+    rankTitle: "Welches Veedel räumt am meisten auf?",
+    rankLead: "Bestätigte Beseitigungen in den letzten 30 Tagen. Beim Bestätigen entscheidest du, für welches Veedel du punktest.",
+    rankEmpty: "Die Rangliste der Veedel startet mit den Konten zum Launch im Januar 2027.",
+    honorK: "EHRUNG · 1–2 × IM JAHR", honorT: "Die Engagiertesten aufs Treppchen",
+    honorP: "Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei Engagiertesten vor, mit kleinem Dankeschön. Nur wer im Profil zustimmt, wird genannt.",
+    faqTitle: "Fragen und Antworten",
+    q1: "Brauche ich ein Konto?",
+    a1: "Nein. Melden und Wegräumen geht ohne Konto. Mit Konto bestätigst du Stellen und sammelst Punkte.",
+    q2: "Warum stehen manchmal Müllsäcke an der Straße?",
+    a2: "Das sind Depots. Gesammelte Säcke lassen sich viel besser entsorgen als Müll, der verstreut in Hecken und Grünstreifen liegt. Dass anfangs mehr Säcke an der Straße stehen, ist eine Übergangsphase. Später bekommt die Stadt Zugang zur Karte und sieht genau, wo Depots auf Abholung warten.",
+    q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
+    a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und bestätigt sie. Die Punkte bekommt die Person, die kontrolliert.",
+    q4: "Wofür gibt es Punkte?",
+    a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Du entscheidest, für welches Veedel du punktest. Wer die eigene Meldung abhakt, bekommt keinen Punkt. Eine Rangliste für Personen gibt es nicht.",
+    askL: "Deine Frage ist nicht dabei?", askPh: "Nur mit Konto möglich", askBtn: "Anmelden und fragen",
+    aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf.",
+    about1: "Clean Veedel ist eine Mitmach-Karte für Köln. Wir warten nicht darauf, dass jemand anderes den Müll wegräumt.",
+    about2: "Jede gemeldete und weggeräumte Ecke steckt andere an. So packen mehr Menschen mit an, und wer einmal aufgeräumt hat, wirft weniger weg.",
+    about3: "Weil du dein Veedel liebst.",
+    goalsT: "Unsere Ziele",
+    g1: "100 aktive Aufräumer drei Monate nach dem Start", g2: "Weniger Müll in jedem Veedel", g3: "Später: Depots direkt an die Stadt melden",
+    partnerT: "Partner werden", partnerP: "Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln?", partnerL: "Schreibt uns.",
+    contactP: "Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.",
+    topicL: "Worum geht es?",
+    t_verbesserung: "Verbesserung", t_feedback: "Feedback", t_vernetzen: "Vernetzen", t_sonstiges: "Sonstiges",
+    nameL: "Name (optional)", msgL: "Nachricht", kSend: "Nachricht senden",
+    kNote: "Öffnet dein E-Mail-Programm. Die Seite speichert nichts.", kEmpty: "Bitte schreib eine Nachricht.",
+    imprint: "Impressum", privacy: "Datenschutz"
   },
   en: {
-    slogan: "Clean your Veedel, you will.",
     beta: "Test version",
-    report: "Report litter",
-    pick: "Tap the map where the litter is, or use your location.",
-    locate: "📍 My location",
-    locating: "Finding your location …",
-    posSet: "✓ Spot selected",
-    noPos: "Please choose the spot on the map first.",
-    noCat: "Please choose what is there.",
-    desc: "What is there? (optional)",
-    send: "Report",
-    sending: "Sending …",
-    cancel: "Cancel",
+    nMap: "Map", nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nAbout: "About us", nContact: "Contact",
+    login: "Sign in", loginSoon: "Accounts are coming soon – with the launch in January 2027.",
+    menuOpen: "Open menu", menuClose: "Close menu",
+    pClean: "spots cleaned this week", pCleanS: "clean",
+    pOpen: "open spots", pOpenS: "open",
+    pActive: "active cleaners", pActiveS: "active",
+    kicker: "COLOGNE · PILOT",
+    slogan: "Together for clean Veedels.",
+    heroText: "Every dot on the map is a task. Report litter, clean it up or confirm that a spot is clean again.",
+    fTrash: "Litter", fDanger: "Hazard · later",
+    lOpen: "open", lClean: "clean (stays a few days)",
+    locate: "My location",
+    introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
+    introTitle: "Tap a dot",
+    introText: "A dot opens the report. Tapping an empty spot reports new litter once streets are visible.",
+    closer: "Zoom in until you can see the streets.",
+    newTitle: "Report litter here?", newText: "No account needed.",
+    what: "What is there?", desc: "Description (optional, please no names)",
+    send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
     thanks: "Thanks! Your report is now on the map.",
     outside: "This spot is not in Cologne.",
     duplicate: "Litter was already reported here in the last 24 hours.",
+    noCat: "Please choose what is there.",
     captcha: "Spam protection failed. Please wait a moment and try again.",
     noCaptcha: "Spam protection is still loading. Please wait a moment.",
-    geoErr: "Your location could not be found. Tap the map instead.",
+    geoErr: "Your location could not be found.",
     error: "That did not work. Please try again later.",
     loadErr: "Reports could not be loaded.",
-    count: "{n} open reports",
-    count1: "1 open report",
-    count0: "No reports yet. Be the first!",
+    st_open: "Open", st_cleaned: "Clean",
     reported: "Reported on",
-    cat_kleinmuell: "Small litter", cat_sperrmuell: "Bulky waste", cat_glas: "Glass", cat_sonstiges: "Other"
+    gone: "Cleaned up?", confirmAcc: "Confirm with account · points", markGuest: "Mark without account",
+    soon: "Checking off comes with accounts at the launch in January 2027.",
+    cleanText: "This spot is clean. The dot stays green for a few days and then disappears.",
+    cat_kleinmuell: "Small litter", cat_sperrmuell: "Bulky waste", cat_glas: "Glass", cat_sonstiges: "Other",
+    s1t: "Report", s1: "Zoom in and tap the spot on the map. No account needed.",
+    s2t: "Clean up", s2: "Into a bag, a bin bag, a public bin or as a depot for pick-up.",
+    s3t: "Confirm", s3: "With an account you confirm with a before-and-after photo and collect points. The spot turns green.",
+    osmCrop: "Map excerpt: © OpenStreetMap contributors",
+    rankTitle: "Which Veedel cleans up the most?",
+    rankLead: "Confirmed clean-ups in the last 30 days. When confirming, you choose which Veedel gets your points.",
+    rankEmpty: "The Veedel ranking starts with accounts at the launch in January 2027.",
+    honorK: "HONOURS · 1–2 × A YEAR", honorT: "The most engaged on the podium",
+    honorP: "No ranking of people. Once or twice a year we present the three most engaged, with a small thank-you. Only people who agree in their profile are named.",
+    faqTitle: "Questions and answers",
+    q1: "Do I need an account?",
+    a1: "No. Reporting and cleaning up work without an account. With an account you confirm spots and collect points.",
+    q2: "Why are there sometimes rubbish bags by the road?",
+    a2: "Those are depots. Collected bags are much easier to dispose of than litter scattered in hedges and verges. More bags by the road at first is a transition phase. Later the city gets access to the map and sees exactly where depots are waiting for pick-up.",
+    q3: "What happens if I tap “cleaned up” without an account?",
+    a3: "The spot is marked grey. Someone with an account checks it on site and confirms it. The person who checks gets the points.",
+    q4: "What do I get points for?",
+    a4: "For confirmed clean-ups with a before-and-after photo. You choose which Veedel gets your points. Checking off your own report gives no points. There is no ranking of people.",
+    askL: "Your question isn't here?", askPh: "Only with an account", askBtn: "Sign in and ask",
+    aboutK: "ABOUT US", aboutT: "Cologne cleans up itself.",
+    about1: "Clean Veedel is a community map for Cologne. We don't wait for someone else to clean up the litter.",
+    about2: "Every reported and cleaned spot inspires others. More people join in, and anyone who has cleaned up once throws away less.",
+    about3: "Because you love your Veedel.",
+    goalsT: "Our goals",
+    g1: "100 active cleaners three months after launch", g2: "Less litter in every Veedel", g3: "Later: report depots directly to the city",
+    partnerT: "Become a partner", partnerP: "Are you an initiative, association or company from Cologne?", partnerL: "Write to us.",
+    contactP: "Got an idea, criticism or want to connect? Write to us. You don't need an account.",
+    topicL: "What is it about?",
+    t_verbesserung: "Improvement", t_feedback: "Feedback", t_vernetzen: "Connect", t_sonstiges: "Other",
+    nameL: "Name (optional)", msgL: "Message", kSend: "Send message",
+    kNote: "Opens your e-mail app. This site stores nothing.", kEmpty: "Please write a message.",
+    imprint: "Legal notice", privacy: "Privacy"
   }
 };
-
 let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
-const t = (k) => T[lang][k];
+const t = (k) => T[lang][k] ?? k;
 const $ = (id) => document.getElementById(id);
 
+// ---------- Kopfzeile und Menü ----------
+const header = $("top");
+let menuOpen = false;
+function setMenu(open) {
+  menuOpen = open;
+  document.body.classList.toggle("menu-open", open);
+  $("burger").setAttribute("aria-expanded", String(open));
+  $("burger").setAttribute("aria-label", t(open ? "menuClose" : "menuOpen"));
+  $("burgerPath").setAttribute("d", open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16");
+}
+$("burger").addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menuOpen); });
+document.addEventListener("click", (e) => { if (menuOpen && !$("nav").contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closePanel(); } });
+$("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+document.querySelectorAll("[data-go]").forEach((b) =>
+  b.addEventListener("click", () => $(b.dataset.go).scrollIntoView({ behavior: "smooth" })));
+
 // ---------- Karte ----------
-const map = L.map("map", { zoomControl: false }).setView([50.9375, 6.9603], 12);
-L.control.zoom({ position: "bottomleft" }).addTo(map);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-}).addTo(map);
+const map = L.map("map", { zoomControl: false, attributionControl: false }).setView([50.9375, 6.9603], 12);
+L.control.zoom({ position: "topright" }).addTo(map);
+const attribution = L.control.attribution({ position: "bottomright", prefix: false }).addTo(map);
+let attrText = "";
+function setAttribution() {
+  if (attrText) attribution.removeAttribution(attrText);
+  attrText = '© <a href="https://www.openstreetmap.org/copyright">' +
+    (lang === "de" ? "OpenStreetMap-Mitwirkende" : "OpenStreetMap contributors") + "</a>";
+  attribution.addAttribution(attrText);
+}
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 map.setMaxBounds([[50.75, 6.65], [51.17, 7.30]]);
 map.setMinZoom(11);
 
+// Kopfzeilenhöhe merken: am Handy füllt die Karte den Rest des Bildschirms
+function syncHead() {
+  document.documentElement.style.setProperty("--head-h", header.offsetHeight + "px");
+  map.invalidateSize();
+}
+header.addEventListener("transitionend", syncHead);
+addEventListener("resize", syncHead);
+
 const heat = L.heatLayer([], {
   radius: 28, blur: 22, maxZoom: 16,
-  gradient: { 0.3: "#ffd6d9", 0.6: "#ff6b75", 1.0: "#c8001a" }
-}).addTo(map);
-const dots = L.layerGroup();
+  gradient: { 0.3: "#ffd6d9", 0.6: "#ff6b75", 1.0: "#C8102E" }
+});
+const pins = L.layerGroup();
 let reports = [];
+let cleanups = [];
+let selId = null;
 
-function popupFor(r) {
-  const el = document.createElement("div");
-  const b = document.createElement("strong");
-  b.textContent = t("cat_" + r.category) || r.category;
-  const d = document.createElement("div");
-  d.textContent = t("reported") + " " + new Date(r.created_at).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
-  el.append(b, d);
-  return el;
-}
+// Zustand → Aussehen. "marked" (ohne Konto) und "depot" kommen mit dem Abhaken.
+const LOOK = {
+  open:    { cls: "open",   mark: "!", color: "var(--red)" },
+  cleaned: { cls: "clean",  mark: "✓", color: "var(--green)" },
+  marked:  { cls: "marked", mark: "?", color: "var(--gray)" },
+  depot:   { cls: "depot",  mark: "D", color: "var(--depot)" }
+};
+const look = (r) => LOOK[r.status] || LOOK.open;
+const isOpen = (r) => r.status === "open";
 
 function draw() {
-  heat.setLatLngs(reports.map((r) => [r.lat, r.lng, 1]));
-  dots.clearLayers();
-  for (const r of reports) {
-    L.circleMarker([r.lat, r.lng], {
-      radius: 7, color: "#fff", weight: 2, fillColor: "#c8001a", fillOpacity: 1
-    }).bindPopup(() => popupFor(r)).addTo(dots);
+  // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
+  // Darum Punkte direkt setzen und nur neu zeichnen, wenn sie sichtbar ist.
+  heat._latlngs = reports.filter(isOpen).map((r) => [r.lat, r.lng, 1]);
+  if (map.hasLayer(heat)) heat.redraw();
+  pins.clearLayers();
+  // Offene zuletzt, damit sie oben liegen
+  for (const r of [...reports].sort((a, b) => isOpen(a) - isOpen(b))) {
+    const l = look(r);
+    L.marker([r.lat, r.lng], {
+      title: t("cat_" + r.category) + ": " + t("st_" + r.status),
+      icon: L.divIcon({
+        className: "",
+        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + "</span>",
+        iconSize: [30, 30], iconAnchor: [15, 15]
+      })
+    }).on("click", () => openPin(r)).addTo(pins);
   }
-  updateCount();
+  updateStats();
 }
 
-function toggleDots() {
-  if (map.getZoom() >= 15) map.addLayer(dots); else map.removeLayer(dots);
+function onZoom() {
+  const near = map.getZoom() >= ZOOM_PINS;
+  if (near) { map.addLayer(pins); map.removeLayer(heat); } else { map.removeLayer(pins); map.addLayer(heat); }
+  document.body.classList.toggle("zoomed", near);
+  if (near) setMenu(false);
 }
-map.on("zoomend", toggleDots);
+map.on("zoomend", onZoom);
 
-function updateCount() {
-  const n = reports.length;
-  $("count").textContent = n === 0 ? t("count0") : n === 1 ? t("count1") : t("count").replace("{n}", n);
+let toastTimer = null;
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
 }
 
 async function loadReports() {
   try {
     const res = await fetch(
-      CFG.url + "/rest/v1/reports?select=id,lat,lng,category,created_at&status=eq.open&order=created_at.desc&limit=5000",
+      CFG.url + "/rest/v1/reports?select=id,lat,lng,category,description,status,created_at" +
+      "&status=in.(open,cleaned)&order=created_at.desc&limit=5000",
       { headers: { apikey: CFG.key } }
     );
     if (!res.ok) throw new Error(res.status);
     reports = await res.json();
     draw();
   } catch (e) {
-    $("count").textContent = t("loadErr");
+    toast(t("loadErr"));
   }
 }
 
-// ---------- Melden ----------
-let picking = false;
-let pos = null;
-let pin = null;
+async function loadCleanups() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  try {
+    const res = await fetch(CFG.url + "/rest/v1/cleanups?select=user_id,created_at&created_at=gte." + since,
+      { headers: { apikey: CFG.key } });
+    if (!res.ok) throw new Error(res.status);
+    cleanups = await res.json();
+  } catch (e) { cleanups = []; }
+  updateStats();
+}
+
+function updateStats() {
+  const week = Date.now() - 7 * 864e5;
+  $("nOpen").textContent = reports.filter(isOpen).length;
+  $("nClean").textContent = cleanups.filter((c) => Date.parse(c.created_at) >= week).length;
+  // Aktiv = mindestens eine Beseitigung in den letzten 30 Tagen
+  $("nActive").textContent = new Set(cleanups.map((c) => c.user_id)).size;
+}
+
+// ---------- Seitenleiste / Fenster von unten ----------
+let draft = null;
+let draftMarker = null;
 let tsWidget = null;
 let tsToken = null;
 
@@ -260,38 +743,108 @@ function inKoeln(p) {
   return p.lat >= KOELN.minLat && p.lat <= KOELN.maxLat && p.lng >= KOELN.minLng && p.lng <= KOELN.maxLng;
 }
 
+function showPanel(id) {
+  for (const p of ["p-intro", "p-new", "p-pin"]) $(p).hidden = p !== id;
+  document.body.classList.toggle("sheet-open", id !== "p-intro");
+}
+
+function clearDraft() {
+  draft = null;
+  if (draftMarker) { map.removeLayer(draftMarker); draftMarker = null; }
+}
+
+function closePanel() {
+  clearDraft();
+  if (selId !== null) { selId = null; draw(); }
+  showPanel("p-intro");
+}
+document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closePanel));
+
+function setDraft(ll) {
+  if (!inKoeln(ll)) { toast(t("outside")); return false; }
+  draft = { lat: ll.lat, lng: ll.lng };
+  if (draftMarker) draftMarker.setLatLng(ll);
+  else {
+    draftMarker = L.marker(ll, {
+      draggable: true, keyboard: false,
+      icon: L.divIcon({ className: "", html: '<span class="draft"></span>', iconSize: [26, 26], iconAnchor: [13, 13] })
+    }).addTo(map);
+    draftMarker.on("dragend", () => { if (!setDraft(draftMarker.getLatLng())) closePanel(); });
+  }
+  return true;
+}
+
+// Am Handy deckt das Fenster von unten die untere Kartenhälfte ab: Stelle nach oben schieben
+function focusOn(ll) {
+  if (!matchMedia("(max-width: 899px)").matches) return;
+  const y = map.latLngToContainerPoint(ll).y;
+  map.panBy([0, y - map.getSize().y * 0.28]);
+}
+
+function openNew(ll) {
+  if (selId !== null) { selId = null; draw(); }
+  if (!setDraft(ll)) return;
+  setMsg("");
+  showPanel("p-new");
+  focusOn(ll);
+  renderTurnstile();
+}
+
+function openPin(r) {
+  clearDraft();
+  selId = r.id;
+  draw();
+  const l = look(r);
+  $("pinBadge").textContent = t("st_" + r.status);
+  $("pinBadge").style.background = l.color;
+  $("pinTitle").textContent = t("cat_" + r.category);
+  $("pinMeta").textContent = t("reported") + " " +
+    new Date(r.created_at).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
+  $("pinDesc").textContent = r.description || "";
+  $("pinDesc").hidden = !r.description;
+  $("pinOpen").hidden = !isOpen(r);
+  $("pinClean").hidden = r.status !== "cleaned";
+  showPanel("p-pin");
+  focusOn(L.latLng(r.lat, r.lng));
+}
+
+map.on("click", (e) => {
+  if (map.getZoom() < ZOOM_REPORT) { toast(t("closer")); return; }
+  openNew(e.latlng);
+});
+
+$("locate").addEventListener("click", () => {
+  if (!navigator.geolocation) { toast(t("geoErr")); return; }
+  navigator.geolocation.getCurrentPosition(
+    (g) => {
+      const ll = L.latLng(g.coords.latitude, g.coords.longitude);
+      if (!inKoeln(ll)) { toast(t("outside")); return; }
+      map.setView(ll, 17);
+      openNew(ll);
+    },
+    () => toast(t("geoErr")),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
+
+// ---------- Melden ----------
 function setMsg(text, kind) {
   const m = $("msg");
   m.textContent = text || "";
   m.className = "msg" + (kind ? " " + kind : "");
 }
 
-function setPos(latlng) {
-  const p = { lat: latlng.lat, lng: latlng.lng };
-  if (!inKoeln(p)) { setMsg(t("outside"), "err"); return; }
-  pos = p;
-  if (pin) pin.setLatLng(latlng);
-  else {
-    pin = L.marker(latlng, { draggable: true }).addTo(map);
-    pin.on("dragend", () => setPos(pin.getLatLng()));
-  }
-  $("pos").textContent = t("posSet");
-  $("pos").className = "pos ok";
-  setMsg("");
-}
-
-map.on("click", (e) => { if (picking) setPos(e.latlng); });
-
-function renderCats() {
-  const box = $("cats");
+function renderChips(boxId, name, values, prefix) {
+  const box = $(boxId);
   const chosen = box.querySelector("input:checked")?.value;
-  box.innerHTML = "";
-  for (const c of CATEGORIES) {
+  box.querySelectorAll("label").forEach((l) => l.remove());
+  for (const v of values) {
     const label = document.createElement("label");
+    label.className = "chip";
     const input = document.createElement("input");
-    input.type = "radio"; input.name = "cat"; input.value = c;
-    if (c === chosen) input.checked = true;
-    label.append(input, document.createTextNode(t("cat_" + c)));
+    input.type = "radio"; input.name = name; input.value = v;
+    if (v === chosen) input.checked = true;
+    label.append(input, document.createTextNode(t(prefix + v)));
     box.append(label);
   }
 }
@@ -308,68 +861,30 @@ function renderTurnstile() {
   });
 }
 
-function openSheet() {
-  picking = true;
-  $("sheet").hidden = false;
-  $("fab").hidden = true;
-  $("pos").textContent = "";
-  $("pos").className = "pos";
-  setMsg("");
-  renderTurnstile();
-}
-
-function closeSheet() {
-  picking = false;
-  pos = null;
-  if (pin) { map.removeLayer(pin); pin = null; }
-  $("form").reset();
-  $("sheet").hidden = true;
-  $("fab").hidden = false;
-}
-
-$("fab").addEventListener("click", openSheet);
-$("cancel").addEventListener("click", closeSheet);
-
-$("locate").addEventListener("click", () => {
-  if (!navigator.geolocation) { setMsg(t("geoErr"), "err"); return; }
-  $("pos").textContent = t("locating");
-  navigator.geolocation.getCurrentPosition(
-    (g) => {
-      const ll = L.latLng(g.coords.latitude, g.coords.longitude);
-      setPos(ll);
-      if (pos) map.setView(ll, 17);
-    },
-    () => { $("pos").textContent = ""; setMsg(t("geoErr"), "err"); },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-});
-
-$("form").addEventListener("submit", async (e) => {
+$("p-new").addEventListener("submit", async (e) => {
   e.preventDefault();
   const category = $("cats").querySelector("input:checked")?.value;
-  if (!pos) { setMsg(t("noPos"), "err"); return; }
+  if (!draft) return;
   if (!category) { setMsg(t("noCat"), "err"); return; }
   if (!tsToken) { setMsg(t("noCaptcha"), "err"); return; }
 
   const send = $("send");
+  const description = $("desc").value.trim() || null;
   send.disabled = true;
   setMsg(t("sending"));
   try {
     const res = await fetch(CFG.url + "/functions/v1/submit-report", {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: CFG.key },
-      body: JSON.stringify({
-        lat: pos.lat, lng: pos.lng, category,
-        description: $("desc").value.trim() || null,
-        token: tsToken
-      })
+      body: JSON.stringify({ lat: draft.lat, lng: draft.lng, category, description, token: tsToken })
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 201 && data.report) {
-      reports.unshift(data.report);
-      draw();
-      setMsg(t("thanks"), "ok");
-      setTimeout(closeSheet, 1600);
+      const r = { ...data.report, status: "open", description };
+      reports.unshift(r);
+      $("p-new").reset();
+      toast(t("thanks"));
+      openPin(r);
     } else if (res.status === 409) {
       setMsg(t("duplicate"), "err");
     } else if (res.status === 403) {
@@ -387,20 +902,52 @@ $("form").addEventListener("submit", async (e) => {
   }
 });
 
+$("login").addEventListener("click", (e) => {
+  e.stopPropagation();
+  setMenu(false);
+  $("karte").scrollIntoView({ behavior: "smooth" });
+  toast(t("loginSoon"));
+});
+
+// ---------- Kontakt (öffnet das E-Mail-Programm, nichts wird gespeichert) ----------
+$("contact").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = $("kText").value.trim();
+  const m = $("kMsg");
+  if (!text) { m.textContent = t("kEmpty"); m.className = "msg err"; return; }
+  m.textContent = ""; m.className = "msg";
+  const topic = $("topics").querySelector("input:checked")?.value;
+  const name = $("kName").value.trim();
+  const subject = "Clean Veedel" + (topic ? " – " + T.de["t_" + topic] : "");
+  const body = text + (name ? "\n\n" + name : "");
+  location.href = "mailto:kontakt@cleanveedel.de?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body);
+});
+
 // ---------- Sprache ----------
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAria)); el.title = t(el.dataset.i18nAria);
+  });
   $("desc").placeholder = t("desc");
-  $("lang").textContent = lang === "de" ? "EN" : "DE";
-  renderCats();
-  updateCount();
+  $("lang").innerHTML = lang === "de" ? "<b>DE</b> · EN" : "DE · <b>EN</b>";
+  setMenu(menuOpen);
+  setAttribution();
+  renderChips("cats", "cat", CATEGORIES, "cat_");
+  renderChips("topics", "topic", TOPICS, "t_");
+  const r = selId !== null && reports.find((x) => x.id === selId);
+  if (r) openPin(r); else draw();
 }
-$("lang").addEventListener("click", () => { lang = lang === "de" ? "en" : "de"; applyLang(); });
+$("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 
 applyLang();
-toggleDots();
+onZoom();
+syncHead();
 loadReports();
+loadCleanups();
 </script>
 </body>
 </html>

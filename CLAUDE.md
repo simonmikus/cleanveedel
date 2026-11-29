@@ -17,8 +17,12 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Hosting: GitHub Pages (kostenlos), Repo öffentlich, Lizenz AGPL.
 * Backend: Supabase (Free). Spamschutz: Cloudflare Turnstile. Laufende Kosten unter 5 € im Monat.
 * Kein Framework-Zwang: statische Seite, Bibliotheken nur per CDN mit fester Version.
+  Ausnahme Schriften: Montserrat und Inter liegen als Dateien im Repo, nie von Google Fonts laden.
 * Deutsch und Englisch, Smartphone zuerst, keine Cookies, kein localStorage für Tracking, keine Banner.
-* Farben: Kölner Rot (#c8001a) und Weiß. Slogan im Yoda-Stil (Platzhalter: „Sauber dein Veedel werden wird.“).
+* Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
+  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen/Logo liefert Simon nach.
+* Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt einige Tage).
+* Rangliste nur für Veedel, nie für Personen. Jahres-Ehrung nur mit Haken im Profil (Standard aus).
 * Melden ohne Konto, nur über die Edge Function `submit-report` (prüft Turnstile, Köln-Grenzen, Duplikate in 25 m / 24 h).
 Im Pilot keine Fotos bei Meldungen ohne Konto.
 * Abhaken nur mit Konto und Vorher-Nachher-Foto.
@@ -41,7 +45,11 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
 
 ## Dateien
 
-* `index.html` – Karte (Leaflet 1.9.4 + leaflet.heat 0.2.0, OSM-Kacheln), Heatmap, Meldeformular mit Turnstile, DE/EN.
+* `index.html` – Startseite Version 2: Navigation, Status-Knöpfe, Karte (Leaflet 1.9.4 + leaflet.heat 0.2.0, OSM),
+  Melden per Tipp ab Zoom 16 mit Turnstile, So geht's, Rangliste, Fragen, Über uns, Kontakt (mailto), DE/EN.
+* `impressum.html`, `datenschutz.html` – Rechtstexte.
+* `docs/entwurf/` – Entwürfe und Übergabe (Vorlage, nicht ausgeliefert verlinkt).
+* `supabase/migrations/` – neue Migrationen, noch nicht ausgeführt: `20261128_retention.sql`.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
 * `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus.
@@ -60,8 +68,9 @@ Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migr
    * Punkte nur für das Beseitigen von Meldungen anderer Personen.
    * Dieselbe Kombination aus Melder und Beseitiger bringt nach dem ersten Mal keine weiteren Punkte,
 bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
-   * Die Prüfung soll automatisch laufen, mit KI-Unterstützung. Vorschlag ausarbeiten und mit Simon abstimmen,
-bevor gebaut wird (Kosten unter 5 €/Monat beachten).
+   * Die Prüfung läuft automatisch, ohne KI (Entscheidung 28.11.2026). Vorschlag mit Simon abstimmen, bevor gebaut wird.
+   * Beseitigte Meldungen werden sofort grau, 30 Tage sichtbar, dann archiviert. Gezählte Punkte verschwinden nie wieder.
+   * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
 4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
 
