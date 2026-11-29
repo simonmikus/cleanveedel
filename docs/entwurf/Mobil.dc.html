@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Clean Veedel – Smartphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C8102E}a:hover{color:#8F0B21}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1A1A1A; background: #EFEBE6; display: flex; flex-direction: column">
+  <div style="flex: none; max-height: {{ headMax }}; overflow: hidden; transition: max-height 0.3s; position: relative; z-index: 5">
+    <header style="height: 56px; background: #FFFFFF; display: flex; align-items: center; padding: 0 8px 0 16px; gap: 8px; border-bottom: 1px solid #E5E1DC">
+      <span style="flex: 1; font-family: Montserrat, sans-serif; font-size: 22px"><span style="font-weight: 300; color: #3D3935">clean</span><span style="font-weight: 500; color: #C8102E">veedel</span></span>
+      <button type="button" onClick="{{ toggleMenu }}" aria-label="{{ menuLabel }}" style="width: 48px; height: 48px; border: 0; background: none; display: flex; align-items: center; justify-content: center">
+        <sc-if value="{{ menuClosed }}" hint-placeholder-val="{{ true }}">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </sc-if>
+        <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </sc-if>
+      </button>
+    </header>
+    <div style="background: #FFFFFF; border-bottom: 1px solid #EFEBE6; padding: 8px 12px; display: flex; gap: 6px">
+      <button type="button" style="flex: 1.2; height: 36px; padding: 0 8px; border-radius: 18px; border: 0; background: #1E7F4F; color: #FFFFFF; font-size: 12px; font-weight: 500; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #FFFFFF"></span><span><strong>[ZAHL]</strong> sauber</span></button>
+      <button type="button" style="flex: 1; height: 36px; padding: 0 8px; border-radius: 18px; border: 0; background: #F1EFED; color: #3D3935; font-size: 12px; font-weight: 500; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #C8102E"></span><span><strong>[ZAHL]</strong> offen</span></button>
+      <button type="button" style="flex: 1; height: 36px; padding: 0 8px; border-radius: 18px; border: 0; background: #F0E9F7; color: #4B2370; font-size: 12px; font-weight: 500; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #7A3FB0"></span><span><strong>[ZAHL]</strong> aktiv</span></button>
+    </div>
+  </div>
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <nav aria-label="Hauptmenü" style="position: absolute; top: 60px; right: 8px; width: 232px; z-index: 6; background: #FFFFFF; border: 1px solid #E5E1DC; border-radius: 16px; padding: 6px 0 12px; display: flex; flex-direction: column; box-shadow: 0 12px 28px rgba(0,0,0,0.18)">
+      <a href="#" style="padding: 12px 18px; color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 16px">Karte</a>
+      <a href="#" style="padding: 12px 18px; color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 16px">So geht's</a>
+      <a href="#" style="padding: 12px 18px; color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 16px">Rangliste</a>
+      <a href="#" style="padding: 12px 18px; color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 16px">Fragen</a>
+      <a href="#" style="padding: 12px 18px; color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 16px">Über uns</a>
+      <a href="#" style="padding: 12px 18px; color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 16px">Kontakt</a>
+      <div style="display: flex; gap: 10px; align-items: center; padding: 10px 14px 0; border-top: 1px solid #EFEBE6; margin-top: 4px">
+        <a href="#" style="flex: 1; height: 48px; border-radius: 24px; background: #1A1A1A; color: #FFFFFF; text-decoration: none; font-weight: 600; display: flex; align-items: center; justify-content: center">Anmelden</a>
+        <span style="font-size: 14px; color: #5A5550">DE · EN</span>
+      </div>
+    </nav>
+  </sc-if>
+
+  <div style="flex: 1; position: relative; overflow: hidden">
+    <div style="position: absolute; inset: 0; transform: scale({{ scale }}); transform-origin: 50% 50%; transition: transform 0.25s">
+      <div onClick="{{ mapClick }}" style="position: absolute; top: 0; height: 100%; left: 50%; aspect-ratio: 760 / 524; transform: translateX(-44%); cursor: crosshair">
+        <img src="koeln-ausschnitt.jpg" alt="Kartenausschnitt Köln rund um den Stadtgarten" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+        <sc-for list="{{ pins }}" as="p" hint-placeholder-count="4">
+          <button type="button" onClick="{{ p.pick }}" aria-label="{{ p.label }}" style="position: absolute; left: {{ p.left }}; top: {{ p.top }}; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: {{ p.radius }}; border: 3px solid {{ p.ring }}; background: {{ p.color }}; color: #FFFFFF; font-weight: 700; font-size: 16px; padding: 0; transform: scale({{ inverse }}); box-shadow: 0 2px 6px rgba(0,0,0,0.3)">{{ p.mark }}</button>
+        </sc-for>
+        <sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}">
+          <span style="position: absolute; left: {{ draftLeft }}; top: {{ draftTop }}; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 12px; border: 3px dashed #C8102E; background: rgba(200,16,46,0.2); transform: scale({{ inverse }})"></span>
+        </sc-if>
+      </div>
+    </div>
+    <div style="position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 2">
+      <button type="button" onClick="{{ zoomIn }}" aria-label="Hineinzoomen" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #D6D1CB; background: #FFFFFF; font-size: 22px; font-weight: 600">+</button>
+      <button type="button" onClick="{{ zoomOut }}" aria-label="Herauszoomen" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #D6D1CB; background: #FFFFFF; font-size: 22px; font-weight: 600">−</button>
+    </div>
+    <p style="position: absolute; right: 0; bottom: 0; margin: 0; padding: 2px 6px; background: rgba(255,255,255,0.85); font-size: 10px; color: #3D3935">© OpenStreetMap-Mitwirkende</p>
+    <sc-if value="{{ showIntro }}" hint-placeholder-val="{{ true }}">
+      <p style="position: absolute; left: 12px; right: 12px; bottom: 22px; margin: 0; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,0.12)">Tippe auf einen Punkt, um die Meldung zu sehen. Oder direkt auf die Stelle, um Müll zu melden.</p>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ showSheet }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: #FFFFFF; border-radius: 20px 20px 0 0; padding: 10px 18px 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -8px 24px rgba(0,0,0,0.15)">
+      <span style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #D6D1CB"></span>
+      <sc-if value="{{ showNew }}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">Hier Müll melden?</h2>
+        <p style="margin: 0; font-size: 14px; color: #3D3935">Ohne Konto. Foto freiwillig.</p>
+        <button type="button" onClick="{{ submitNew }}" style="height: 50px; border-radius: 25px; border: 0; background: #C8102E; color: #FFFFFF; font-weight: 700; font-size: 16px">Melden</button>
+      </sc-if>
+      <sc-if value="{{ showPin }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span style="padding: 4px 10px; border-radius: 12px; background: {{ sel.color }}; color: #FFFFFF; font-size: 12px; font-weight: 600">{{ sel.statusText }}</span>
+          <span style="font-size: 13px; color: #5A5550">Beispiel · {{ sel.age }}</span>
+        </div>
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">{{ sel.street }}</h2>
+        <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ disposals }}" as="d" hint-placeholder-count="4">
+              <button type="button" onClick="{{ d.pick }}" style="min-height: 46px; border-radius: 10px; border: 2px solid {{ d.border }}; background: {{ d.bg }}; font-weight: 600; font-size: 13px; color: #1A1A1A; padding: 4px">{{ d.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <label for="m-veedel" style="font-weight: 600; font-size: 13px; white-space: nowrap">Punkte für</label>
+            <select id="m-veedel" style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid #D6D1CB; padding: 0 10px; font-size: 14px; font-family: inherit; background: #FFFFFF">
+              <option>Ehrenfeld (dein Veedel)</option><option>Neustadt-Nord (hier)</option><option>Anderes Veedel …</option>
+            </select>
+          </div>
+          <button type="button" onClick="{{ confirmAccount }}" style="height: 50px; border-radius: 25px; border: 0; background: #1E7F4F; color: #FFFFFF; font-weight: 700; font-size: 15px">Mit Konto bestätigen · Punkte</button>
+          <button type="button" onClick="{{ markGuest }}" style="height: 46px; border-radius: 23px; border: 2px solid #1A1A1A; background: #FFFFFF; font-weight: 600; font-size: 15px">Ohne Konto markieren</button>
+        </sc-if>
+        <sc-if value="{{ isMarked }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 14px; line-height: 1.45">Ohne Konto als weggeräumt markiert. Kontrolliere die Stelle mit einem Foto und hol dir die Punkte.</p>
+          <button type="button" onClick="{{ confirmAccount }}" style="height: 50px; border-radius: 25px; border: 0; background: #1E7F4F; color: #FFFFFF; font-weight: 700; font-size: 15px">Vor Ort kontrollieren · Punkte</button>
+        </sc-if>
+        <sc-if value="{{ isDepot }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 14px; line-height: 1.45">Gesammelte Säcke warten auf Abholung.</p>
+          <button type="button" onClick="{{ pickedUp }}" style="height: 46px; border-radius: 23px; border: 2px solid #1A1A1A; background: #FFFFFF; font-weight: 600; font-size: 15px">Wurde abgeholt</button>
+        </sc-if>
+        <sc-if value="{{ isClean }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 14px; line-height: 1.45">Sauber. Der Punkt bleibt ein paar Tage grün.</p>
+        </sc-if>
+      </sc-if>
+      <button type="button" onClick="{{ reset }}" style="align-self: center; background: none; border: 0; padding: 8px; color: #5A5550; font-size: 14px; text-decoration: underline">Schließen</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { menu: false, zoom: 0, sel: null, mode: 'intro', disposal: null, status: {}, extra: [], draft: null };
+  }
+  renderVals() {
+    const S = this.state;
+    const look = {
+      open: { color: '#C8102E', mark: '!', text: 'Offen', radius: '20px' },
+      marked: { color: '#6B7280', mark: '?', text: 'Ohne Konto markiert', radius: '20px' },
+      depot: { color: '#B45309', mark: 'D', text: 'Depot', radius: '7px' },
+      clean: { color: '#1E7F4F', mark: '✓', text: 'Sauber', radius: '20px' }
+    };
+    const base = [
+      { id: 'a', x: 31, y: 49, status: 'open', street: 'Venloer Straße', age: 'vor 2 Tagen' },
+      { id: 'b', x: 56, y: 42, status: 'marked', street: 'Stadtgarten', age: 'vor 5 Std.' },
+      { id: 'c', x: 40, y: 61, status: 'depot', street: 'Hans-Böckler-Platz', age: 'vor 1 Tag' },
+      { id: 'd', x: 36, y: 24, status: 'clean', street: 'Innerer Grüngürtel', age: 'vor 3 Tagen' }
+    ];
+    const all = base.concat(S.extra).map((p) => {
+      const st = S.status[p.id] || p.status;
+      const l = look[st];
+      return { ...p, st, left: p.x + '%', top: p.y + '%', color: l.color, mark: l.mark, radius: l.radius, statusText: l.text, ring: S.sel === p.id ? '#1A1A1A' : '#FFFFFF', label: p.street + ': ' + l.text, pick: (e) => { e.stopPropagation(); this.setState({ sel: p.id, mode: 'pin', disposal: null, draft: null, menu: false }); } };
+    });
+    const sel = all.find((p) => p.id === S.sel) || {};
+    const scales = [1, 1.5, 2.2];
+    const setStatus = (v) => this.setState({ status: { ...S.status, [S.sel]: v } });
+    const names = ['Tüte', 'Müllsack', 'Öffentl. Mülleimer', 'Depot zum Abholen'];
+    return {
+      headMax: S.zoom > 0 ? '0px' : '120px',
+      menuOpen: S.menu && S.zoom === 0, menuClosed: !(S.menu && S.zoom === 0), menuLabel: S.menu ? 'Menü schließen' : 'Menü öffnen',
+      toggleMenu: () => this.setState({ menu: !S.menu }),
+      scale: scales[S.zoom], inverse: 1 / scales[S.zoom],
+      zoomIn: () => this.setState({ zoom: Math.min(2, S.zoom + 1), menu: false }),
+      zoomOut: () => this.setState({ zoom: Math.max(0, S.zoom - 1) }),
+      pins: all, sel,
+      showIntro: S.mode === 'intro', showSheet: S.mode !== 'intro', showNew: S.mode === 'new', showPin: S.mode === 'pin',
+      isOpen: sel.st === 'open', isMarked: sel.st === 'marked', isDepot: sel.st === 'depot', isClean: sel.st === 'clean',
+      hasDraft: !!S.draft, draftLeft: S.draft ? S.draft.x + '%' : '0%', draftTop: S.draft ? S.draft.y + '%' : '0%',
+      disposals: names.map((n) => ({ label: n, border: S.disposal === n ? '#1E7F4F' : '#D6D1CB', bg: S.disposal === n ? '#E3F3EA' : '#FFFFFF', pick: () => this.setState({ disposal: n }) })),
+      mapClick: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        this.setState({ mode: 'new', sel: null, menu: false, draft: { x: Math.round((e.clientX - r.left) / r.width * 100), y: Math.round((e.clientY - r.top) / r.height * 100) } });
+      },
+      submitNew: () => {
+        const id = 'n' + S.extra.length;
+        this.setState({ extra: S.extra.concat([{ id, x: S.draft.x, y: S.draft.y, status: 'open', street: 'Neue Meldung', age: 'gerade eben' }]), draft: null, sel: id, mode: 'pin' });
+      },
+      confirmAccount: () => setStatus(S.disposal === 'Depot zum Abholen' ? 'depot' : 'clean'),
+      markGuest: () => setStatus('marked'),
+      pickedUp: () => setStatus('clean'),
+      reset: () => this.setState({ mode: 'intro', sel: null, draft: null, disposal: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

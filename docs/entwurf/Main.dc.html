@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Clean Veedel – Startseite</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#C8102E}a:hover{color:#8F0B21}
+button{font-family:inherit;cursor:pointer}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.pill{box-shadow:0 1px 2px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.06);transition:transform .15s,box-shadow .15s}
+.pill:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.14)}
+.pill:active{transform:translateY(0);box-shadow:0 1px 2px rgba(0,0,0,0.12)}
+.pill:focus-visible{outline:3px solid #1A1A1A;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1A1A; background: #FFFFFF; min-height: 100vh">
+
+<header style="position: sticky; top: 0; z-index: 20; background: #FFFFFF; border-bottom: 1px solid #E5E1DC">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 68px; display: flex; align-items: center; gap: 32px">
+    <a href="#start" aria-label="Clean Veedel Startseite" style="display: flex; align-items: center; gap: 10px; text-decoration: none">
+      <span style="font-family: Montserrat, sans-serif; font-size: 24px; letter-spacing: 0.01em"><span style="font-weight: 300; color: #3D3935">clean</span><span style="font-weight: 500; color: #C8102E">veedel</span></span>
+    </a>
+    <nav aria-label="Hauptmenü" style="display: flex; gap: 24px; flex: 1; flex-wrap: wrap">
+      <a href="#karte" style="color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 15px">Karte</a>
+      <a href="#sogehts" style="color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 15px">So geht's</a>
+      <a href="#rangliste" style="color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 15px">Rangliste</a>
+      <a href="#fragen" style="color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 15px">Fragen</a>
+      <a href="#ueber" style="color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 15px">Über uns</a>
+      <a href="#kontakt" style="color: #1A1A1A; text-decoration: none; font-weight: 600; font-size: 15px">Kontakt</a>
+    </nav>
+    <span style="font-size: 14px; color: #5A5550">DE · EN</span>
+    <button type="button" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 2px solid #1A1A1A; background: #FFFFFF; font-weight: 600; font-size: 15px">Anmelden</button>
+  </div>
+  <div style="background: #FFFFFF; border-top: 1px solid #EFEBE6">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; gap: 10px; flex-wrap: wrap">
+      <button type="button" class="pill" style="height: 40px; padding: 0 14px 0 18px; border-radius: 20px; border: 0; background: #1E7F4F; color: #FFFFFF; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FFFFFF"></span><span><strong>[ZAHL]</strong> Ecken diese Woche sauber</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: 2px; opacity: 0.8"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <button type="button" class="pill" style="height: 40px; padding: 0 14px 0 18px; border-radius: 20px; border: 0; background: #F1EFED; color: #3D3935; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C8102E"></span><span><strong>[ZAHL]</strong> offene Stellen</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: 2px; opacity: 0.8"><path d="M9 6l6 6-6 6"></path></svg></button>
+      <button type="button" class="pill" style="height: 40px; padding: 0 14px 0 18px; border-radius: 20px; border: 0; background: #F0E9F7; color: #4B2370; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #7A3FB0"></span><span><strong>[ZAHL]</strong> Aufräumer aktiv</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: 2px; opacity: 0.8"><path d="M9 6l6 6-6 6"></path></svg></button>
+    </div>
+  </div>
+</header>
+
+<section id="start" style="max-width: 1280px; margin: 0 auto; padding: 48px 24px 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
+  <div style="flex: 1 1 520px">
+    <p style="margin: 0 0 10px; font-weight: 600; color: #C8102E; font-size: 15px; letter-spacing: 0.08em">KÖLN · PILOT</p>
+    <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 60px; line-height: 1.05; letter-spacing: -0.01em">{{ slogan }}</h1>
+  </div>
+  <p style="flex: 1 1 360px; margin: 0; font-size: 18px; line-height: 1.5; color: #3D3935">Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg oder bestätige, dass eine Ecke wieder sauber ist.</p>
+</section>
+
+<section id="karte" style="max-width: 1280px; margin: 0 auto; padding: 0 24px 56px">
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center">
+    <button type="button" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #C8102E; color: #FFFFFF; font-weight: 600; font-size: 14px">Müll</button>
+    <button type="button" disabled style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #D6D1CB; background: #FFFFFF; color: #6B6560; font-weight: 600; font-size: 14px">Gefahr · später</button>
+    <span style="flex: 1"></span>
+    <span style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #3D3935">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #C8102E"></span>offen</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #6B7280"></span>ohne Konto markiert</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 3px; background: #B45309"></span>Depot</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #1E7F4F"></span>sauber (bleibt ein paar Tage)</span>
+    </span>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <div style="flex: 999 1 560px; min-width: 0; position: relative; aspect-ratio: 760 / 524; border-radius: 16px; overflow: hidden; background: #EFEBE6; border: 1px solid #E5E1DC">
+      <div onClick="{{ mapClick }}" style="position: absolute; inset: 0; transform: scale({{ scale }}); transform-origin: 50% 50%; transition: transform 0.25s; cursor: crosshair">
+        <img src="koeln-ausschnitt.jpg" alt="Kartenausschnitt Köln mit Stadtgarten, Venloer Straße und Friesenplatz" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none">
+        <sc-for list="{{ pins }}" as="p" hint-placeholder-count="6">
+          <button type="button" onClick="{{ p.pick }}" aria-label="{{ p.label }}" style="position: absolute; left: {{ p.left }}; top: {{ p.top }}; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: {{ p.radius }}; border: 3px solid {{ p.ring }}; background: {{ p.color }}; color: #FFFFFF; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; transform: scale({{ inverse }}); box-shadow: 0 2px 6px rgba(0,0,0,0.3); padding: 0">{{ p.mark }}</button>
+        </sc-for>
+        <sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}">
+          <span style="position: absolute; left: {{ draftLeft }}; top: {{ draftTop }}; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 11px; border: 3px dashed #C8102E; background: rgba(200,16,46,0.2); transform: scale({{ inverse }})"></span>
+        </sc-if>
+      </div>
+      <div style="position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px">
+        <button type="button" onClick="{{ zoomIn }}" aria-label="Hineinzoomen" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #D6D1CB; background: #FFFFFF; font-size: 22px; font-weight: 600">+</button>
+        <button type="button" onClick="{{ zoomOut }}" aria-label="Herauszoomen" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #D6D1CB; background: #FFFFFF; font-size: 22px; font-weight: 600">−</button>
+      </div>
+      <p style="position: absolute; right: 0; bottom: 0; margin: 0; padding: 3px 8px; background: rgba(255,255,255,0.85); font-size: 11px; color: #3D3935">© OpenStreetMap-Mitwirkende</p>
+    </div>
+
+    <aside style="flex: 1 1 320px; min-width: 280px; border: 1px solid #E5E1DC; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF">
+      <sc-if value="{{ showIntro }}" hint-placeholder-val="{{ true }}">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 24px">Tippe auf einen Punkt</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3D3935">Ein Punkt öffnet die Meldung. Ein Tipp auf eine freie Stelle meldet neuen Müll, sobald Straßen zu erkennen sind.</p>
+      </sc-if>
+      <sc-if value="{{ showNew }}" hint-placeholder-val="{{ false }}">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 24px">Hier Müll melden?</h2>
+        <p style="margin: 0; font-size: 15px; color: #3D3935">Ohne Konto möglich. Ein Foto ist freiwillig.</p>
+        <div style="height: 96px; border-radius: 10px; border: 2px dashed #D6D1CB; display: flex; align-items: center; justify-content: center; color: #6B6560; font-size: 14px">Foto hinzufügen (optional)</div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" onClick="{{ submitNew }}" style="flex: 1; height: 48px; border-radius: 24px; border: 0; background: #C8102E; color: #FFFFFF; font-weight: 700; font-size: 15px">Melden</button>
+          <button type="button" onClick="{{ reset }}" style="height: 48px; padding: 0 18px; border-radius: 24px; border: 1px solid #D6D1CB; background: #FFFFFF; font-weight: 600; font-size: 15px">Abbrechen</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showPin }}" hint-placeholder-val="{{ false }}">
+        <span style="align-self: flex-start; padding: 4px 10px; border-radius: 12px; background: {{ sel.color }}; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ sel.statusText }}</span>
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 24px">{{ sel.street }}</h2>
+        <p style="margin: 0; font-size: 14px; color: #5A5550">Beispielmeldung · {{ sel.age }}</p>
+        <div style="height: 120px; border-radius: 10px; background: #EFEBE6; display: flex; align-items: center; justify-content: center; color: #6B6560; font-size: 14px">Beispielbild</div>
+        <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 4px 0 0; font-weight: 600; font-size: 15px">Weggeräumt? Wohin damit:</p>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ disposals }}" as="d" hint-placeholder-count="4">
+              <button type="button" onClick="{{ d.pick }}" style="min-height: 48px; border-radius: 10px; border: 2px solid {{ d.border }}; background: {{ d.bg }}; font-weight: 600; font-size: 14px; color: #1A1A1A; padding: 6px">{{ d.label }}</button>
+            </sc-for>
+          </div>
+          <label for="veedel-a" style="font-weight: 600; font-size: 14px">Punkte für welches Veedel?</label>
+          <select id="veedel-a" style="height: 48px; border-radius: 10px; border: 1px solid #D6D1CB; padding: 0 12px; font-size: 15px; font-family: inherit; background: #FFFFFF">
+            <option>Ehrenfeld (dein Veedel)</option><option>Neustadt-Nord (hier gefunden)</option><option>Nippes</option><option>Sülz</option><option>Anderes Veedel …</option>
+          </select>
+          <button type="button" onClick="{{ confirmAccount }}" style="height: 48px; border-radius: 24px; border: 0; background: #1E7F4F; color: #FFFFFF; font-weight: 700; font-size: 15px">Mit Konto bestätigen · Punkte</button>
+          <button type="button" onClick="{{ markGuest }}" style="height: 48px; border-radius: 24px; border: 2px solid #1A1A1A; background: #FFFFFF; font-weight: 600; font-size: 15px">Ohne Konto markieren</button>
+          <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #5A5550">Ohne Konto wird die Stelle grau. Jemand mit Konto kontrolliert sie vor Ort und bekommt die Punkte.</p>
+        </sc-if>
+        <sc-if value="{{ isMarked }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">Jemand hat hier ohne Konto weggeräumt. Bist du in der Nähe? Kontrolliere die Stelle mit einem Foto.</p>
+          <label for="veedel-b" style="font-weight: 600; font-size: 14px">Punkte für welches Veedel?</label>
+          <select id="veedel-b" style="height: 48px; border-radius: 10px; border: 1px solid #D6D1CB; padding: 0 12px; font-size: 15px; font-family: inherit; background: #FFFFFF">
+            <option>Ehrenfeld (dein Veedel)</option><option>Neustadt-Nord (hier gefunden)</option><option>Anderes Veedel …</option>
+          </select>
+          <button type="button" onClick="{{ confirmAccount }}" style="height: 48px; border-radius: 24px; border: 0; background: #1E7F4F; color: #FFFFFF; font-weight: 700; font-size: 15px">Vor Ort kontrollieren · Punkte</button>
+        </sc-if>
+        <sc-if value="{{ isDepot }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">Hier stehen gesammelte Säcke und warten auf Abholung.</p>
+          <button type="button" onClick="{{ pickedUp }}" style="height: 48px; border-radius: 24px; border: 2px solid #1A1A1A; background: #FFFFFF; font-weight: 600; font-size: 15px">Wurde abgeholt</button>
+        </sc-if>
+        <sc-if value="{{ isClean }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">Diese Ecke ist sauber. Der Punkt bleibt ein paar Tage grün und verschwindet dann.</p>
+        </sc-if>
+        <button type="button" onClick="{{ reset }}" style="align-self: flex-start; background: none; border: 0; padding: 8px 0; color: #5A5550; font-size: 14px; text-decoration: underline">Schließen</button>
+      </sc-if>
+    </aside>
+  </div>
+</section>
+
+<section id="sogehts" style="background: #F6F3EF">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 56px 24px">
+    <h2 style="margin: 0 0 24px; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 38px">So geht's</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden">
+          <div style="position: relative; height: 190px; overflow: hidden">
+            <img src="koeln-ausschnitt.jpg" alt="" style="position: absolute; width: 760px; height: 524px; left: {{ s.imgLeft }}; top: {{ s.imgTop }}; max-width: none">
+            <span style="position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: {{ s.radius }}; border: 3px solid #FFFFFF; background: {{ s.color }}; color: #FFFFFF; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3)">{{ s.mark }}</span>
+            <span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 12px; background: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.place }}</span>
+          </div>
+          <div style="padding: 20px 24px 24px">
+            <h3 style="margin: 0 0 8px; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 20px"><span style="color: #C8102E">{{ s.num }}</span> {{ s.title }}</h3>
+            <p style="margin: 0; line-height: 1.5; color: #3D3935">{{ s.text }}</p>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 12px 0 0; font-size: 12px; color: #5A5550">Kartenausschnitt: © OpenStreetMap-Mitwirkende</p>
+  </div>
+</section>
+
+<section id="rangliste" style="max-width: 1280px; margin: 0 auto; padding: 56px 24px">
+  <h2 style="margin: 0 0 8px; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 38px">Welches Veedel räumt am meisten auf?</h2>
+  <p style="margin: 0 0 24px; color: #3D3935">Bestätigte Beseitigungen in den letzten 30 Tagen. Beim Bestätigen entscheidest du, für welches Veedel du punktest.</p>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+  <ol style="flex: 2 1 420px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-width: 720px">
+    <sc-for list="{{ ranking }}" as="r" hint-placeholder-count="5">
+      <li style="display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 12px; background: {{ r.bg }}; color: {{ r.fg }}">
+        <span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px; width: 28px">{{ r.pos }}</span>
+        <span style="flex: 1; font-weight: 600; font-size: 17px">{{ r.name }}</span>
+        <span style="font-weight: 600">[ZAHL] Ecken</span>
+      </li>
+    </sc-for>
+  </ol>
+  <div style="flex: 1 1 300px; border-radius: 16px; padding: 24px; background: #1A1A1A; color: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-weight: 600; color: #7EE2A8; letter-spacing: 0.06em; font-size: 13px">EHRUNG · 1–2 × IM JAHR</p>
+    <h3 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2">Die Engagiertesten aufs Treppchen</h3>
+    <div style="display: flex; align-items: flex-end; gap: 6px; height: 96px">
+      <div style="flex: 1; height: 64px; border-radius: 8px 8px 0 0; background: #3D3935; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">2</div>
+      <div style="flex: 1; height: 92px; border-radius: 8px 8px 0 0; background: #C8102E; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 26px">1</div>
+      <div style="flex: 1; height: 48px; border-radius: 8px 8px 0 0; background: #3D3935; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 20px">3</div>
+    </div>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #E5E1DC">Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei Engagiertesten vor, mit kleinem Dankeschön. Nur wer im Profil zustimmt, wird genannt.</p>
+  </div>
+  </div>
+</section>
+
+<section id="fragen" style="background: #F6F3EF">
+  <div style="max-width: 880px; margin: 0 auto; padding: 56px 24px">
+    <h2 style="margin: 0 0 24px; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 38px">Fragen und Antworten</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <details style="background: #FFFFFF; border-radius: 12px; padding: 18px 20px">
+        <summary style="font-weight: 600; font-size: 17px">Brauche ich ein Konto?</summary>
+        <p style="margin: 12px 0 0; line-height: 1.55; color: #3D3935">Nein. Melden und Wegräumen geht ohne Konto. Mit Konto bestätigst du Stellen und sammelst Punkte.</p>
+      </details>
+      <details open style="background: #FFFFFF; border-radius: 12px; padding: 18px 20px">
+        <summary style="font-weight: 600; font-size: 17px">Warum stehen manchmal Müllsäcke an der Straße?</summary>
+        <p style="margin: 12px 0 0; line-height: 1.55; color: #3D3935">Das sind Depots. Gesammelte Säcke lassen sich viel besser entsorgen als Müll, der verstreut in Hecken und Grünstreifen liegt. Dass anfangs mehr Säcke an der Straße stehen, ist eine Übergangsphase. Später bekommt die Stadt Zugang zur Karte und sieht genau, wo Depots auf Abholung warten.</p>
+      </details>
+      <details style="background: #FFFFFF; border-radius: 12px; padding: 18px 20px">
+        <summary style="font-weight: 600; font-size: 17px">Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?</summary>
+        <p style="margin: 12px 0 0; line-height: 1.55; color: #3D3935">Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und bestätigt sie. Die Punkte bekommt die Person, die kontrolliert.</p>
+      </details>
+      <details style="background: #FFFFFF; border-radius: 12px; padding: 18px 20px">
+        <summary style="font-weight: 600; font-size: 17px">Wofür gibt es Punkte?</summary>
+        <p style="margin: 12px 0 0; line-height: 1.55; color: #3D3935">Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Du entscheidest, für welches Veedel du punktest. Wer die eigene Meldung abhakt, bekommt keinen Punkt. Eine Rangliste für Personen gibt es nicht.</p>
+      </details>
+    </div>
+    <div style="margin-top: 24px; background: #FFFFFF; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <label for="frage" style="font-weight: 600">Deine Frage ist nicht dabei?</label>
+      <input id="frage" disabled placeholder="Nur mit Konto möglich" style="height: 48px; border-radius: 10px; border: 1px solid #D6D1CB; padding: 0 14px; font-size: 15px; background: #F6F3EF">
+      <button type="button" style="align-self: flex-start; height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: #1A1A1A; color: #FFFFFF; font-weight: 600">Anmelden und fragen</button>
+    </div>
+  </div>
+</section>
+
+<section id="ueber" style="max-width: 1280px; margin: 0 auto; padding: 64px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+  <div style="flex: 1 1 480px">
+    <p style="margin: 0 0 8px; font-weight: 600; color: #C8102E; letter-spacing: 0.08em">ÜBER UNS</p>
+    <h2 style="margin: 0 0 20px; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 42px; line-height: 1.1">Köln räumt selbst auf.</h2>
+    <p style="margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: #3D3935">Clean Veedel ist eine Mitmach-Karte für Köln. Wir warten nicht darauf, dass jemand anderes den Müll wegräumt.</p>
+    <p style="margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: #3D3935">Jede gemeldete und weggeräumte Ecke steckt andere an. So packen mehr Menschen mit an, und wer einmal aufgeräumt hat, wirft weniger weg.</p>
+    <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3D3935">Weil du dein Veedel liebst.</p>
+  </div>
+  <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 12px">
+    <h3 style="margin: 0; font-size: 20px">Unsere Ziele</h3>
+    <p style="margin: 0; padding: 16px; border-radius: 12px; background: #F6F3EF; font-weight: 600">100 aktive Aufräumer drei Monate nach dem Start</p>
+    <p style="margin: 0; padding: 16px; border-radius: 12px; background: #F6F3EF; font-weight: 600">Weniger Müll in jedem Veedel</p>
+    <p style="margin: 0; padding: 16px; border-radius: 12px; background: #F6F3EF; font-weight: 600">Später: Depots direkt an die Stadt melden</p>
+    <div style="margin-top: 8px; padding: 20px; border-radius: 12px; border: 2px dashed #C8102E">
+      <p style="margin: 0 0 6px; font-weight: 700">Partner werden</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3D3935">Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln? <a href="#kontakt">Schreibt uns.</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt" style="background: #F6F3EF">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 56px 24px; display: flex; flex-wrap: wrap; gap: 40px">
+    <div style="flex: 1 1 320px">
+      <h2 style="margin: 0 0 12px; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 38px">Kontakt</h2>
+      <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3D3935">Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.</p>
+    </div>
+    <form style="flex: 2 1 480px; background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="font-weight: 600; margin-bottom: 8px; padding: 0">Worum geht es?</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{ topics }}" as="t" hint-placeholder-count="4">
+            <button type="button" onClick="{{ t.pick }}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid {{ t.border }}; background: {{ t.bg }}; color: {{ t.fg }}; font-weight: 600; font-size: 14px">{{ t.label }}</button>
+          </sc-for>
+        </div>
+      </fieldset>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px">
+          <label for="k-name" style="font-weight: 600; font-size: 14px">Name (optional)</label>
+          <input id="k-name" style="height: 48px; border-radius: 10px; border: 1px solid #D6D1CB; padding: 0 14px; font-size: 15px">
+        </div>
+        <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px">
+          <label for="k-mail" style="font-weight: 600; font-size: 14px">E-Mail für die Antwort</label>
+          <input id="k-mail" type="email" style="height: 48px; border-radius: 10px; border: 1px solid #D6D1CB; padding: 0 14px; font-size: 15px">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="k-text" style="font-weight: 600; font-size: 14px">Nachricht</label>
+        <textarea id="k-text" rows="5" style="border-radius: 10px; border: 1px solid #D6D1CB; padding: 12px 14px; font-size: 15px; font-family: inherit; resize: vertical"></textarea>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <button type="button" style="height: 48px; padding: 0 28px; border-radius: 24px; border: 0; background: #C8102E; color: #FFFFFF; font-weight: 700; font-size: 15px">Nachricht senden</button>
+        <span style="font-size: 13px; color: #5A5550">Mit Spamschutz. Hinweise zum Datenschutz: <a href="#kontakt">Datenschutz</a></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer style="background: #1A1A1A; color: #FFFFFF">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+    <span style="font-family: Montserrat, sans-serif; font-size: 18px"><span style="font-weight: 300">clean</span><span style="font-weight: 500; color: #FF6B7F">veedel</span></span>
+    <span style="flex: 1"></span>
+    <a href="#kontakt" style="color: #FFFFFF">Kontakt</a>
+    <a href="#kontakt" style="color: #FFFFFF">Impressum</a>
+    <a href="#kontakt" style="color: #FFFFFF">Datenschutz</a>
+    <a href="https://www.instagram.com/cleanveedel" style="color: #FFFFFF">Instagram</a>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"slogan":{"editor":"enum","options":["Zusammen für saubere Veedel.","Für dein Veedel. Für uns. Für mich."],"default":"Zusammen für saubere Veedel."},"$preview":{"width":1360,"height":3700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sel: null, mode: 'intro', zoom: 0, disposal: null, status: {}, extra: [], draft: null, topic: 'Verbesserung' };
+  }
+  renderVals() {
+    const S = this.state;
+    const look = {
+      open: { color: '#C8102E', mark: '!', text: 'Offen', radius: '17px' },
+      marked: { color: '#6B7280', mark: '?', text: 'Ohne Konto markiert', radius: '17px' },
+      depot: { color: '#B45309', mark: 'D', text: 'Depot · wartet auf Abholung', radius: '6px' },
+      clean: { color: '#1E7F4F', mark: '✓', text: 'Sauber', radius: '17px' }
+    };
+    const base = [
+      { id: 'a', x: 30, y: 49, status: 'open', street: 'Venloer Straße', age: 'vor 2 Tagen' },
+      { id: 'b', x: 56, y: 42, status: 'marked', street: 'Stadtgarten', age: 'vor 5 Stunden' },
+      { id: 'c', x: 40, y: 61, status: 'depot', street: 'Hans-Böckler-Platz', age: 'vor 1 Tag' },
+      { id: 'd', x: 86, y: 22, status: 'clean', street: 'Mediapark', age: 'vor 3 Tagen' },
+      { id: 'e', x: 71, y: 88, status: 'open', street: 'Friesenplatz', age: 'vor 6 Stunden' },
+      { id: 'f', x: 30, y: 24, status: 'open', street: 'Innerer Grüngürtel', age: 'vor 4 Tagen' }
+    ];
+    const all = base.concat(S.extra).map((p) => {
+      const st = S.status[p.id] || p.status;
+      const l = look[st];
+      return { ...p, st, left: p.x + '%', top: p.y + '%', color: l.color, ring: S.sel === p.id ? '#1A1A1A' : '#FFFFFF', mark: l.mark, radius: l.radius, statusText: l.text, label: p.street + ': ' + l.text, pick: (e) => { e.stopPropagation(); this.setState({ sel: p.id, mode: 'pin', disposal: null, draft: null }); } };
+    });
+    const sel = all.find((p) => p.id === S.sel) || {};
+    const scales = [1, 1.5, 2.2];
+    const setStatus = (v) => this.setState({ status: { ...S.status, [S.sel]: v } });
+    const names = ['Tüte', 'Müllsack', 'Öffentlicher Mülleimer', 'Depot zum Abholen'];
+    const crop = (x, y) => ({ imgLeft: 'calc(50% - ' + x + 'px)', imgTop: 'calc(50% - ' + y + 'px)' });
+    return {
+      slogan: this.props.slogan ?? 'Zusammen für saubere Veedel.',
+      pins: all,
+      sel,
+      scale: scales[S.zoom],
+      inverse: 1 / scales[S.zoom],
+      showIntro: S.mode === 'intro',
+      showNew: S.mode === 'new',
+      showPin: S.mode === 'pin',
+      isOpen: sel.st === 'open', isMarked: sel.st === 'marked', isDepot: sel.st === 'depot', isClean: sel.st === 'clean',
+      hasDraft: !!S.draft,
+      draftLeft: S.draft ? S.draft.x + '%' : '0%',
+      draftTop: S.draft ? S.draft.y + '%' : '0%',
+      disposals: names.map((n) => ({ label: n, border: S.disposal === n ? '#1E7F4F' : '#D6D1CB', bg: S.disposal === n ? '#E3F3EA' : '#FFFFFF', pick: () => this.setState({ disposal: n }) })),
+      steps: [
+        { num: '1', title: 'Melden', text: 'Tippe auf die Stelle in der Karte. Ohne Konto, Foto freiwillig.', place: 'Venloer Straße', color: '#C8102E', mark: '!', radius: '20px', ...crop(228, 258) },
+        { num: '2', title: 'Wegräumen', text: 'In die Tüte, den Müllsack, den öffentlichen Mülleimer oder als Depot zum Abholen.', place: 'Hans-Böckler-Platz', color: '#B45309', mark: 'D', radius: '7px', ...crop(302, 318) },
+        { num: '3', title: 'Bestätigen', text: 'Mit Konto bestätigst du mit Vorher-Nachher-Foto und sammelst Punkte. Die Ecke wird grün.', place: 'Stadtgarten', color: '#1E7F4F', mark: '✓', radius: '20px', ...crop(428, 222) }
+      ],
+      ranking: ['Ehrenfeld', 'Nippes', 'Sülz', 'Deutz', 'Kalk'].map((n, i) => ({ name: n, pos: i + 1, bg: i === 0 ? '#C8102E' : '#F6F3EF', fg: i === 0 ? '#FFFFFF' : '#1A1A1A' })),
+      topics: ['Verbesserung', 'Feedback', 'Vernetzen', 'Sonstiges'].map((t) => ({ label: t, border: S.topic === t ? '#1A1A1A' : '#D6D1CB', bg: S.topic === t ? '#1A1A1A' : '#FFFFFF', fg: S.topic === t ? '#FFFFFF' : '#1A1A1A', pick: () => this.setState({ topic: t }) })),
+      mapClick: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = Math.round((e.clientX - r.left) / r.width * 100);
+        const y = Math.round((e.clientY - r.top) / r.height * 100);
+        this.setState({ mode: 'new', sel: null, draft: { x, y } });
+      },
+      submitNew: () => {
+        const id = 'n' + S.extra.length;
+        this.setState({ extra: S.extra.concat([{ id, x: S.draft.x, y: S.draft.y, status: 'open', street: 'Neue Meldung', age: 'gerade eben' }]), draft: null, sel: id, mode: 'pin' });
+      },
+      confirmAccount: () => setStatus(S.disposal === 'Depot zum Abholen' ? 'depot' : 'clean'),
+      markGuest: () => setStatus('marked'),
+      pickedUp: () => setStatus('clean'),
+      zoomIn: () => this.setState({ zoom: Math.min(2, S.zoom + 1) }),
+      zoomOut: () => this.setState({ zoom: Math.max(0, S.zoom - 1) }),
+      reset: () => this.setState({ mode: 'intro', sel: null, draft: null, disposal: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

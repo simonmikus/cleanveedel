@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Clean Veedel – Profil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C8102E}a:hover{color:#8F0B21}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1A1A1A; background: #F6F3EF; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; background: #FFFFFF; display: flex; align-items: center; padding: 0 16px; gap: 8px; border-bottom: 1px solid #E5E1DC">
+    <span style="flex: 1; font-family: Montserrat, sans-serif; font-size: 22px"><span style="font-weight: 300; color: #3D3935">clean</span><span style="font-weight: 500; color: #C8102E">veedel</span></span>
+    <a href="Mobil.dc.html" style="height: 44px; padding: 0 14px; display: flex; align-items: center; color: #1A1A1A; font-weight: 600; font-size: 14px; text-decoration: none">Zur Karte</a>
+  </header>
+  <div style="flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 52px; height: 52px; border-radius: 26px; background: #C8102E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 20px">[I]</span>
+      <div>
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">[DEIN NAME]</h1>
+        <p style="margin: 2px 0 0; font-size: 14px; color: #5A5550">Dein Veedel: Ehrenfeld</p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 14px">
+        <p style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 28px; color: #1E7F4F">[ZAHL]</p>
+        <p style="margin: 2px 0 0; font-size: 13px; color: #3D3935">Ecken sauber gemacht</p>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 14px">
+        <p style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 28px">[ZAHL]</p>
+        <p style="margin: 2px 0 0; font-size: 13px; color: #3D3935">Punkte</p>
+      </div>
+    </div>
+
+    <section style="background: #FFFFFF; border-radius: 14px; padding: 14px 16px">
+      <h2 style="margin: 0 0 10px; font-size: 15px">Was du weggeräumt hast</h2>
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4">
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #EFEBE6; font-size: 14px"><span>{{ k.label }}</span><strong>[ZAHL] ×</strong></div>
+      </sc-for>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 14px; padding: 14px 16px">
+      <h2 style="margin: 0 0 10px; font-size: 15px">Für welches Veedel du gepunktet hast</h2>
+      <sc-for list="{{ veedel }}" as="v" hint-placeholder-count="3">
+        <div style="padding: 6px 0">
+          <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px"><span>{{ v.name }}</span><strong>[ZAHL] Punkte</strong></div>
+          <div style="height: 8px; border-radius: 4px; background: #EFEBE6"><div style="height: 8px; border-radius: 4px; width: {{ v.width }}; background: #C8102E"></div></div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #FFFFFF; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+      <input id="ehrung" type="checkbox" checked="{{ honor }}" onChange="{{ toggleHonor }}" style="width: 24px; height: 24px; margin: 2px 0 0; accent-color: #1E7F4F; flex: none">
+      <label for="ehrung" style="font-size: 14px; line-height: 1.45"><strong>Bei der Jahres-Ehrung nennen</strong><br>Ein- bis zweimal im Jahr stellen wir die drei Engagiertesten vor. Ohne Haken wirst du nie genannt.</label>
+    </section>
+    <p style="margin: 0; font-size: 12px; color: #5A5550; text-align: center">Es gibt keine öffentliche Rangliste für Personen.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { honor: false };
+  }
+  renderVals() {
+    return {
+      honor: this.state.honor,
+      toggleHonor: () => this.setState({ honor: !this.state.honor }),
+      kinds: ['Tüte', 'Müllsack', 'Öffentlicher Mülleimer', 'Depot zum Abholen'].map((l) => ({ label: l })),
+      veedel: [{ name: 'Ehrenfeld', width: '80%' }, { name: 'Neustadt-Nord', width: '35%' }, { name: 'Nippes', width: '10%' }]
+    };
+  }
+}
+</script>
+</body>
+</html>
