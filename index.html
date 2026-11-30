@@ -7,9 +7,9 @@
 <meta name="description" content="Mitmach-Karte für Köln: Müll melden, wegräumen und sehen, welches Veedel am meisten aufräumt.">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
-  /* Schriften: Montserrat und Inter werden später als Dateien im Repo gehostet (nie von Google).
-     Bis dahin greift die Systemschrift. */
+  /* Schriften: Montserrat und Inter liegen in assets/fonts (nie von Google laden). */
   :root {
     --red: #C8102E; --red-dark: #8F0B21;
     --ink: #1A1A1A; --text: #3D3935; --muted: #5A5550; --soft: #6B6560;
@@ -638,6 +638,7 @@ map.setMinZoom(11);
 function syncHead() {
   document.documentElement.style.setProperty("--head-h", header.offsetHeight + "px");
   map.invalidateSize();
+  if (typeof heat !== "undefined" && map.hasLayer(heat)) safeHeat(() => heat.redraw());
 }
 header.addEventListener("transitionend", syncHead);
 addEventListener("resize", syncHead);
@@ -665,7 +666,7 @@ function draw() {
   // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
   // Darum Punkte direkt setzen und nur neu zeichnen, wenn sie sichtbar ist.
   heat._latlngs = reports.filter(isOpen).map((r) => [r.lat, r.lng, 1]);
-  if (map.hasLayer(heat)) heat.redraw();
+  if (map.hasLayer(heat)) safeHeat(() => heat.redraw());
   pins.clearLayers();
   // Offene zuletzt, damit sie oben liegen
   for (const r of [...reports].sort((a, b) => isOpen(a) - isOpen(b))) {
@@ -682,9 +683,16 @@ function draw() {
   updateStats();
 }
 
+// leaflet.heat wirft einen Fehler, solange die Karte 0 Pixel groß ist (Tab im Hintergrund,
+// Layout noch nicht fertig). Das darf nie den Rest der Seite abbrechen.
+function safeHeat(fn) {
+  try { fn(); } catch (e) { /* beim nächsten Zeichnen klappt es */ }
+}
+
 function onZoom() {
   const near = map.getZoom() >= ZOOM_PINS;
-  if (near) { map.addLayer(pins); map.removeLayer(heat); } else { map.removeLayer(pins); map.addLayer(heat); }
+  if (near) { map.addLayer(pins); map.removeLayer(heat); }
+  else { map.removeLayer(pins); safeHeat(() => map.addLayer(heat)); }
   document.body.classList.toggle("zoomed", near);
   if (near) setMenu(false);
 }
@@ -943,11 +951,11 @@ function applyLang() {
 }
 $("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 
+loadReports();
+loadCleanups();
 applyLang();
 onZoom();
 syncHead();
-loadReports();
-loadCleanups();
 </script>
 </body>
 </html>
