@@ -209,6 +209,36 @@
   footer a { color: #fff; } footer a:hover { color: #FF6B7F; }
   footer .test { color: #bbb; }
 
+  /* ---------- Konto, Abhaken, Fotos ---------- */
+  .pin .cnt { position: absolute; right: -10px; top: -10px; background: var(--ink); color: #fff; border-radius: 9px;
+    font: 700 10px/16px Inter, system-ui, sans-serif; padding: 0 4px; font-style: normal; }
+  .pin { position: relative; }
+  .disp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dsp { min-height: 46px; border-radius: 10px; border: 2px solid var(--input); background: #fff; font-weight: 600; font-size: 14px; padding: 4px; }
+  .dsp.on { border-color: var(--green); background: #E3F3EA; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+  select { height: 44px; border-radius: 10px; border: 1px solid var(--input); padding: 0 10px; font: inherit; font-size: 15px; background: #fff; }
+  .photos-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .photos-in input[type=file] { font-size: 13px; width: 100%; }
+  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .thumbs img { width: calc(50% - 4px); max-height: 160px; object-fit: cover; border-radius: 10px; }
+  .thumbs:empty { display: none; }
+  .ts-box:empty { display: none; }
+  dialog#authDlg { border: 0; border-radius: 16px; padding: 24px; width: min(420px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  dialog#authDlg::backdrop { background: rgba(0,0,0,.4); }
+  #authForm { display: flex; flex-direction: column; gap: 12px; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { flex: 1; height: 40px; border-radius: 20px; border: 2px solid var(--input); background: #fff; font-weight: 600; }
+  .tabs button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  #authForm input { height: 48px; width: 100%; border: 1px solid var(--input); border-radius: 10px; padding: 0 14px; font: inherit; }
+  .xbtn { position: absolute; right: 12px; top: 8px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); }
+  .ranklist { flex: 2 1 420px; max-width: 720px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .ranklist li { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 12px; background: var(--sand); }
+  .ranklist li.first { background: var(--red); color: #fff; }
+  .ranklist .pos { font-family: var(--brand); font-weight: 700; font-size: 22px; width: 28px; }
+  .ranklist .name { flex: 1; font-weight: 600; font-size: 17px; }
+  .ranklist .n { font-weight: 600; }
+
   /* ---------- Smartphone ---------- */
   @media (max-width: 899px) {
     html { scroll-padding-top: 0; }
@@ -297,6 +327,8 @@
       <button type="button" class="chipbtn off" disabled data-i18n="fDanger"></button>
       <div class="legend">
         <span><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
+        <span><i style="background:var(--gray)"></i><span data-i18n="lMarked"></span></span>
+        <span><i style="background:var(--depot);border-radius:3px"></i><span data-i18n="lDepot"></span></span>
         <span><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
       </div>
     </div>
@@ -317,10 +349,13 @@
         <form id="p-new" hidden novalidate>
           <span class="grab"></span>
           <h2 data-i18n="newTitle"></h2>
-          <p data-i18n="newText"></p>
+          <p id="newText"></p>
           <fieldset class="cats" id="cats"><legend data-i18n="what"></legend></fieldset>
           <textarea id="desc" maxlength="500" rows="2"></textarea>
-          <div id="ts"></div>
+          <label class="field" id="newPhotoRow" hidden><span data-i18n="photoOpt"></span>
+            <input type="file" id="newPhoto" accept="image/*">
+            <span class="note" data-i18n="photoHint"></span></label>
+          <div id="ts" class="ts-box"></div>
           <p id="msg" class="msg" role="status"></p>
           <div class="row">
             <button type="submit" class="btn red" id="send" data-i18n="send"></button>
@@ -334,11 +369,31 @@
           <h2 id="pinTitle"></h2>
           <p class="meta" id="pinMeta"></p>
           <p id="pinDesc"></p>
-          <div class="pin-actions" id="pinOpen">
-            <p class="strong" data-i18n="gone"></p>
-            <button type="button" class="btn green" disabled data-i18n="confirmAcc"></button>
-            <button type="button" class="btn line" disabled data-i18n="markGuest"></button>
-            <p class="note" data-i18n="soon"></p>
+          <p class="note" id="pinMarks"></p>
+          <div class="thumbs" id="pinPhotos"></div>
+          <div class="pin-actions" id="pinAct">
+            <p class="strong" id="pinActTitle"></p>
+            <div id="cleanFields" class="pin-actions">
+              <div class="disp" id="disposals"></div>
+              <label class="field" id="veedelRow"><span data-i18n="pointsFor"></span><select id="veedelSel"></select></label>
+              <div class="photos-in">
+                <label class="field"><span data-i18n="before"></span><input type="file" id="phBefore" accept="image/*"></label>
+                <label class="field"><span data-i18n="after"></span><input type="file" id="phAfter" accept="image/*"></label>
+              </div>
+              <p class="note" data-i18n="photoHint"></p>
+            </div>
+            <p class="msg" id="pinMsg" role="status"></p>
+            <button type="button" class="btn green" id="confirmBtn"></button>
+            <p class="note" id="loginNote" data-i18n="loginFirst"></p>
+            <div id="guestBox" class="pin-actions">
+              <button type="button" class="btn line" id="markBtn"></button>
+              <div id="ts2" class="ts-box"></div>
+              <p class="note" data-i18n="markNote"></p>
+            </div>
+          </div>
+          <div class="pin-actions" id="pinDepot">
+            <p data-i18n="depotText"></p>
+            <button type="button" class="btn line" id="pickupBtn" data-i18n="pickedUp"></button>
           </div>
           <p id="pinClean" data-i18n="cleanText"></p>
           <button type="button" class="linkbtn" data-close data-i18n="close"></button>
@@ -373,7 +428,10 @@
   <h2 data-i18n="rankTitle"></h2>
   <p class="lead" data-i18n="rankLead"></p>
   <div class="rank">
-    <p class="empty" data-i18n="rankEmpty"></p>
+    <div style="flex:2 1 420px;max-width:720px">
+      <ol class="ranklist" id="rankList"></ol>
+      <p class="empty" id="rankEmpty" data-i18n="rankEmpty" hidden></p>
+    </div>
     <div class="honor">
       <p class="k" data-i18n="honorK"></p>
       <h3 data-i18n="honorT"></h3>
@@ -395,7 +453,7 @@
     <div class="ask">
       <label for="frage" style="font-weight:600" data-i18n="askL"></label>
       <input id="frage" type="text" disabled data-i18n-ph="askPh">
-      <button type="button" class="btn" disabled data-i18n="askBtn"></button>
+      <button type="button" class="btn" id="askBtn" data-i18n="askBtn"></button>
     </div>
   </div>
 </section>
@@ -428,12 +486,16 @@
     </div>
     <form id="contact" novalidate>
       <fieldset class="cats" id="topics"><legend data-i18n="topicL"></legend></fieldset>
-      <label class="f"><span data-i18n="nameL"></span><input type="text" id="kName" maxlength="80" autocomplete="name"></label>
+      <div class="row" style="flex-wrap:wrap;gap:12px">
+        <label class="f" style="flex:1 1 200px"><span data-i18n="nameL"></span><input type="text" id="kName" maxlength="80" autocomplete="name"></label>
+        <label class="f" style="flex:1 1 200px"><span data-i18n="mailL"></span><input type="text" inputmode="email" id="kMail" maxlength="200" autocomplete="email"></label>
+      </div>
       <label class="f"><span data-i18n="msgL"></span><textarea id="kText" rows="5" maxlength="3000"></textarea></label>
       <div class="row" style="align-items:center;flex-wrap:wrap;gap:12px">
-        <button type="submit" class="btn red" style="flex:none;padding:0 28px" data-i18n="kSend"></button>
+        <button type="submit" class="btn red" id="kSend" style="flex:none;padding:0 28px" data-i18n="kSend"></button>
         <span class="note"><span data-i18n="kNote"></span> <a href="datenschutz.html" data-i18n="privacy"></a></span>
       </div>
+      <div id="ts3" class="ts-box"></div>
       <p id="kMsg" class="msg" role="status"></p>
     </form>
   </div>
@@ -451,29 +513,41 @@
   </div>
 </footer>
 
+<dialog id="authDlg" aria-labelledby="aTitle">
+  <button type="button" class="xbtn" id="aClose" aria-label="Schließen">×</button>
+  <form id="authForm" novalidate>
+    <h2 id="aTitle" style="margin:0;font-size:22px">clean<span style="color:var(--red)">veedel</span></h2>
+    <div class="tabs"><button type="button" id="aTabLogin" data-i18n="aLogin"></button><button type="button" id="aTabReg" data-i18n="aRegister"></button></div>
+    <label class="field" id="aNameRow"><span data-i18n="aName"></span><input id="aName" maxlength="30" autocomplete="nickname"></label>
+    <label class="field"><span data-i18n="aMail"></span><input id="aMail" type="email" autocomplete="email" required></label>
+    <label class="field"><span data-i18n="aPass"></span><input id="aPass" type="password" minlength="8" required></label>
+    <p class="msg" id="aMsg" role="status"></p>
+    <button type="submit" class="btn red" id="aSubmit"></button>
+    <p class="note" data-i18n="aTest"></p>
+  </form>
+</dialog>
+
+<script src="assets/cv.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script>
 "use strict";
 
-// Öffentliche Werte. Geheime Schlüssel gehören NIE in diese Datei.
-const CFG = {
-  url: "https://ifnouiasuwgcgjztgcrb.supabase.co",
-  key: "sb_publishable_DvQyYZBhYNmFQ4N99mSPpg_WU5LL071",
-  turnstileSiteKey: "0x4AAAAAAGV2JV4cDfDnco4k"
-};
+const CFG = CV.CFG;
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
 const CATEGORIES = ["kleinmuell", "sperrmuell", "glas", "sonstiges"];
+const DISPOSALS = ["tuete", "muellsack", "muelleimer", "depot"];
 const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
 const ZOOM_PINS = 15;    // ab hier einzelne Punkte statt Heatmap, Kopfzeile am Handy weg
 const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
+const REPORT_COLS = "id,lat,lng,category,description,photo_path,status,mark_count,stadtteil,created_at,cleaned_at";
 
 const T = {
   de: {
     beta: "Testversion",
     nMap: "Karte", nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nAbout: "Über uns", nContact: "Kontakt",
-    login: "Anmelden", loginSoon: "Konten kommen bald – zum Launch im Januar 2027.",
+    login: "Anmelden", profile: "Profil",
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Ecken diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
@@ -482,28 +556,47 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg oder bestätige, dass eine Ecke wieder sauber ist.",
     fTrash: "Müll", fDanger: "Gefahr · später",
-    lOpen: "offen", lClean: "sauber (bleibt ein paar Tage)",
+    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt ein paar Tage)",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
     introText: "Ein Punkt öffnet die Meldung. Ein Tipp auf eine freie Stelle meldet neuen Müll, sobald Straßen zu erkennen sind.",
     closer: "Näher heran, bis Straßen zu sehen sind.",
-    newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.",
+    newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.", newTextAcc: "Du meldest mit deinem Konto.",
     what: "Was liegt da?", desc: "Beschreibung (optional, bitte keine Namen)",
+    photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
     send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
     thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
     outside: "Diese Stelle liegt nicht in Köln.",
     duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet.",
+    limit: "Für heute ist das Limit erreicht. Danke für deinen Einsatz!",
     noCat: "Bitte wähle aus, was dort liegt.",
     captcha: "Der Spamschutz hat nicht geklappt. Bitte warte kurz und versuch es nochmal.",
-    noCaptcha: "Der Spamschutz lädt noch. Bitte einen Moment warten.",
+    noCaptcha: "Bitte bestätige zuerst den Spamschutz.",
     geoErr: "Dein Standort konnte nicht ermittelt werden.",
     error: "Das hat nicht geklappt. Bitte versuch es später nochmal.",
     loadErr: "Meldungen konnten nicht geladen werden.",
-    st_open: "Offen", st_cleaned: "Sauber",
+    st_open: "Offen", st_marked: "Ohne Konto markiert", st_depot: "Depot · wartet auf Abholung", st_cleaned: "Sauber",
     reported: "Gemeldet am",
-    gone: "Weggeräumt?", confirmAcc: "Mit Konto bestätigen · Punkte", markGuest: "Ohne Konto markieren",
-    soon: "Abhaken kommt mit den Konten zum Launch im Januar 2027.",
+    marks: "Hier wurde schon {n}× als weggeräumt markiert. Liegt hier immer wieder Müll?",
+    gone: "Weggeräumt? Wohin damit:",
+    markedText: "Jemand hat hier ohne Konto weggeräumt. Bist du in der Nähe? Kontrolliere die Stelle mit Fotos.",
+    d_tuete: "Tüte", d_muellsack: "Müllsack", d_muelleimer: "Öffentlicher Mülleimer", d_depot: "Depot zum Abholen",
+    pointsFor: "Punkte für", here: "hier", yours: "dein Veedel",
+    before: "Vorher-Foto", after: "Nachher-Foto", choose: "Foto wählen",
+    confirmAcc: "Mit Konto bestätigen · Punkte", checkAcc: "Vor Ort kontrollieren · Punkte",
+    loginFirst: "Melde dich an, um zu bestätigen und Punkte zu sammeln.",
+    markGuest: "Ohne Konto markieren", markNow: "Jetzt markieren",
+    markNote: "Ohne Konto wird die Stelle grau. Jemand mit Konto kontrolliert sie vor Ort und bekommt die Punkte. Ohne Kontrolle ist sie nach 72 Stunden wieder offen.",
+    marked: "Danke! Die Stelle ist jetzt grau markiert.",
+    needDisp: "Bitte wähle, wohin der Müll kam.", needPhotos: "Bitte wähle ein Vorher- und ein Nachher-Foto.",
+    uploading: "Fotos werden hochgeladen …",
+    doneClean: "Danke! Die Ecke ist jetzt grün.", doneDepot: "Danke! Das Depot ist jetzt auf der Karte.",
+    noPoint: "Danke! Für diese Beseitigung gibt es keinen Punkt (eigene Meldung oder schon einmal von derselben Person).",
+    photoErr: "Die Fotos konnten nicht geprüft werden. Bitte nimm zwei verschiedene Fotos.",
+    notOpen: "Diese Stelle ist nicht mehr offen.",
+    depotText: "Hier stehen gesammelte Säcke und warten auf Abholung.", pickedUp: "Wurde abgeholt",
+    pickedDone: "Danke! Das Depot ist jetzt erledigt.",
     cleanText: "Diese Ecke ist sauber. Der Punkt bleibt ein paar Tage grün und verschwindet dann.",
     cat_kleinmuell: "Kleinmüll", cat_sperrmuell: "Sperrmüll", cat_glas: "Glas", cat_sonstiges: "Sonstiges",
     s1t: "Melden", s1: "Zoome heran und tippe auf die Stelle in der Karte. Ohne Konto.",
@@ -512,7 +605,8 @@ const T = {
     osmCrop: "Kartenausschnitt: © OpenStreetMap-Mitwirkende",
     rankTitle: "Welches Veedel räumt am meisten auf?",
     rankLead: "Bestätigte Beseitigungen in den letzten 30 Tagen. Beim Bestätigen entscheidest du, für welches Veedel du punktest.",
-    rankEmpty: "Die Rangliste der Veedel startet mit den Konten zum Launch im Januar 2027.",
+    rankEmpty: "Noch keine Beseitigungen in den letzten 30 Tagen. Dein Veedel kann das erste sein!",
+    corners: "Ecken",
     honorK: "EHRUNG · 1–2 × IM JAHR", honorT: "Die Engagiertesten aufs Treppchen",
     honorP: "Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei Engagiertesten vor, mit kleinem Dankeschön. Nur wer im Profil zustimmt, wird genannt.",
     faqTitle: "Fragen und Antworten",
@@ -521,10 +615,10 @@ const T = {
     q2: "Warum stehen manchmal Müllsäcke an der Straße?",
     a2: "Das sind Depots. Gesammelte Säcke lassen sich viel besser entsorgen als Müll, der verstreut in Hecken und Grünstreifen liegt. Dass anfangs mehr Säcke an der Straße stehen, ist eine Übergangsphase. Später bekommt die Stadt Zugang zur Karte und sieht genau, wo Depots auf Abholung warten.",
     q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
-    a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und bestätigt sie. Die Punkte bekommt die Person, die kontrolliert.",
+    a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und bestätigt sie. Die Punkte bekommt die Person, die kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
     q4: "Wofür gibt es Punkte?",
     a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Du entscheidest, für welches Veedel du punktest. Wer die eigene Meldung abhakt, bekommt keinen Punkt. Eine Rangliste für Personen gibt es nicht.",
-    askL: "Deine Frage ist nicht dabei?", askPh: "Nur mit Konto möglich", askBtn: "Anmelden und fragen",
+    askL: "Deine Frage ist nicht dabei?", askPh: "Schreib uns über das Kontaktformular", askBtn: "Zum Kontakt",
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf.",
     about1: "Clean Veedel ist eine Mitmach-Karte für Köln. Wir warten nicht darauf, dass jemand anderes den Müll wegräumt.",
     about2: "Jede gemeldete und weggeräumte Ecke steckt andere an. So packen mehr Menschen mit an, und wer einmal aufgeräumt hat, wirft weniger weg.",
@@ -535,14 +629,20 @@ const T = {
     contactP: "Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.",
     topicL: "Worum geht es?",
     t_verbesserung: "Verbesserung", t_feedback: "Feedback", t_vernetzen: "Vernetzen", t_sonstiges: "Sonstiges",
-    nameL: "Name (optional)", msgL: "Nachricht", kSend: "Nachricht senden",
-    kNote: "Öffnet dein E-Mail-Programm. Die Seite speichert nichts.", kEmpty: "Bitte schreib eine Nachricht.",
-    imprint: "Impressum", privacy: "Datenschutz"
+    nameL: "Name (optional)", mailL: "E-Mail für die Antwort", msgL: "Nachricht", kSend: "Nachricht senden",
+    kNote: "Mit Spamschutz. Hinweise zum", kEmpty: "Bitte gib eine E-Mail-Adresse und eine Nachricht ein.",
+    kThanks: "Danke! Deine Nachricht ist angekommen.",
+    imprint: "Impressum", privacy: "Datenschutz",
+    aLogin: "Anmelden", aRegister: "Registrieren", aName: "Name (wird angezeigt)", aMail: "E-Mail", aPass: "Passwort (mind. 8 Zeichen)",
+    aGo: "Anmelden", aGoReg: "Konto anlegen", aTest: "Testphase: Konten sind für eine kleine Testgruppe gedacht.",
+    aWrong: "E-Mail oder Passwort stimmt nicht.", aExists: "Zu dieser E-Mail gibt es schon ein Konto.",
+    aWeak: "Das Passwort ist zu kurz (mind. 8 Zeichen).", aName2: "Bitte gib einen Namen mit 2 bis 30 Zeichen ein.",
+    aHello: "Willkommen, du bist angemeldet."
   },
   en: {
     beta: "Test version",
     nMap: "Map", nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nAbout: "About us", nContact: "Contact",
-    login: "Sign in", loginSoon: "Accounts are coming soon – with the launch in January 2027.",
+    login: "Sign in", profile: "Profile",
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
@@ -551,28 +651,47 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up or confirm that a spot is clean again.",
     fTrash: "Litter", fDanger: "Hazard · later",
-    lOpen: "open", lClean: "clean (stays a few days)",
+    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays a few days)",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
     introText: "A dot opens the report. Tapping an empty spot reports new litter once streets are visible.",
     closer: "Zoom in until you can see the streets.",
-    newTitle: "Report litter here?", newText: "No account needed.",
+    newTitle: "Report litter here?", newText: "No account needed.", newTextAcc: "You are reporting with your account.",
     what: "What is there?", desc: "Description (optional, please no names)",
+    photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
     send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
     thanks: "Thanks! Your report is now on the map.",
     outside: "This spot is not in Cologne.",
     duplicate: "Litter was already reported here in the last 24 hours.",
+    limit: "You have reached today's limit. Thanks for your effort!",
     noCat: "Please choose what is there.",
     captcha: "Spam protection failed. Please wait a moment and try again.",
-    noCaptcha: "Spam protection is still loading. Please wait a moment.",
+    noCaptcha: "Please complete the spam protection first.",
     geoErr: "Your location could not be found.",
     error: "That did not work. Please try again later.",
     loadErr: "Reports could not be loaded.",
-    st_open: "Open", st_cleaned: "Clean",
+    st_open: "Open", st_marked: "Marked without account", st_depot: "Depot · waiting for pick-up", st_cleaned: "Clean",
     reported: "Reported on",
-    gone: "Cleaned up?", confirmAcc: "Confirm with account · points", markGuest: "Mark without account",
-    soon: "Checking off comes with accounts at the launch in January 2027.",
+    marks: "This spot has been marked as cleaned {n} times. Does litter keep coming back here?",
+    gone: "Cleaned up? Where did it go:",
+    markedText: "Someone cleaned up here without an account. Are you nearby? Check the spot with photos.",
+    d_tuete: "Bag", d_muellsack: "Bin bag", d_muelleimer: "Public bin", d_depot: "Depot for pick-up",
+    pointsFor: "Points for", here: "here", yours: "your Veedel",
+    before: "Before photo", after: "After photo", choose: "Choose photo",
+    confirmAcc: "Confirm with account · points", checkAcc: "Check on site · points",
+    loginFirst: "Sign in to confirm and collect points.",
+    markGuest: "Mark without account", markNow: "Mark now",
+    markNote: "Without an account the spot turns grey. Someone with an account checks it on site and gets the points. Unchecked, it is open again after 72 hours.",
+    marked: "Thanks! The spot is now marked grey.",
+    needDisp: "Please choose where the litter went.", needPhotos: "Please choose a before and an after photo.",
+    uploading: "Uploading photos …",
+    doneClean: "Thanks! The spot is now green.", doneDepot: "Thanks! The depot is now on the map.",
+    noPoint: "Thanks! This clean-up gives no point (your own report, or the same person again).",
+    photoErr: "The photos could not be verified. Please use two different photos.",
+    notOpen: "This spot is no longer open.",
+    depotText: "Collected bags are waiting for pick-up here.", pickedUp: "Has been picked up",
+    pickedDone: "Thanks! The depot is done.",
     cleanText: "This spot is clean. The dot stays green for a few days and then disappears.",
     cat_kleinmuell: "Small litter", cat_sperrmuell: "Bulky waste", cat_glas: "Glass", cat_sonstiges: "Other",
     s1t: "Report", s1: "Zoom in and tap the spot on the map. No account needed.",
@@ -581,7 +700,8 @@ const T = {
     osmCrop: "Map excerpt: © OpenStreetMap contributors",
     rankTitle: "Which Veedel cleans up the most?",
     rankLead: "Confirmed clean-ups in the last 30 days. When confirming, you choose which Veedel gets your points.",
-    rankEmpty: "The Veedel ranking starts with accounts at the launch in January 2027.",
+    rankEmpty: "No clean-ups in the last 30 days yet. Your Veedel can be the first!",
+    corners: "spots",
     honorK: "HONOURS · 1–2 × A YEAR", honorT: "The most engaged on the podium",
     honorP: "No ranking of people. Once or twice a year we present the three most engaged, with a small thank-you. Only people who agree in their profile are named.",
     faqTitle: "Questions and answers",
@@ -590,10 +710,10 @@ const T = {
     q2: "Why are there sometimes rubbish bags by the road?",
     a2: "Those are depots. Collected bags are much easier to dispose of than litter scattered in hedges and verges. More bags by the road at first is a transition phase. Later the city gets access to the map and sees exactly where depots are waiting for pick-up.",
     q3: "What happens if I tap “cleaned up” without an account?",
-    a3: "The spot is marked grey. Someone with an account checks it on site and confirms it. The person who checks gets the points.",
+    a3: "The spot is marked grey. Someone with an account checks it on site and confirms it. The person who checks gets the points. Unchecked, the spot is open again after 72 hours.",
     q4: "What do I get points for?",
     a4: "For confirmed clean-ups with a before-and-after photo. You choose which Veedel gets your points. Checking off your own report gives no points. There is no ranking of people.",
-    askL: "Your question isn't here?", askPh: "Only with an account", askBtn: "Sign in and ask",
+    askL: "Your question isn't here?", askPh: "Write to us via the contact form", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself.",
     about1: "Clean Veedel is a community map for Cologne. We don't wait for someone else to clean up the litter.",
     about2: "Every reported and cleaned spot inspires others. More people join in, and anyone who has cleaned up once throws away less.",
@@ -604,14 +724,21 @@ const T = {
     contactP: "Got an idea, criticism or want to connect? Write to us. You don't need an account.",
     topicL: "What is it about?",
     t_verbesserung: "Improvement", t_feedback: "Feedback", t_vernetzen: "Connect", t_sonstiges: "Other",
-    nameL: "Name (optional)", msgL: "Message", kSend: "Send message",
-    kNote: "Opens your e-mail app. This site stores nothing.", kEmpty: "Please write a message.",
-    imprint: "Legal notice", privacy: "Privacy"
+    nameL: "Name (optional)", mailL: "E-mail for our reply", msgL: "Message", kSend: "Send message",
+    kNote: "With spam protection. Notes on", kEmpty: "Please enter an e-mail address and a message.",
+    kThanks: "Thanks! Your message has arrived.",
+    imprint: "Legal notice", privacy: "Privacy",
+    aLogin: "Sign in", aRegister: "Register", aName: "Name (shown to others)", aMail: "E-mail", aPass: "Password (min. 8 characters)",
+    aGo: "Sign in", aGoReg: "Create account", aTest: "Test phase: accounts are meant for a small test group.",
+    aWrong: "E-mail or password is wrong.", aExists: "There is already an account for this e-mail.",
+    aWeak: "The password is too short (min. 8 characters).", aName2: "Please enter a name with 2 to 30 characters.",
+    aHello: "Welcome, you are signed in."
   }
 };
 let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
 const t = (k) => T[lang][k] ?? k;
 const $ = (id) => document.getElementById(id);
+const isMobile = () => matchMedia("(max-width: 899px)").matches;
 
 // ---------- Kopfzeile und Menü ----------
 const header = $("top");
@@ -645,59 +772,57 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).a
 map.setMaxBounds([[50.75, 6.65], [51.17, 7.30]]);
 map.setMinZoom(11);
 
-// Kopfzeilenhöhe merken: am Handy füllt die Karte den Rest des Bildschirms
-function syncHead() {
-  document.documentElement.style.setProperty("--head-h", header.offsetHeight + "px");
-  map.invalidateSize();
-  if (typeof heat !== "undefined" && map.hasLayer(heat)) safeHeat(() => heat.redraw());
-}
-header.addEventListener("transitionend", syncHead);
-addEventListener("resize", syncHead);
-
 const heat = L.heatLayer([], {
   radius: 28, blur: 22, maxZoom: 16,
   gradient: { 0.3: "#ffd6d9", 0.6: "#ff6b75", 1.0: "#C8102E" }
 });
 const pins = L.layerGroup();
 let reports = [];
-let cleanups = [];
 let selId = null;
-
-// Zustand → Aussehen. "marked" (ohne Konto) und "depot" kommen mit dem Abhaken.
-const LOOK = {
-  open:    { cls: "open",   mark: "!", color: "var(--red)" },
-  cleaned: { cls: "clean",  mark: "✓", color: "var(--green)" },
-  marked:  { cls: "marked", mark: "?", color: "var(--gray)" },
-  depot:   { cls: "depot",  mark: "D", color: "var(--depot)" }
-};
-const look = (r) => LOOK[r.status] || LOOK.open;
-const isOpen = (r) => r.status === "open";
-
-function draw() {
-  // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
-  // Darum Punkte direkt setzen und nur neu zeichnen, wenn sie sichtbar ist.
-  heat._latlngs = reports.filter(isOpen).map((r) => [r.lat, r.lng, 1]);
-  if (map.hasLayer(heat)) safeHeat(() => heat.redraw());
-  pins.clearLayers();
-  // Offene zuletzt, damit sie oben liegen
-  for (const r of [...reports].sort((a, b) => isOpen(a) - isOpen(b))) {
-    const l = look(r);
-    L.marker([r.lat, r.lng], {
-      title: t("cat_" + r.category) + ": " + t("st_" + r.status),
-      icon: L.divIcon({
-        className: "",
-        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + "</span>",
-        iconSize: [30, 30], iconAnchor: [15, 15]
-      })
-    }).on("click", () => openPin(r)).addTo(pins);
-  }
-  updateStats();
-}
 
 // leaflet.heat wirft einen Fehler, solange die Karte 0 Pixel groß ist (Tab im Hintergrund,
 // Layout noch nicht fertig). Das darf nie den Rest der Seite abbrechen.
 function safeHeat(fn) {
   try { fn(); } catch (e) { /* beim nächsten Zeichnen klappt es */ }
+}
+
+// Kopfzeilenhöhe merken: am Handy füllt die Karte den Rest des Bildschirms
+function syncHead() {
+  document.documentElement.style.setProperty("--head-h", header.offsetHeight + "px");
+  map.invalidateSize();
+  if (map.hasLayer(heat)) safeHeat(() => heat.redraw());
+}
+header.addEventListener("transitionend", syncHead);
+addEventListener("resize", syncHead);
+
+const LOOK = {
+  open:    { cls: "open",   mark: "!", color: "var(--red)" },
+  marked:  { cls: "marked", mark: "?", color: "var(--gray)" },
+  depot:   { cls: "depot",  mark: "D", color: "var(--depot)" },
+  cleaned: { cls: "clean",  mark: "✓", color: "var(--green)" }
+};
+const look = (r) => LOOK[r.status] || LOOK.open;
+const isOpen = (r) => r.status === "open";
+const canClean = (r) => r.status === "open" || r.status === "marked";
+const ORDER = { cleaned: 0, depot: 1, marked: 2, open: 3 };
+
+function draw() {
+  // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
+  heat._latlngs = reports.filter(isOpen).map((r) => [r.lat, r.lng, 1]);
+  if (map.hasLayer(heat)) safeHeat(() => heat.redraw());
+  pins.clearLayers();
+  for (const r of [...reports].sort((a, b) => (ORDER[a.status] || 0) - (ORDER[b.status] || 0))) {
+    const l = look(r);
+    const cnt = r.mark_count >= 2 ? '<i class="cnt">×' + r.mark_count + "</i>" : "";
+    L.marker([r.lat, r.lng], {
+      title: t("cat_" + r.category) + ": " + t("st_" + r.status),
+      icon: L.divIcon({
+        className: "",
+        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + cnt + "</span>",
+        iconSize: [30, 30], iconAnchor: [15, 15]
+      })
+    }).on("click", () => openPin(r)).addTo(pins);
+  }
 }
 
 function onZoom() {
@@ -715,48 +840,122 @@ function toast(text) {
   el.textContent = text;
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
 }
 
 async function loadReports() {
   try {
-    const res = await fetch(
-      CFG.url + "/rest/v1/reports?select=id,lat,lng,category,description,status,created_at" +
-      "&status=in.(open,cleaned)&order=created_at.desc&limit=5000",
-      { headers: { apikey: CFG.key } }
-    );
-    if (!res.ok) throw new Error(res.status);
-    reports = await res.json();
+    reports = await CV.api("/rest/v1/reports?select=" + REPORT_COLS +
+      "&status=in.(open,marked,depot,cleaned)&order=created_at.desc&limit=5000");
     draw();
   } catch (e) {
     toast(t("loadErr"));
   }
 }
 
-async function loadCleanups() {
-  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+async function loadStats() {
   try {
-    const res = await fetch(CFG.url + "/rest/v1/cleanups?select=user_id,created_at&created_at=gte." + since,
-      { headers: { apikey: CFG.key } });
-    if (!res.ok) throw new Error(res.status);
-    cleanups = await res.json();
-  } catch (e) { cleanups = []; }
-  updateStats();
+    const s = await CV.rpc("get_stats");
+    $("nOpen").textContent = s.open;
+    $("nClean").textContent = s.clean_week;
+    $("nActive").textContent = s.active;
+  } catch (e) { /* Zahlen bleiben „–“ */ }
 }
 
-function updateStats() {
-  const week = Date.now() - 7 * 864e5;
-  $("nOpen").textContent = reports.filter(isOpen).length;
-  $("nClean").textContent = cleanups.filter((c) => Date.parse(c.created_at) >= week).length;
-  // Aktiv = mindestens eine Beseitigung in den letzten 30 Tagen
-  $("nActive").textContent = new Set(cleanups.map((c) => c.user_id)).size;
+async function loadRanking() {
+  const list = $("rankList");
+  try {
+    const rows = await CV.rpc("veedel_ranking");
+    list.innerHTML = "";
+    $("rankEmpty").hidden = rows.length > 0;
+    rows.forEach((r, i) => {
+      const li = document.createElement("li");
+      if (i === 0) li.className = "first";
+      const pos = document.createElement("span"); pos.className = "pos"; pos.textContent = i + 1;
+      const name = document.createElement("span"); name.className = "name"; name.textContent = r.stadtteil;
+      const n = document.createElement("span"); n.className = "n"; n.textContent = r.ecken + " " + t("corners");
+      li.append(pos, name, n);
+      list.append(li);
+    });
+  } catch (e) { $("rankEmpty").hidden = false; }
 }
+
+// ---------- Konto ----------
+let me = null;   // eigenes Profil (Name, Veedel, Foto-Ordner) – nur wenn angemeldet
+
+async function loadMe() {
+  me = null;
+  if (CV.user) {
+    try { me = await CV.rpc("my_profile"); } catch (e) { me = null; }
+  }
+  renderAuth();
+}
+
+function renderAuth() {
+  const on = !!CV.user;
+  $("login").textContent = t(on ? "profile" : "login");
+  document.body.classList.toggle("signed-in", on);
+  $("newText").textContent = t(on ? "newTextAcc" : "newText");
+  $("newPhotoRow").hidden = !on;
+  $("ts").hidden = on;
+  const r = selId !== null && reports.find((x) => x.id === selId);
+  if (r) openPin(r);
+}
+
+$("login").addEventListener("click", (e) => {
+  e.stopPropagation();
+  setMenu(false);
+  if (CV.user) location.href = "profil.html";
+  else openAuth();
+});
+
+let authMode = "login";
+function setAuthMode(mode) {
+  authMode = mode;
+  $("aTabLogin").classList.toggle("on", mode === "login");
+  $("aTabReg").classList.toggle("on", mode === "register");
+  $("aNameRow").hidden = mode !== "register";
+  $("aSubmit").textContent = t(mode === "login" ? "aGo" : "aGoReg");
+  $("aPass").autocomplete = mode === "login" ? "current-password" : "new-password";
+  $("aMsg").textContent = "";
+}
+function openAuth() {
+  setAuthMode("login");
+  $("authDlg").showModal();
+}
+$("aTabLogin").addEventListener("click", () => setAuthMode("login"));
+$("aTabReg").addEventListener("click", () => setAuthMode("register"));
+$("aClose").addEventListener("click", () => $("authDlg").close());
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("aMail").value.trim(), pass = $("aPass").value, name = $("aName").value.trim();
+  const msg = $("aMsg");
+  msg.className = "msg";
+  if (authMode === "register" && (name.length < 2 || name.length > 30)) { msg.textContent = t("aName2"); msg.className = "msg err"; return; }
+  if (authMode === "register" && pass.length < 8) { msg.textContent = t("aWeak"); msg.className = "msg err"; return; }
+  $("aSubmit").disabled = true;
+  try {
+    if (authMode === "login") await CV.signIn(email, pass);
+    else await CV.signUp(email, pass, name);
+    $("authDlg").close();
+    $("authForm").reset();
+    toast(t("aHello"));
+  } catch (err) {
+    const c = (err.code || "") + " " + err.message;
+    msg.textContent = /invalid_credentials|Invalid login/i.test(c) ? t("aWrong")
+      : /already|exists|registered/i.test(c) ? t("aExists")
+      : /weak|password/i.test(c) ? t("aWeak") : t("error");
+    msg.className = "msg err";
+  } finally {
+    $("aSubmit").disabled = false;
+  }
+});
+window.addEventListener("cv-auth", loadMe);
 
 // ---------- Seitenleiste / Fenster von unten ----------
 let draft = null;
 let draftMarker = null;
-let tsWidget = null;
-let tsToken = null;
+const ts = {};   // Turnstile-Widgets: report, mark, contact
 
 function inKoeln(p) {
   return p.lat >= KOELN.minLat && p.lat <= KOELN.maxLat && p.lng >= KOELN.minLng && p.lng <= KOELN.maxLng;
@@ -795,7 +994,7 @@ function setDraft(ll) {
 
 // Am Handy deckt das Fenster von unten die untere Kartenhälfte ab: Stelle nach oben schieben
 function focusOn(ll) {
-  if (!matchMedia("(max-width: 899px)").matches) return;
+  if (!isMobile()) return;
   const y = map.latLngToContainerPoint(ll).y;
   map.panBy([0, y - map.getSize().y * 0.28]);
 }
@@ -803,26 +1002,90 @@ function focusOn(ll) {
 function openNew(ll) {
   if (selId !== null) { selId = null; draw(); }
   if (!setDraft(ll)) return;
-  setMsg("");
+  setMsg("msg", "");
   showPanel("p-new");
+  if (!CV.user) renderTurnstile("report", "#ts");
   focusOn(ll);
-  renderTurnstile();
+}
+
+// ---------- Meldung ansehen, abhaken, markieren ----------
+let disposal = null;
+
+function renderDisposals() {
+  const box = $("disposals");
+  box.innerHTML = "";
+  for (const d of DISPOSALS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dsp" + (disposal === d ? " on" : "");
+    b.textContent = t("d_" + d);
+    b.addEventListener("click", () => { disposal = d; renderDisposals(); });
+    box.append(b);
+  }
+}
+
+function renderVeedel(r) {
+  const sel = $("veedelSel");
+  sel.innerHTML = "";
+  const opts = [];
+  if (me && me.stadtteil) opts.push([me.stadtteil, me.stadtteil + " (" + t("yours") + ")"]);
+  if (r.stadtteil && (!me || r.stadtteil !== me.stadtteil)) opts.push([r.stadtteil, r.stadtteil + " (" + t("here") + ")"]);
+  for (const [v, label] of opts) {
+    const o = document.createElement("option"); o.value = v; o.textContent = label; sel.append(o);
+  }
+  $("veedelRow").hidden = opts.length === 0;
+}
+
+async function renderPinPhotos(r) {
+  const box = $("pinPhotos");
+  box.innerHTML = "";
+  const paths = [];
+  if (r.photo_path) paths.push(r.photo_path);
+  if (r.status === "depot" || r.status === "cleaned") {
+    try {
+      const c = await CV.api("/rest/v1/cleanups?select=before_photo_path,after_photo_path&report_id=eq." + r.id);
+      if (c[0]) paths.push(c[0].before_photo_path, c[0].after_photo_path);
+    } catch (e) { /* ohne Fotos weiter */ }
+  }
+  if (selId !== r.id) return;
+  for (const p of paths) {
+    const img = document.createElement("img");
+    img.src = CV.photoUrl(p); img.alt = ""; img.loading = "lazy";
+    box.append(img);
+  }
 }
 
 function openPin(r) {
   clearDraft();
+  if (selId !== r.id) { disposal = null; $("phBefore").value = ""; $("phAfter").value = ""; }
   selId = r.id;
   draw();
   const l = look(r);
   $("pinBadge").textContent = t("st_" + r.status);
   $("pinBadge").style.background = l.color;
-  $("pinTitle").textContent = t("cat_" + r.category);
+  $("pinTitle").textContent = t("cat_" + r.category) + (r.stadtteil ? " · " + r.stadtteil : "");
   $("pinMeta").textContent = t("reported") + " " +
     new Date(r.created_at).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
   $("pinDesc").textContent = r.description || "";
   $("pinDesc").hidden = !r.description;
-  $("pinOpen").hidden = !isOpen(r);
+  $("pinMarks").hidden = !(r.mark_count >= 2);
+  $("pinMarks").textContent = t("marks").replace("{n}", r.mark_count);
+
+  const on = !!CV.user;
+  $("pinAct").hidden = !canClean(r);
+  $("pinActTitle").textContent = r.status === "marked" ? t("markedText") : t("gone");
+  $("cleanFields").hidden = !on;
+  $("confirmBtn").textContent = t(r.status === "marked" ? "checkAcc" : "confirmAcc");
+  $("loginNote").hidden = on;
+  $("guestBox").hidden = on || r.status !== "open";
+  $("markBtn").textContent = t(ts.mark !== undefined ? "markNow" : "markGuest");
+  $("pinDepot").hidden = r.status !== "depot";
+  $("pickupBtn").disabled = !on;
   $("pinClean").hidden = r.status !== "cleaned";
+  setMsg("pinMsg", "");
+  renderDisposals();
+  renderVeedel(r);
+  renderPinPhotos(r);
   showPanel("p-pin");
   focusOn(L.latLng(r.lat, r.lng));
 }
@@ -846,9 +1109,8 @@ $("locate").addEventListener("click", () => {
   );
 });
 
-// ---------- Melden ----------
-function setMsg(text, kind) {
-  const m = $("msg");
+function setMsg(id, text, kind) {
+  const m = $(id);
   m.textContent = text || "";
   m.className = "msg" + (kind ? " " + kind : "");
 }
@@ -868,80 +1130,196 @@ function renderChips(boxId, name, values, prefix) {
   }
 }
 
-function renderTurnstile() {
-  if (!window.turnstile) { setTimeout(renderTurnstile, 300); return; }
-  if (tsWidget !== null) { turnstile.reset(tsWidget); tsToken = null; return; }
-  tsWidget = turnstile.render("#ts", {
+// Turnstile: ein Widget pro Formular. tsToken[name] wird bei Erfolg gesetzt.
+const tsToken = {};
+function renderTurnstile(name, sel) {
+  if (!window.turnstile) { setTimeout(() => renderTurnstile(name, sel), 300); return; }
+  if (ts[name] !== undefined) { turnstile.reset(ts[name]); tsToken[name] = null; return; }
+  ts[name] = turnstile.render(sel, {
     sitekey: CFG.turnstileSiteKey,
     language: lang,
-    callback: (tok) => { tsToken = tok; },
-    "expired-callback": () => { tsToken = null; },
-    "error-callback": () => { tsToken = null; }
+    callback: (tok) => { tsToken[name] = tok; },
+    "expired-callback": () => { tsToken[name] = null; },
+    "error-callback": () => { tsToken[name] = null; }
   });
 }
+function resetTurnstile(name) {
+  if (window.turnstile && ts[name] !== undefined) { turnstile.reset(ts[name]); tsToken[name] = null; }
+}
 
+async function callFunction(body) {
+  const res = await fetch(CFG.url + "/functions/v1/submit-report", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: CFG.key },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+
+function errText(status, code) {
+  if (status === 409 && code === "duplicate") return t("duplicate");
+  if (status === 403) return t("captcha");
+  if (code === "outside") return t("outside");
+  if (code === "limit") return t("limit");
+  return t("error");
+}
+
+// Melden: ohne Konto über die Edge Function (Turnstile), mit Konto direkt (optional mit Foto)
 $("p-new").addEventListener("submit", async (e) => {
   e.preventDefault();
   const category = $("cats").querySelector("input:checked")?.value;
   if (!draft) return;
-  if (!category) { setMsg(t("noCat"), "err"); return; }
-  if (!tsToken) { setMsg(t("noCaptcha"), "err"); return; }
+  if (!category) { setMsg("msg", t("noCat"), "err"); return; }
+  if (!CV.user && !tsToken.report) { setMsg("msg", t("noCaptcha"), "err"); return; }
 
   const send = $("send");
   const description = $("desc").value.trim() || null;
   send.disabled = true;
-  setMsg(t("sending"));
+  setMsg("msg", t("sending"));
   try {
-    const res = await fetch(CFG.url + "/functions/v1/submit-report", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: CFG.key },
-      body: JSON.stringify({ lat: draft.lat, lng: draft.lng, category, description, token: tsToken })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 201 && data.report) {
-      const r = { ...data.report, status: "open", description };
-      reports.unshift(r);
-      $("p-new").reset();
-      toast(t("thanks"));
-      openPin(r);
-    } else if (res.status === 409) {
-      setMsg(t("duplicate"), "err");
-    } else if (res.status === 403) {
-      setMsg(t("captcha"), "err");
-    } else if (res.status === 422 && data.error === "outside") {
-      setMsg(t("outside"), "err");
+    let r = null;
+    if (CV.user) {
+      let photo_path = null;
+      const file = $("newPhoto").files[0];
+      if (file && me) photo_path = await CV.uploadPhoto(file, me.photo_key);
+      try {
+        const rows = await CV.api("/rest/v1/reports?select=" + REPORT_COLS, {
+          method: "POST",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ lat: draft.lat, lng: draft.lng, category, description, photo_path, reporter_id: CV.user.id })
+        });
+        r = rows[0];
+      } catch (err) {
+        const code = /duplicate/.test(err.message) ? "duplicate" : /outside/.test(err.message) ? "outside" : /limit/.test(err.message) ? "limit" : "";
+        setMsg("msg", errText(code === "duplicate" ? 409 : 400, code), "err");
+        return;
+      }
     } else {
-      setMsg(t("error"), "err");
+      const { status, data } = await callFunction({ lat: draft.lat, lng: draft.lng, category, description, token: tsToken.report });
+      if (status !== 201 || !data.report) { setMsg("msg", errText(status, data.error), "err"); return; }
+      r = data.report;
     }
+    reports.unshift(r);
+    $("p-new").reset();
+    toast(t("thanks"));
+    openPin(r);
+    loadStats();
   } catch (err) {
-    setMsg(t("error"), "err");
+    setMsg("msg", t("error"), "err");
   } finally {
     send.disabled = false;
-    if (window.turnstile && tsWidget !== null) { turnstile.reset(tsWidget); tsToken = null; }
+    resetTurnstile("report");
   }
 });
 
-$("login").addEventListener("click", (e) => {
-  e.stopPropagation();
-  setMenu(false);
-  $("karte").scrollIntoView({ behavior: "smooth" });
-  toast(t("loginSoon"));
+// Ohne Konto markieren: erster Klick zeigt den Spamschutz, zweiter Klick markiert
+$("markBtn").addEventListener("click", async () => {
+  const r = reports.find((x) => x.id === selId);
+  if (!r) return;
+  if (ts.mark === undefined || !tsToken.mark) {
+    renderTurnstile("mark", "#ts2");
+    $("markBtn").textContent = t("markNow");
+    if (ts.mark !== undefined && !tsToken.mark) setMsg("pinMsg", t("noCaptcha"), "err");
+    return;
+  }
+  $("markBtn").disabled = true;
+  try {
+    const { status, data } = await callFunction({ type: "mark", report_id: r.id, token: tsToken.mark });
+    if (status === 200) {
+      r.status = "marked"; r.mark_count = (r.mark_count || 0) + 1;
+      toast(t("marked"));
+      openPin(r);
+      loadStats();
+    } else {
+      setMsg("pinMsg", data.error === "not_open" ? t("notOpen") : errText(status, data.error), "err");
+    }
+  } catch (e) {
+    setMsg("pinMsg", t("error"), "err");
+  } finally {
+    $("markBtn").disabled = false;
+    resetTurnstile("mark");
+  }
 });
 
-// ---------- Kontakt (öffnet das E-Mail-Programm, nichts wird gespeichert) ----------
-$("contact").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const text = $("kText").value.trim();
-  const m = $("kMsg");
-  if (!text) { m.textContent = t("kEmpty"); m.className = "msg err"; return; }
-  m.textContent = ""; m.className = "msg";
-  const topic = $("topics").querySelector("input:checked")?.value;
-  const name = $("kName").value.trim();
-  const subject = "Clean Veedel" + (topic ? " – " + T.de["t_" + topic] : "");
-  const body = text + (name ? "\n\n" + name : "");
-  location.href = "mailto:kontakt@cleanveedel.de?subject=" + encodeURIComponent(subject) +
-    "&body=" + encodeURIComponent(body);
+// Mit Konto bestätigen: zwei Fotos hochladen, Beseitigung eintragen
+$("confirmBtn").addEventListener("click", async () => {
+  const r = reports.find((x) => x.id === selId);
+  if (!r) return;
+  if (!CV.user) { openAuth(); return; }
+  if (!me) await loadMe();
+  if (!disposal) { setMsg("pinMsg", t("needDisp"), "err"); return; }
+  const fb = $("phBefore").files[0], fa = $("phAfter").files[0];
+  if (!fb || !fa) { setMsg("pinMsg", t("needPhotos"), "err"); return; }
+  const btn = $("confirmBtn");
+  btn.disabled = true;
+  setMsg("pinMsg", t("uploading"));
+  try {
+    const before = await CV.uploadPhoto(fb, me.photo_key);
+    const after = await CV.uploadPhoto(fa, me.photo_key);
+    await CV.api("/rest/v1/cleanups", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        report_id: r.id, user_id: CV.user.id, disposal,
+        stadtteil: $("veedelSel").value || null,
+        before_photo_path: before, after_photo_path: after
+      })
+    });
+    r.status = disposal === "depot" ? "depot" : "cleaned";
+    toast(t(disposal === "depot" ? "doneDepot" : "doneClean"));
+    $("phBefore").value = ""; $("phAfter").value = "";
+    openPin(r);
+    loadStats(); loadRanking(); loadMe();
+  } catch (err) {
+    const m = err.message || "";
+    setMsg("pinMsg", /photo/.test(m) ? t("photoErr") : /not_open/.test(m) ? t("notOpen") : /limit/.test(m) ? t("limit") : t("error"), "err");
+  } finally {
+    btn.disabled = false;
+  }
 });
+
+$("pickupBtn").addEventListener("click", async () => {
+  const r = reports.find((x) => x.id === selId);
+  if (!r) return;
+  if (!CV.user) { openAuth(); return; }
+  try {
+    await CV.rpc("mark_picked_up", { p_report: r.id });
+    r.status = "cleaned";
+    toast(t("pickedDone"));
+    openPin(r);
+    loadStats();
+  } catch (e) { setMsg("pinMsg", t("error"), "err"); }
+});
+
+// ---------- Kontakt (Nachricht landet bei uns, über die Edge Function mit Turnstile) ----------
+let contactTsShown = false;
+$("contact").addEventListener("focusin", () => {
+  if (!contactTsShown) { contactTsShown = true; renderTurnstile("contact", "#ts3"); }
+});
+$("contact").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("kMail").value.trim(), text = $("kText").value.trim();
+  if (!email || !text) { setMsg("kMsg", t("kEmpty"), "err"); return; }
+  if (!tsToken.contact) { setMsg("kMsg", t("noCaptcha"), "err"); return; }
+  const btn = $("kSend");
+  btn.disabled = true;
+  try {
+    const { status, data } = await callFunction({
+      type: "message", token: tsToken.contact, email, body: text,
+      name: $("kName").value.trim() || null,
+      topic: $("topics").querySelector("input:checked")?.value || null
+    });
+    if (status === 201) { $("contact").reset(); setMsg("kMsg", t("kThanks"), "ok"); }
+    else setMsg("kMsg", errText(status, data.error), "err");
+  } catch (err) {
+    setMsg("kMsg", t("error"), "err");
+  } finally {
+    btn.disabled = false;
+    resetTurnstile("contact");
+  }
+});
+$("askBtn").addEventListener("click", () => $("kontakt").scrollIntoView({ behavior: "smooth" }));
 
 // ---------- Sprache ----------
 function applyLang() {
@@ -957,16 +1335,20 @@ function applyLang() {
   setAttribution();
   renderChips("cats", "cat", CATEGORIES, "cat_");
   renderChips("topics", "topic", TOPICS, "t_");
+  setAuthMode(authMode);
+  renderAuth();
+  loadRanking();
   const r = selId !== null && reports.find((x) => x.id === selId);
   if (r) openPin(r); else draw();
 }
 $("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 
 loadReports();
-loadCleanups();
+loadStats();
 applyLang();
 onZoom();
 syncHead();
+loadMe();
 </script>
 </body>
 </html>

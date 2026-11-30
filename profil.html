@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profil – Clean Veedel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  :root { --red: #C8102E; --ink: #1A1A1A; --text: #3D3935; --muted: #5A5550; --line: #E5E1DC; --line2: #EFEBE6;
+    --input: #D6D1CB; --sand: #F6F3EF; --green: #1E7F4F; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--sand); color: var(--ink);
+    font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; }
+  [hidden] { display: none !important; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: #fff; border-bottom: 1px solid var(--line); }
+  .brand { text-decoration: none; font-family: Montserrat, system-ui, sans-serif; font-size: 22px; white-space: nowrap; }
+  .brand .w1 { font-weight: 300; color: var(--text); } .brand .w2 { font-weight: 500; color: var(--red); }
+  .brand small { font: 12px Inter, system-ui, sans-serif; color: var(--muted); margin-left: 6px; }
+  .back { color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; padding: 10px 4px; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+  .who { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 52px; height: 52px; border-radius: 26px; background: var(--red); color: #fff; display: flex; align-items: center;
+    justify-content: center; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 20px; flex: none; }
+  h1 { margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 22px; }
+  .sub { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile, .card { background: #fff; border-radius: 14px; padding: 14px 16px; }
+  .tile b { display: block; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 28px; }
+  .tile span { font-size: 13px; color: var(--text); }
+  .card h2 { margin: 0 0 10px; font-size: 15px; }
+  .line { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line2); font-size: 14px; }
+  .barbg { height: 8px; border-radius: 4px; background: var(--line2); margin-bottom: 6px; }
+  .barbg div { height: 8px; border-radius: 4px; background: var(--red); }
+  .empty { font-size: 14px; color: var(--muted); margin: 0; }
+  .honor { display: flex; gap: 12px; align-items: flex-start; }
+  .honor input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--green); flex: none; }
+  .honor label { font-size: 14px; line-height: 1.45; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; margin-bottom: 10px; }
+  .field input, .field select { height: 46px; border: 1px solid var(--input); border-radius: 10px; padding: 0 12px; background: #fff; font-weight: 400; }
+  .btn { height: 46px; padding: 0 20px; border-radius: 23px; border: 0; font-weight: 700; cursor: pointer; }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .btn.line { background: #fff; border: 2px solid var(--ink); font-weight: 600; }
+  .msg { min-height: 1.2em; font-size: 14px; margin: 6px 0 0; }
+  .msg.ok { color: var(--green); font-weight: 600; } .msg.err { color: var(--red); }
+  .foot { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+  .foot a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="./"><span class="w1">clean</span><span class="w2">veedel</span><small>Testversion</small></a>
+  <a class="back" href="./">Zur Karte</a>
+</header>
+
+<main>
+  <div class="card" id="out" hidden>
+    <p class="empty">Du bist nicht angemeldet. <a href="./">Zur Karte</a> und dort oben auf „Anmelden“.</p>
+  </div>
+
+  <div id="in" hidden>
+    <div class="who">
+      <span class="avatar" id="avatar"></span>
+      <div>
+        <h1 id="name"></h1>
+        <p class="sub" id="home"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="tiles" hidden>
+    <div class="tile"><b id="ecken" style="color:var(--green)">–</b><span>Ecken sauber gemacht</span></div>
+    <div class="tile"><b id="punkte">–</b><span>Punkte</span></div>
+  </div>
+
+  <section class="card" id="kinds" hidden>
+    <h2>Was du weggeräumt hast</h2>
+    <div id="kindList"></div>
+  </section>
+
+  <section class="card" id="veedel" hidden>
+    <h2>Für welches Veedel du gepunktet hast</h2>
+    <div id="veedelList"></div>
+  </section>
+
+  <section class="card honor" id="honorBox" hidden>
+    <input id="honor" type="checkbox">
+    <label for="honor"><strong>Bei der Jahres-Ehrung nennen</strong><br>Ein- bis zweimal im Jahr stellen wir die drei Engagiertesten vor. Ohne Haken wirst du nie genannt.</label>
+  </section>
+
+  <section class="card" id="edit" hidden>
+    <h2>Profil ändern</h2>
+    <form id="editForm" novalidate>
+      <label class="field">Name (wird angezeigt)<input id="eName" maxlength="30"></label>
+      <label class="field">Dein Veedel<select id="eHome"><option value="">– bitte wählen –</option></select></label>
+      <button class="btn dark" type="submit">Speichern</button>
+      <p class="msg" id="eMsg" role="status"></p>
+    </form>
+  </section>
+
+  <button class="btn line" id="logout" type="button" hidden>Abmelden</button>
+  <p class="foot">Es gibt keine öffentliche Rangliste für Personen. · <a href="datenschutz.html">Datenschutz</a></p>
+</main>
+
+<script src="assets/cv.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const KINDS = { tuete: "Tüte", muellsack: "Müllsack", muelleimer: "Öffentlicher Mülleimer", depot: "Depot zum Abholen" };
+let me = null;
+
+function show(on) {
+  $("out").hidden = on;
+  for (const id of ["in", "tiles", "kinds", "veedel", "honorBox", "edit", "logout"]) $(id).hidden = !on;
+}
+
+function line(label, value) {
+  const d = document.createElement("div"); d.className = "line";
+  const a = document.createElement("span"); a.textContent = label;
+  const b = document.createElement("strong"); b.textContent = value;
+  d.append(a, b);
+  return d;
+}
+
+function render() {
+  $("name").textContent = me.display_name;
+  $("avatar").textContent = (me.display_name || "?").trim().charAt(0).toUpperCase();
+  $("home").textContent = me.stadtteil ? "Dein Veedel: " + me.stadtteil : "Dein Veedel ist noch nicht gewählt";
+  $("ecken").textContent = me.ecken;
+  $("punkte").textContent = me.punkte;
+  $("honor").checked = !!me.honor;
+  $("eName").value = me.display_name;
+  $("eHome").value = me.stadtteil || "";
+
+  const kl = $("kindList"); kl.innerHTML = "";
+  for (const [k, label] of Object.entries(KINDS)) kl.append(line(label, (me.disposal[k] || 0) + " ×"));
+
+  const vl = $("veedelList"); vl.innerHTML = "";
+  if (!me.veedel.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = "Noch keine Punkte. Hake eine Meldung mit Vorher-Nachher-Foto ab.";
+    vl.append(p);
+  }
+  const max = Math.max(1, ...me.veedel.map((v) => v.punkte));
+  for (const v of me.veedel) {
+    vl.append(line(v.name, v.punkte + " Punkte"));
+    const bg = document.createElement("div"); bg.className = "barbg";
+    const bar = document.createElement("div"); bar.style.width = Math.round(v.punkte / max * 100) + "%";
+    bg.append(bar); vl.append(bg);
+  }
+}
+
+async function load() {
+  if (!CV.user) { show(false); return; }
+  try {
+    me = await CV.rpc("my_profile");
+    if (!me) throw new Error("kein Profil");
+  } catch (e) { show(false); return; }
+  show(true);
+  if ($("eHome").options.length < 2) {
+    const list = await CV.api("/rest/v1/stadtteile?select=name&order=name");
+    for (const s of list) { const o = document.createElement("option"); o.value = o.textContent = s.name; $("eHome").append(o); }
+  }
+  render();
+}
+
+async function save(fields) {
+  await CV.api("/rest/v1/profiles?id=eq." + CV.user.id, {
+    method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(fields)
+  });
+  me = await CV.rpc("my_profile");
+  render();
+}
+
+$("honor").addEventListener("change", async (e) => {
+  try { await save({ honor: e.target.checked }); }
+  catch (err) { e.target.checked = !e.target.checked; }
+});
+
+$("editForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("eName").value.trim();
+  const m = $("eMsg");
+  if (name.length < 2 || name.length > 30) { m.textContent = "Bitte 2 bis 30 Zeichen."; m.className = "msg err"; return; }
+  try {
+    await save({ display_name: name, stadtteil: $("eHome").value || null });
+    m.textContent = "Gespeichert."; m.className = "msg ok";
+  } catch (err) { m.textContent = "Das hat nicht geklappt."; m.className = "msg err"; }
+});
+
+$("logout").addEventListener("click", async () => { await CV.signOut(); location.href = "./"; });
+
+load();
+</script>
+</body>
+</html>

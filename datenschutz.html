@@ -38,7 +38,7 @@
 
 <main>
   <h2>Datenschutzerklärung</h2>
-  <p class="stand">Stand: 28.11.2026</p>
+  <p class="stand">Stand: 30.11.2026</p>
 
   <h3>1. Verantwortlicher</h3>
   <p>Simon Mikus, Vogelsanger Straße 257, 50825 Köln,
@@ -55,7 +55,8 @@
   dabei technische Verbindungsdaten wie IP-Adresse. Zum Schutz vor Spam setzen wir
   Cloudflare Turnstile ein. Dabei werden technische Merkmale deines Browsers
   geprüft. E-Mails an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a> werden über Cloudflare an unser
-  Postfach weitergeleitet. Beim Absenden einer Meldung wird deine IP-Adresse zur
+  Postfach weitergeleitet. Beim Absenden einer Meldung, einer Markierung ohne Konto
+  oder einer Kontaktnachricht wird deine IP-Adresse zur
   Spamprüfung an Cloudflare übermittelt. Wir speichern sie nicht in unserer
   Datenbank. Supabase und Cloudflare können sie kurzzeitig in technischen
   Protokollen verarbeiten. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
@@ -67,13 +68,41 @@
   Daten liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Irland (EU).
   Die Meldungen sind auf der Karte für alle sichtbar. Rechtsgrundlage:
   Art. 6 Abs. 1 lit. f DSGVO.</p>
+  <p>[PRÜFEN: neuer Absatz] Zu jeder Meldung speichern wir den Stadtteil, in dem sie liegt.
+  Die Stadtteilgrenzen stammen aus den Offenen Daten der Stadt Köln. Wenn du ohne Konto
+  eine Stelle als weggeräumt markierst, speichern wir nur den Zeitpunkt und zählen, wie
+  oft diese Stelle schon markiert wurde.</p>
   <p>Speicherdauer: Offene Meldungen speichern wir, bis sie beseitigt sind,
   höchstens 12 Monate. Beseitigte Meldungen bleiben 30 Tage als grüner Punkt
   auf der Karte. Danach entfernen wir sie von der Karte und löschen den
   Beschreibungstext. Ort, Kategorie und Zeitpunkt bleiben ohne Text für die
   Statistik erhalten.</p>
 
-  <h3>5. Karte</h3>
+  <h3>5. Konten und Fotos</h3>
+  <p>[PRÜFEN: neuer Abschnitt] Für ein Konto speichern wir deine E-Mail-Adresse, ein
+  verschlüsseltes Passwort und deinen Anzeigenamen. Freiwillig kannst du dein Veedel und
+  die Zustimmung zur Jahres-Ehrung angeben. Wenn du mit Konto Müll beseitigst, speichern
+  wir ein Vorher- und ein Nachher-Foto, wohin der Müll kam, für welches Veedel du punktest
+  und den Zeitpunkt. Mit Konto kannst du auch beim Melden ein Foto hinzufügen.</p>
+  <p>Fotos werden vor dem Hochladen in deinem Browser verkleinert. Dabei werden alle
+  eingebetteten Daten wie Aufnahmeort (GPS) und Gerät entfernt. Fotos sind für alle
+  sichtbar. Bitte fotografiere keine Gesichter oder Kennzeichen. Öffentlich sichtbar ist
+  nicht, welches Konto welche Meldung oder Beseitigung eingetragen hat. Der Anzeigename
+  wird öffentlich nur genannt, wenn du der Jahres-Ehrung zustimmst.</p>
+  <p>Die Daten liegen bei Supabase in Irland (EU). Rechtsgrundlage: Art. 6 Abs. 1 lit. b
+  DSGVO (Nutzung deines Kontos). Speicherdauer: bis du dein Konto löschen lässt; schreibe
+  dazu an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
+  [PRÜFEN: Eine automatische Löschfrist für Fotos ist noch nicht eingerichtet. Vorschlag:
+  Fotos 30 Tage nach der Beseitigung löschen.]</p>
+
+  <h3>6. Kontaktformular</h3>
+  <p>[PRÜFEN: neuer Abschnitt] Wenn du uns über das Kontaktformular schreibst, speichern
+  wir deine E-Mail-Adresse, deinen Namen (freiwillig), das Thema, deine Nachricht und den
+  Zeitpunkt, um dir antworten zu können. Die Nachrichten liegen bei Supabase in Irland (EU)
+  und werden nach 12 Monaten automatisch gelöscht. Rechtsgrundlage: Art. 6 Abs. 1 lit. f
+  DSGVO (Beantwortung deiner Anfrage).</p>
+
+  <h3>7. Karte</h3>
   <p>Die Kartenkacheln stammen von OpenStreetMap (OpenStreetMap Foundation).
   Beim Laden der Karte wird deine IP-Adresse an deren Server übertragen.
   Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
@@ -81,13 +110,16 @@
   Dabei wird deine IP-Adresse an Cloudflare übertragen. Rechtsgrundlage:
   Art. 6 Abs. 1 lit. f DSGVO.</p>
 
-  <h3>6. Cookies</h3>
+  <h3>8. Cookies und Speicher im Browser</h3>
   <p>Wir setzen keine Cookies und keine Analyse- oder Werbewerkzeuge ein.
-  Die Seite speichert auch sonst nichts in deinem Browser. Cloudflare Turnstile
+  [PRÜFEN: geändert] Nur wenn du dich anmeldest, speichert die Seite deine Anmeldung im
+  Speicher deines Browsers (localStorage), damit du angemeldet bleibst. Beim Abmelden wird
+  sie gelöscht. Das ist für die Anmeldung technisch notwendig (§ 25 Abs. 2 Nr. 2 TDDDG).
+  Sonst speichert die Seite nichts in deinem Browser. Cloudflare Turnstile
   kann im Rahmen der Spamprüfung technische Daten auf Servern von Cloudflare
   verarbeiten.</p>
 
-  <h3>7. Deine Rechte</h3>
+  <h3>9. Deine Rechte</h3>
   <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung,
   Widerspruch und Datenübertragbarkeit (Art. 15 bis 21 DSGVO). Schreibe dazu an
   <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde
