@@ -101,7 +101,7 @@
   .locate { position: absolute; z-index: 500; right: 10px; top: 112px; width: 44px; height: 44px; border-radius: 10px;
     border: 1px solid var(--input); background: #fff; font-size: 20px; }
   .locate { display: flex; align-items: center; justify-content: center; padding: 0; background: var(--red) !important;
-    border-color: var(--red) !important; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    border: 2px solid #E5E1DC !important; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .herebtn { position: absolute; z-index: 550; left: 50%; bottom: 26px; transform: translateX(-50%); flex: none;
     padding: 0 24px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
   body.sheet-open .herebtn { display: none; }
@@ -376,7 +376,7 @@
     <div class="maprow">
       <div class="mapwrap">
         <div id="map" role="application" aria-label="Karte"></div>
-        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="18" height="25" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#FFFFFF" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#FFFFFF"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#FFFFFF"/></svg></button>
+        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#FFFFFF"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#FFFFFF"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <p class="intro" data-i18n="introMobile"></p>
         <div class="toast" id="toast" role="status" hidden></div>
