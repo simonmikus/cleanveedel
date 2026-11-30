@@ -27,7 +27,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 Im Pilot keine Fotos bei Meldungen ohne Konto.
 * Abhaken nur mit Konto und Vorher-Nachher-Foto.
 * Punkte rechnet nur die Datenbank, nie der Browser.
-* Pilotziel: 100 aktive Aufräumer drei Monate nach dem offiziellen Launch (Aufräum-Event Anfang Januar 2027).
+* Pilotziel: 100 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
 
 ## Öffentliche Konfiguration (darf ins Repo)

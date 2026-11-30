@@ -100,7 +100,8 @@
   #map { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
   .locate { position: absolute; z-index: 500; right: 10px; top: 112px; width: 44px; height: 44px; border-radius: 10px;
     border: 1px solid var(--input); background: #fff; font-size: 20px; }
-  .locate { display: flex; align-items: center; justify-content: center; padding: 0; }
+  .locate { display: flex; align-items: center; justify-content: center; padding: 0; background: var(--red) !important;
+    border-color: var(--red) !important; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .herebtn { position: absolute; z-index: 550; left: 50%; bottom: 26px; transform: translateX(-50%); flex: none;
     padding: 0 24px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
   body.sheet-open .herebtn { display: none; }
@@ -231,6 +232,13 @@
   select { height: 44px; border-radius: 10px; border: 1px solid var(--input); padding: 0 10px; font: inherit; font-size: 15px; background: #fff; }
   .photos-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .photos-in input[type=file] { font-size: 13px; width: 100%; }
+  .photobtns .pb { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; cursor: pointer; font-size: 14px; }
+  .photobtns .pb input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .photobtns .pb:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .photobtns svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .photobtns .pb.on { border-color: var(--green); background: #E3F3EA; }
+  #newPhotoName:empty { display: none; }
+  #newPhotoName { color: var(--green); font-weight: 600; }
   .thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
   .thumbs img { width: calc(50% - 4px); max-height: 160px; object-fit: cover; border-radius: 10px; }
   .thumbs:empty { display: none; }
@@ -308,10 +316,10 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="sky"><path d="M-2000 300 L0 300 M1360 300 L3400 300 M-2000 326 L0 326 M1360 322 L3400 322 M-2000 344 L0 344 M1360 340 L3400 340" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0 300 L1360 300 M30 300 L30 196 L100 196 L100 222 L52 222 L52 300 M34 206 L96 206 M34 214 L96 214 M36 232 L46 232 M36 252 L46 252 M36 272 L46 272 M118 300 L118 196 L188 196 L188 222 L140 222 L140 300 M122 206 L184 206 M122 214 L184 214 M124 232 L134 232 M124 252 L134 252 M124 272 L134 272 M206 300 L206 196 L276 196 L276 222 L228 222 L228 300 M210 206 L272 206 M210 214 L272 214 M212 232 L222 232 M212 252 L222 252 M212 272 L222 272 M320 300 L320 238 L350 218 L370 238 L370 300 M370 238 L370 172 L430 172 L430 300 M370 200 L430 200 M370 230 L430 230 M386 228 L386 210 Q389 204 392 210 L392 228 M400 228 L400 210 Q403 204 406 210 L406 228 M414 228 L414 210 Q417 204 420 210 L420 228 M370 172 L400 86 L430 172 M364 172 L364 150 L370 126 L376 150 L376 172 M424 172 L424 150 L430 126 L436 150 L436 172 M400 86 L400 76 M472 300 L472 196 L488 196 L488 300 M472 220 L488 220 M472 196 L474 182 L486 182 L488 196 M474 182 L480 150 L486 182 M480 150 L480 142 M560 300 L560 150 L594 150 L594 300 M560 250 L594 250 M560 200 L594 200 M572.0 292 L572.0 266 Q577.0 258 582.0 266 L582.0 292 M572.0 244 L572.0 216 Q577.0 208 582.0 216 L582.0 244 M572.0 196 L572.0 168 Q577.0 160 582.0 168 L582.0 196 M562 150 L564 128 L590 128 L592 150 M564 128 L577.0 34 L590 128 M566.86 107.32 L587.14 107.32 M565.86 107.32 l-4 -3 M588.14 107.32 l4 -3 M569.72 86.64 L584.28 86.64 M568.72 86.64 l-4 -3 M585.28 86.64 l4 -3 M572.58 65.96 L581.42 65.96 M571.58 65.96 l-4 -3 M582.42 65.96 l4 -3 M577.0 34 L577.0 24 M573.0 28 L581.0 28 M600 300 L600 150 L634 150 L634 300 M600 250 L634 250 M600 200 L634 200 M612.0 292 L612.0 266 Q617.0 258 622.0 266 L622.0 292 M612.0 244 L612.0 216 Q617.0 208 622.0 216 L622.0 244 M612.0 196 L612.0 168 Q617.0 160 622.0 168 L622.0 196 M602 150 L604 128 L630 128 L632 150 M604 128 L617.0 38 L630 128 M606.86 108.2 L627.14 108.2 M605.86 108.2 l-4 -3 M628.14 108.2 l4 -3 M609.72 88.4 L624.28 88.4 M608.72 88.4 l-4 -3 M625.28 88.4 l4 -3 M612.58 68.6 L621.42 68.6 M611.58 68.6 l-4 -3 M622.42 68.6 l4 -3 M617.0 38 L617.0 28 M613.0 32 L621.0 32 M634 300 L634 206 L790 206 L790 300 M634 206 L640 184 L786 184 L790 206 M644 300 L644 214 L647 200 L650 214 L650 300 M650 226 L658 210 M661 300 L661 214 L664 200 L667 214 L667 300 M667 226 L675 210 M678 300 L678 214 L681 200 L684 214 L684 300 M684 226 L692 210 M695 300 L695 214 L698 200 L701 214 L701 300 M701 226 L709 210 M712 300 L712 214 L715 200 L718 214 L718 300 M718 226 L726 210 M729 300 L729 214 L732 200 L735 214 L735 300 M735 226 L743 210 M746 300 L746 214 L749 200 L752 214 L752 300 M752 226 L760 210 M763 300 L763 214 L766 200 L769 214 L769 300 M769 226 L777 210 M780 300 L780 214 L783 200 L786 214 L786 300 M786 226 L794 210 M700 206 L700 176 L716 160 L732 176 L732 206 M716 184 L716 168 M710 184 L716 120 L722 184 M790 206 Q820 210 826 300 M798 214 L800 198 L802 214 M808 214 L810 198 L812 214 M818 214 L820 198 L822 214 M867 300 L867 150 M873 300 L873 150 M854 150 L886 150 L881 134 L859 134 Z M862 134 L864 124 L876 124 L878 134 M870 124 L870 70 M930 284 L1250 284 M930 292 L1250 292 M930.0 284 Q983.3333333333334 140 1036.6666666666667 284 M936.0 284 Q983.3333333333334 156 1030.6666666666667 284 M943.3 252.5 L943.3 284 M956.7 230.0 L956.7 284 M970.0 216.5 L970.0 284 M983.3 212.0 L983.3 284 M996.7 216.5 L996.7 284 M1010.0 230.0 L1010.0 284 M1023.3 252.5 L1023.3 284 M1026.6666666666667 292 L1026.6666666666667 306 L1046.6666666666667 306 L1046.6666666666667 292 M1036.6666666666667 284 Q1090.0 140 1143.3333333333335 284 M1042.6666666666667 284 Q1090.0 156 1137.3333333333335 284 M1050.0 252.5 L1050.0 284 M1063.3 230.0 L1063.3 284 M1076.7 216.5 L1076.7 284 M1090.0 212.0 L1090.0 284 M1103.3 216.5 L1103.3 284 M1116.7 230.0 L1116.7 284 M1130.0 252.5 L1130.0 284 M1133.3333333333335 292 L1133.3333333333335 306 L1153.3333333333335 306 L1153.3333333333335 292 M1143.3333333333333 284 Q1196.6666666666665 140 1250.0 284 M1149.3333333333333 284 Q1196.6666666666665 156 1244.0 284 M1156.7 252.5 L1156.7 284 M1170.0 230.0 L1170.0 284 M1183.3 216.5 L1183.3 284 M1196.7 212.0 L1196.7 284 M1210.0 216.5 L1210.0 284 M1223.3 230.0 L1223.3 284 M1236.7 252.5 L1236.7 284 M1240.0 292 L1240.0 306 L1260.0 306 L1260.0 292 M1268 300 Q1288 262 1306 258 Q1324 262 1344 300 M1306 258 L1306 250 M0 326 C 300 314 600 340 900 326 S 1250 316 1360 322 M0 344 C 320 334 640 356 960 344 S 1270 336 1360 340" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="sky"><path d="M-2000 300 L0 300 M1360 300 L3400 300 M-2000 326 L0 326 M1360 322 L3400 322 M-2000 344 L0 344 M1360 340 L3400 340" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0 300 L1360 300 M30 300 L30 196 L100 196 L100 222 L52 222 L52 300 M34 206 L96 206 M34 214 L96 214 M36 232 L46 232 M36 252 L46 252 M36 272 L46 272 M118 300 L118 196 L188 196 L188 222 L140 222 L140 300 M122 206 L184 206 M122 214 L184 214 M124 232 L134 232 M124 252 L134 252 M124 272 L134 272 M206 300 L206 196 L276 196 L276 222 L228 222 L228 300 M210 206 L272 206 M210 214 L272 214 M212 232 L222 232 M212 252 L222 252 M212 272 L222 272 M320 300 L320 238 L350 218 L370 238 L370 300 M370 238 L370 172 L430 172 L430 300 M370 200 L430 200 M370 230 L430 230 M386 228 L386 210 Q389 204 392 210 L392 228 M400 228 L400 210 Q403 204 406 210 L406 228 M414 228 L414 210 Q417 204 420 210 L420 228 M370 172 L400 86 L430 172 M364 172 L364 150 L370 126 L376 150 L376 172 M424 172 L424 150 L430 126 L436 150 L436 172 M400 86 L400 76 M472 300 L472 196 L488 196 L488 300 M472 220 L488 220 M472 196 L474 182 L486 182 L488 196 M474 182 L480 150 L486 182 M480 150 L480 142 M560 300 L560 150 L594 150 L594 300 M560 250 L594 250 M560 200 L594 200 M572.0 292 L572.0 266 Q577.0 258 582.0 266 L582.0 292 M572.0 244 L572.0 216 Q577.0 208 582.0 216 L582.0 244 M572.0 196 L572.0 168 Q577.0 160 582.0 168 L582.0 196 M562 150 L564 128 L590 128 L592 150 M564 128 L577.0 34 L590 128 M566.86 107.32 L587.14 107.32 M565.86 107.32 l-4 -3 M588.14 107.32 l4 -3 M569.72 86.64 L584.28 86.64 M568.72 86.64 l-4 -3 M585.28 86.64 l4 -3 M572.58 65.96 L581.42 65.96 M571.58 65.96 l-4 -3 M582.42 65.96 l4 -3 M577.0 34 L577.0 24 M573.0 28 L581.0 28 M600 300 L600 150 L634 150 L634 300 M600 250 L634 250 M600 200 L634 200 M612.0 292 L612.0 266 Q617.0 258 622.0 266 L622.0 292 M612.0 244 L612.0 216 Q617.0 208 622.0 216 L622.0 244 M612.0 196 L612.0 168 Q617.0 160 622.0 168 L622.0 196 M602 150 L604 128 L630 128 L632 150 M604 128 L617.0 38 L630 128 M606.86 108.2 L627.14 108.2 M605.86 108.2 l-4 -3 M628.14 108.2 l4 -3 M609.72 88.4 L624.28 88.4 M608.72 88.4 l-4 -3 M625.28 88.4 l4 -3 M612.58 68.6 L621.42 68.6 M611.58 68.6 l-4 -3 M622.42 68.6 l4 -3 M617.0 38 L617.0 28 M613.0 32 L621.0 32 M0 326 C 300 314 600 340 900 326 S 1250 316 1360 322 M0 344 C 320 334 640 356 960 344 S 1270 336 1360 340" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path transform="translate(-180 0)" d="M867 300 L867 150 M873 300 L873 150 M854 150 L886 150 L881 134 L859 134 Z M862 134 L864 124 L876 124 L878 134 M870 124 L870 70 M930 284 L1250 284 M930 292 L1250 292 M930.0 284 Q983.3333333333334 140 1036.6666666666667 284 M936.0 284 Q983.3333333333334 156 1030.6666666666667 284 M943.3 252.5 L943.3 284 M956.7 230.0 L956.7 284 M970.0 216.5 L970.0 284 M983.3 212.0 L983.3 284 M996.7 216.5 L996.7 284 M1010.0 230.0 L1010.0 284 M1023.3 252.5 L1023.3 284 M1026.6666666666667 292 L1026.6666666666667 306 L1046.6666666666667 306 L1046.6666666666667 292 M1036.6666666666667 284 Q1090.0 140 1143.3333333333335 284 M1042.6666666666667 284 Q1090.0 156 1137.3333333333335 284 M1050.0 252.5 L1050.0 284 M1063.3 230.0 L1063.3 284 M1076.7 216.5 L1076.7 284 M1090.0 212.0 L1090.0 284 M1103.3 216.5 L1103.3 284 M1116.7 230.0 L1116.7 284 M1130.0 252.5 L1130.0 284 M1133.3333333333335 292 L1133.3333333333335 306 L1153.3333333333335 306 L1153.3333333333335 292 M1143.3333333333333 284 Q1196.6666666666665 140 1250.0 284 M1149.3333333333333 284 Q1196.6666666666665 156 1244.0 284 M1156.7 252.5 L1156.7 284 M1170.0 230.0 L1170.0 284 M1183.3 216.5 L1183.3 284 M1196.7 212.0 L1196.7 284 M1210.0 216.5 L1210.0 284 M1223.3 230.0 L1223.3 284 M1236.7 252.5 L1236.7 284 M1240.0 292 L1240.0 306 L1260.0 306 L1260.0 292 M1268 300 Q1288 262 1306 258 Q1324 262 1344 300 M1306 258 L1306 250" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></defs></svg>
 
 <header class="site" id="top">
-  <svg class="skyline sky-head" viewBox="-190 16 1550 344" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#sky"/></svg>
+  <svg class="skyline sky-head" viewBox="-190 16 1370 344" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#sky"/></svg>
   <div class="wrap head">
     <a class="brand" href="#start" aria-label="Clean Veedel"><svg class="mark" width="27.0" height="38" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#C8102E" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#C8102E"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#C8102E"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
     <nav class="nav" id="nav" aria-label="Hauptmenü">
@@ -343,7 +351,7 @@
 
 <main>
 <section id="start" class="hero-c">
-  <svg class="skyline sky-hero" viewBox="0 16 1360 344" preserveAspectRatio="none" aria-hidden="true"><use href="#sky"/></svg>
+  <svg class="skyline sky-hero" viewBox="0 16 1180 344" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#sky"/></svg>
   <div class="wrap hero">
     <div>
       <p class="kicker" data-i18n="kicker"></p>
@@ -368,7 +376,7 @@
     <div class="maprow">
       <div class="mapwrap">
         <div id="map" role="application" aria-label="Karte"></div>
-        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="18" height="25" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#C8102E" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#C8102E"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#C8102E"/></svg></button>
+        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="18" height="25" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#FFFFFF" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#FFFFFF"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#FFFFFF"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <p class="intro" data-i18n="introMobile"></p>
         <div class="toast" id="toast" role="status" hidden></div>
@@ -386,9 +394,15 @@
           <p id="newText"></p>
           <fieldset class="cats" id="cats"><legend data-i18n="what"></legend></fieldset>
           <textarea id="desc" maxlength="500" rows="2"></textarea>
-          <label class="field" id="newPhotoRow" hidden><span data-i18n="photoOpt"></span>
-            <input type="file" id="newPhoto" accept="image/*">
-            <span class="note" data-i18n="photoHint"></span></label>
+          <div class="field" id="newPhotoRow" hidden><span data-i18n="photoOpt"></span>
+            <div class="row photobtns">
+              <label class="btn ghost pb"><input type="file" id="newPhotoCam" accept="image/*" capture="environment">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="pbCam"></span></label>
+              <label class="btn ghost pb"><input type="file" id="newPhoto" accept="image/*">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="pbFile"></span></label>
+            </div>
+            <span class="note" id="newPhotoName"></span>
+            <span class="note" data-i18n="photoHint"></span></div>
           <div id="ts" class="ts-box"></div>
           <p id="msg" class="msg" role="status"></p>
           <div class="row">
@@ -595,7 +609,7 @@ const T = {
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
     introText: "Ein Punkt öffnet die Meldung. Ein Tipp auf eine freie Stelle meldet neuen Müll, sobald Straßen zu erkennen sind.",
-    closer: "Zum Markieren heranzoomen.", hereBtn: "Hier Müll melden",
+    closer: "Zum Markieren heranzoomen.", hereBtn: "Hier Müll melden", pbCam: "Foto", pbFile: "Datei",
     newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.", newTextAcc: "Du meldest mit deinem Konto.",
     what: "Was liegt da?", desc: "Beschreibung (optional, bitte keine Namen)",
     photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
@@ -658,7 +672,7 @@ const T = {
     about2: "Jede gemeldete und weggeräumte Ecke steckt andere an. So packen mehr Menschen mit an, und wer einmal aufgeräumt hat, wirft weniger weg.",
     about3: "Weil du dein Veedel liebst.",
     goalsT: "Unsere Ziele",
-    g1: "100 aktive Aufräumer drei Monate nach dem Start", g2: "Weniger Müll in jedem Veedel", g3: "Später: Depots direkt an die Stadt melden",
+    g1: "100 aktive Aufräumer drei Monate nach dem Launch", g2: "Weniger Müll in jedem Veedel", g3: "Später: Depots direkt an die Stadt melden",
     partnerT: "Partner werden", partnerP: "Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln?", partnerL: "Schreibt uns.",
     contactP: "Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.",
     topicL: "Worum geht es? (mehrere möglich)",
@@ -690,7 +704,7 @@ const T = {
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
     introText: "A dot opens the report. Tapping an empty spot reports new litter once streets are visible.",
-    closer: "Zoom in to mark.", hereBtn: "Report litter here",
+    closer: "Zoom in to mark.", hereBtn: "Report litter here", pbCam: "Photo", pbFile: "File",
     newTitle: "Report litter here?", newText: "No account needed.", newTextAcc: "You are reporting with your account.",
     what: "What is there?", desc: "Description (optional, please no names)",
     photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
@@ -1175,6 +1189,23 @@ $("locate").addEventListener("click", () => {
   );
 });
 
+// Melden mit Konto: Foto direkt mit der Kamera oder eine Datei aus der Galerie
+let newPhotoFile = null;
+function pickNewPhoto(e) {
+  newPhotoFile = e.target.files[0] || null;
+  for (const id of ["newPhotoCam", "newPhoto"]) {
+    $(id).closest(".pb").classList.toggle("on", id === e.target.id && !!newPhotoFile);
+    if (id !== e.target.id) $(id).value = "";
+  }
+  $("newPhotoName").textContent = newPhotoFile ? "✓ " + newPhotoFile.name : "";
+}
+$("newPhotoCam").addEventListener("change", pickNewPhoto);
+$("newPhoto").addEventListener("change", pickNewPhoto);
+$("p-new").addEventListener("reset", () => {
+  newPhotoFile = null; $("newPhotoName").textContent = "";
+  document.querySelectorAll(".photobtns .pb").forEach((b) => b.classList.remove("on"));
+});
+
 $("hereBtn").addEventListener("click", () => { if (hereLL) openNew(hereLL); });
 
 function setMsg(id, text, kind) {
@@ -1249,7 +1280,7 @@ $("p-new").addEventListener("submit", async (e) => {
     let r = null;
     if (CV.user) {
       let photo_path = null;
-      const file = $("newPhoto").files[0];
+      const file = newPhotoFile;
       if (file && me) photo_path = await CV.uploadPhoto(file, me.photo_key);
       try {
         const rows = await CV.api("/rest/v1/reports?select=" + REPORT_COLS, {
