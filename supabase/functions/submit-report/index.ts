@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
   // Eingaben prüfen, bevor Turnstile verbraucht wird
   let report: { lat: number; lng: number; category: string; description: string | null } | null = null;
   let reportId = "";
-  let message: { topic: string | null; name: string | null; email: string; body: string } | null = null;
+  let message: { topics: string[] | null; name: string | null; email: string; body: string } | null = null;
 
   if (type === "report") {
     const lat = Number(body.lat);
@@ -77,9 +77,11 @@ Deno.serve(async (req) => {
   } else if (type === "message") {
     const email = str(body.email, 200);
     const text = str(body.body, 3000);
-    const topic = typeof body.topic === "string" && TOPICS.includes(body.topic) ? body.topic : null;
+    // Mehrere Themen möglich; "topic" (ein Thema) bleibt für ältere Seitenstände erlaubt
+    const raw = Array.isArray(body.topics) ? body.topics : [body.topic];
+    const topics = TOPICS.filter((t) => raw.includes(t));
     if (!email || email.length < 3 || !text) return reply(422, { error: "invalid" });
-    message = { topic, name: str(body.name, 80), email, body: text };
+    message = { topics: topics.length ? topics : null, name: str(body.name, 80), email, body: text };
   } else {
     return reply(422, { error: "invalid" });
   }

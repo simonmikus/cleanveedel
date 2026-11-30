@@ -27,7 +27,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 Im Pilot keine Fotos bei Meldungen ohne Konto.
 * Abhaken nur mit Konto und Vorher-Nachher-Foto.
 * Punkte rechnet nur die Datenbank, nie der Browser.
-* Pilotziel: 100 aktive Aufräumer drei Monate nach dem offiziellen Launch (Aufräum-Event Anfang Januar 2027).
+* Pilotziel: 100 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
 
 ## Öffentliche Konfiguration (darf ins Repo)
@@ -49,7 +49,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   Melden per Tipp ab Zoom 16 mit Turnstile, So geht's, Rangliste, Fragen, Über uns, Kontakt (mailto), DE/EN.
 * `impressum.html`, `datenschutz.html` – Rechtstexte.
 * `docs/entwurf/` – Entwürfe und Übergabe (Vorlage, nicht ausgeliefert verlinkt).
-* `supabase/migrations/` – neue Migrationen, noch nicht ausgeführt: `20261128_retention.sql`.
+* `supabase/migrations/` – `20261130_1` bis `_5` sind in Supabase ausgeführt (30.11.2026). Neue Änderungen immer als neue Datei.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
 * `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus.
