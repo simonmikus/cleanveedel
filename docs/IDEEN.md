@@ -16,3 +16,8 @@ Gesammelte Wünsche, die noch nicht gebaut sind. Platzhalter auf der Seite sind 
 
 - Bestätigungs-Mail und „Passwort vergessen“: brauchen einen eigenen Mail-Versand (SMTP, z. B. Brevo) vor der Freigabe der Konten zu Weihnachten.
 - Turnstile bei der Registrierung.
+
+## Datenschutz
+
+- Automatische Löschung von Fotos (Vorschlag: 30 Tage nach Archivierung der Meldung). Bis dahin steht in der
+  Datenschutzerklärung: Fotos bleiben, bis das Konto gelöscht wird. Nach dem Bau den Text anpassen.
