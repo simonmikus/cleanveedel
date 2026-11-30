@@ -44,6 +44,7 @@
   .nav .links { display: flex; gap: 22px; flex: 1; flex-wrap: wrap; }
   .nav .links a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
   .nav .links a:hover { color: var(--red); }
+  .ni { display: none; }
   .nav-foot { display: flex; align-items: center; gap: 16px; flex-direction: row-reverse; }
   .lang { background: none; border: 0; font-size: 14px; color: var(--muted); padding: 8px 4px; white-space: nowrap; }
   .lang b { color: var(--ink); }
@@ -64,6 +65,7 @@
   .pill.open { background: var(--pill-gray); color: var(--text); } .pill.open .dot { background: var(--red); }
   .pill.active { background: var(--lila-bg); color: var(--lila-ink); } .pill.active .dot { background: var(--lila); }
   .short { display: none; }
+  .pill.open.on { outline: 2px solid var(--red); outline-offset: 2px; }
 
   /* ---------- Logo und Startbereich (Stil C, 30.11.2026) ---------- */
   .brand { display: inline-flex; align-items: center; gap: 10px; }
@@ -72,7 +74,7 @@
   .hero-c .hero { position: relative; z-index: 1; padding-bottom: 8px; }
   /* Skyline als Hintergrund: Desktop halb so hoch hinter dem Text, Smartphone hinter den Knöpfen */
   .skyline { position: absolute; z-index: 0; pointer-events: none; }
-  .sky-hero { left: 50%; bottom: 0; transform: translateX(-50%); width: min(680px, 100%); height: auto; opacity: .3; }
+  .sky-hero { left: 0; bottom: 0; width: 100%; height: 170px; opacity: .2; }
   .sky-head { display: none; }
   .hero-c .hero { padding-bottom: 40px; }
   /* ---------- Start ---------- */
@@ -98,6 +100,12 @@
   #map { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
   .locate { position: absolute; z-index: 500; right: 10px; top: 112px; width: 44px; height: 44px; border-radius: 10px;
     border: 1px solid var(--input); background: #fff; font-size: 20px; }
+  .locate { display: flex; align-items: center; justify-content: center; padding: 0; }
+  .herebtn { position: absolute; z-index: 550; left: 50%; bottom: 26px; transform: translateX(-50%); flex: none;
+    padding: 0 24px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
+  body.sheet-open .herebtn { display: none; }
+  body.here-on .intro { display: none !important; }
+  .here svg { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
   .intro { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 26px; margin: 0; padding: 12px 14px;
     border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; }
   .toast { position: absolute; z-index: 600; left: 50%; top: 16px; transform: translateX(-50%); background: var(--ink); color: #fff;
@@ -249,14 +257,18 @@
     .head { height: 56px; gap: 8px; }
     .brand { font-size: 22px; }
     .burger { display: flex; }
-    .nav { display: none; position: fixed; z-index: 1100; top: calc(60px + env(safe-area-inset-top)); right: 8px; width: 232px;
+    .nav { display: none; position: fixed; z-index: 1100; top: calc(60px + env(safe-area-inset-top)); right: 8px; width: 200px;
       flex-direction: column; align-items: stretch; gap: 0; background: #fff; border: 1px solid var(--line);
       border-radius: 16px; padding: 6px 0 12px; box-shadow: 0 12px 28px rgba(0,0,0,.18); }
     body.menu-open .nav { display: flex; }
-    .nav .links { flex-direction: column; gap: 0; }
-    .nav .links a { padding: 12px 18px; font-size: 16px; }
-    .nav-foot { flex-direction: row; padding: 10px 14px 0; border-top: 1px solid var(--line2); margin-top: 4px; gap: 10px; }
-    .login { flex: 1; height: 48px; border: 0; background: var(--ink); color: #fff; }
+    .nav .links { flex-direction: column; gap: 6px; padding: 4px 8px; }
+    .nav .links a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 7px 12px 7px 14px;
+      font-size: 15px; border: 1.5px solid var(--line); border-radius: 20px; }
+    .nav .links a:active { border-color: var(--red); }
+    .ni { display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: var(--red); stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round; }
+    .nav-foot { flex-direction: row; padding: 8px 8px 0; border-top: 1px solid var(--line2); margin-top: 6px; gap: 8px; }
+    .login { flex: 1; height: 40px; border: 0; background: var(--ink); color: #fff; }
     .pills .wrap { padding: 8px 12px; gap: 6px; flex-wrap: nowrap; }
     .pill { flex: 1; justify-content: center; height: 36px; padding: 0 8px; font-size: 12px; gap: 6px; }
     .pill svg, .long { display: none; } .short { display: inline; }
@@ -264,9 +276,10 @@
 
     .hero, .toolbar { display: none; }
     .hero-c { display: none; }
-    /* Dom (bei 44 % der Zeichnung) steht in der freien Fläche zwischen „Testversion“ und Menü-Knopf */
-    .sky-head { display: block; left: calc(100% - 102px - 176px); bottom: 0; width: 400px; height: auto; opacity: .35; }
+    /* liegt hinter Schrift und Knöpfen; der Dom steht dort, wo „Testversion“ steht */
+    .sky-head { display: block; left: 0; top: 0; width: 100%; height: 100%; opacity: .22; }
     .head, .pills { position: relative; z-index: 1; }
+    .head { z-index: 2; }   /* Menü liegt über den Knöpfen */
     #karte { padding: 0; }
     #karte > .wrap { padding: 0; }
     .mapwrap { flex-basis: 100%; height: calc(100svh - var(--head-h)); min-height: 380px; border-radius: 0; border: 0; }
@@ -278,26 +291,37 @@
     #p-intro { display: none !important; }
     .grab { display: block; }
     .panel h2 { font-size: 22px; }
+    /* Melden: kompakt, damit die Stelle in der Karte sichtbar bleibt */
+    body.new-open .panel { padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
+    #p-new { gap: 8px; }
+    #p-new h2 { font-size: 18px; }
+    #p-new #newText, #p-new .note { font-size: 12px; }
+    #p-new .cats legend { display: none; }
+    #p-new .cats { gap: 6px; flex-wrap: nowrap; }
+    #p-new .chip { padding: 5px 10px; font-size: 13px; }
+    #p-new textarea { min-height: 0; height: 40px; padding: 8px 12px; font-size: 14px; }
+    #p-new .field { font-size: 13px; gap: 2px; }
+    #p-new .btn { height: 42px; }
     .steps { grid-template-columns: 1fr; }
     .linkbtn { align-self: center; }
   }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sky" viewBox="0 16 1360 344"><path d="M0 300 L1360 300 M30 300 L30 196 L100 196 L100 222 L52 222 L52 300 M34 206 L96 206 M34 214 L96 214 M36 232 L46 232 M36 252 L46 252 M36 272 L46 272 M118 300 L118 196 L188 196 L188 222 L140 222 L140 300 M122 206 L184 206 M122 214 L184 214 M124 232 L134 232 M124 252 L134 252 M124 272 L134 272 M206 300 L206 196 L276 196 L276 222 L228 222 L228 300 M210 206 L272 206 M210 214 L272 214 M212 232 L222 232 M212 252 L222 252 M212 272 L222 272 M320 300 L320 238 L350 218 L370 238 L370 300 M370 238 L370 172 L430 172 L430 300 M370 200 L430 200 M370 230 L430 230 M386 228 L386 210 Q389 204 392 210 L392 228 M400 228 L400 210 Q403 204 406 210 L406 228 M414 228 L414 210 Q417 204 420 210 L420 228 M370 172 L400 86 L430 172 M364 172 L364 150 L370 126 L376 150 L376 172 M424 172 L424 150 L430 126 L436 150 L436 172 M400 86 L400 76 M472 300 L472 196 L488 196 L488 300 M472 220 L488 220 M472 196 L474 182 L486 182 L488 196 M474 182 L480 150 L486 182 M480 150 L480 142 M560 300 L560 150 L594 150 L594 300 M560 250 L594 250 M560 200 L594 200 M572.0 292 L572.0 266 Q577.0 258 582.0 266 L582.0 292 M572.0 244 L572.0 216 Q577.0 208 582.0 216 L582.0 244 M572.0 196 L572.0 168 Q577.0 160 582.0 168 L582.0 196 M562 150 L564 128 L590 128 L592 150 M564 128 L577.0 34 L590 128 M566.86 107.32 L587.14 107.32 M565.86 107.32 l-4 -3 M588.14 107.32 l4 -3 M569.72 86.64 L584.28 86.64 M568.72 86.64 l-4 -3 M585.28 86.64 l4 -3 M572.58 65.96 L581.42 65.96 M571.58 65.96 l-4 -3 M582.42 65.96 l4 -3 M577.0 34 L577.0 24 M573.0 28 L581.0 28 M600 300 L600 150 L634 150 L634 300 M600 250 L634 250 M600 200 L634 200 M612.0 292 L612.0 266 Q617.0 258 622.0 266 L622.0 292 M612.0 244 L612.0 216 Q617.0 208 622.0 216 L622.0 244 M612.0 196 L612.0 168 Q617.0 160 622.0 168 L622.0 196 M602 150 L604 128 L630 128 L632 150 M604 128 L617.0 38 L630 128 M606.86 108.2 L627.14 108.2 M605.86 108.2 l-4 -3 M628.14 108.2 l4 -3 M609.72 88.4 L624.28 88.4 M608.72 88.4 l-4 -3 M625.28 88.4 l4 -3 M612.58 68.6 L621.42 68.6 M611.58 68.6 l-4 -3 M622.42 68.6 l4 -3 M617.0 38 L617.0 28 M613.0 32 L621.0 32 M634 300 L634 206 L790 206 L790 300 M634 206 L640 184 L786 184 L790 206 M644 300 L644 214 L647 200 L650 214 L650 300 M650 226 L658 210 M661 300 L661 214 L664 200 L667 214 L667 300 M667 226 L675 210 M678 300 L678 214 L681 200 L684 214 L684 300 M684 226 L692 210 M695 300 L695 214 L698 200 L701 214 L701 300 M701 226 L709 210 M712 300 L712 214 L715 200 L718 214 L718 300 M718 226 L726 210 M729 300 L729 214 L732 200 L735 214 L735 300 M735 226 L743 210 M746 300 L746 214 L749 200 L752 214 L752 300 M752 226 L760 210 M763 300 L763 214 L766 200 L769 214 L769 300 M769 226 L777 210 M780 300 L780 214 L783 200 L786 214 L786 300 M786 226 L794 210 M700 206 L700 176 L716 160 L732 176 L732 206 M716 184 L716 168 M710 184 L716 120 L722 184 M790 206 Q820 210 826 300 M798 214 L800 198 L802 214 M808 214 L810 198 L812 214 M818 214 L820 198 L822 214 M867 300 L867 150 M873 300 L873 150 M854 150 L886 150 L881 134 L859 134 Z M862 134 L864 124 L876 124 L878 134 M870 124 L870 70 M930 284 L1250 284 M930 292 L1250 292 M930.0 284 Q983.3333333333334 140 1036.6666666666667 284 M936.0 284 Q983.3333333333334 156 1030.6666666666667 284 M943.3 252.5 L943.3 284 M956.7 230.0 L956.7 284 M970.0 216.5 L970.0 284 M983.3 212.0 L983.3 284 M996.7 216.5 L996.7 284 M1010.0 230.0 L1010.0 284 M1023.3 252.5 L1023.3 284 M1026.6666666666667 292 L1026.6666666666667 306 L1046.6666666666667 306 L1046.6666666666667 292 M1036.6666666666667 284 Q1090.0 140 1143.3333333333335 284 M1042.6666666666667 284 Q1090.0 156 1137.3333333333335 284 M1050.0 252.5 L1050.0 284 M1063.3 230.0 L1063.3 284 M1076.7 216.5 L1076.7 284 M1090.0 212.0 L1090.0 284 M1103.3 216.5 L1103.3 284 M1116.7 230.0 L1116.7 284 M1130.0 252.5 L1130.0 284 M1133.3333333333335 292 L1133.3333333333335 306 L1153.3333333333335 306 L1153.3333333333335 292 M1143.3333333333333 284 Q1196.6666666666665 140 1250.0 284 M1149.3333333333333 284 Q1196.6666666666665 156 1244.0 284 M1156.7 252.5 L1156.7 284 M1170.0 230.0 L1170.0 284 M1183.3 216.5 L1183.3 284 M1196.7 212.0 L1196.7 284 M1210.0 216.5 L1210.0 284 M1223.3 230.0 L1223.3 284 M1236.7 252.5 L1236.7 284 M1240.0 292 L1240.0 306 L1260.0 306 L1260.0 292 M1268 300 Q1288 262 1306 258 Q1324 262 1344 300 M1306 258 L1306 250 M0 326 C 300 314 600 340 900 326 S 1250 316 1360 322 M0 344 C 320 334 640 356 960 344 S 1270 336 1360 340" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="sky"><path d="M-2000 300 L0 300 M1360 300 L3400 300 M-2000 326 L0 326 M1360 322 L3400 322 M-2000 344 L0 344 M1360 340 L3400 340" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0 300 L1360 300 M30 300 L30 196 L100 196 L100 222 L52 222 L52 300 M34 206 L96 206 M34 214 L96 214 M36 232 L46 232 M36 252 L46 252 M36 272 L46 272 M118 300 L118 196 L188 196 L188 222 L140 222 L140 300 M122 206 L184 206 M122 214 L184 214 M124 232 L134 232 M124 252 L134 252 M124 272 L134 272 M206 300 L206 196 L276 196 L276 222 L228 222 L228 300 M210 206 L272 206 M210 214 L272 214 M212 232 L222 232 M212 252 L222 252 M212 272 L222 272 M320 300 L320 238 L350 218 L370 238 L370 300 M370 238 L370 172 L430 172 L430 300 M370 200 L430 200 M370 230 L430 230 M386 228 L386 210 Q389 204 392 210 L392 228 M400 228 L400 210 Q403 204 406 210 L406 228 M414 228 L414 210 Q417 204 420 210 L420 228 M370 172 L400 86 L430 172 M364 172 L364 150 L370 126 L376 150 L376 172 M424 172 L424 150 L430 126 L436 150 L436 172 M400 86 L400 76 M472 300 L472 196 L488 196 L488 300 M472 220 L488 220 M472 196 L474 182 L486 182 L488 196 M474 182 L480 150 L486 182 M480 150 L480 142 M560 300 L560 150 L594 150 L594 300 M560 250 L594 250 M560 200 L594 200 M572.0 292 L572.0 266 Q577.0 258 582.0 266 L582.0 292 M572.0 244 L572.0 216 Q577.0 208 582.0 216 L582.0 244 M572.0 196 L572.0 168 Q577.0 160 582.0 168 L582.0 196 M562 150 L564 128 L590 128 L592 150 M564 128 L577.0 34 L590 128 M566.86 107.32 L587.14 107.32 M565.86 107.32 l-4 -3 M588.14 107.32 l4 -3 M569.72 86.64 L584.28 86.64 M568.72 86.64 l-4 -3 M585.28 86.64 l4 -3 M572.58 65.96 L581.42 65.96 M571.58 65.96 l-4 -3 M582.42 65.96 l4 -3 M577.0 34 L577.0 24 M573.0 28 L581.0 28 M600 300 L600 150 L634 150 L634 300 M600 250 L634 250 M600 200 L634 200 M612.0 292 L612.0 266 Q617.0 258 622.0 266 L622.0 292 M612.0 244 L612.0 216 Q617.0 208 622.0 216 L622.0 244 M612.0 196 L612.0 168 Q617.0 160 622.0 168 L622.0 196 M602 150 L604 128 L630 128 L632 150 M604 128 L617.0 38 L630 128 M606.86 108.2 L627.14 108.2 M605.86 108.2 l-4 -3 M628.14 108.2 l4 -3 M609.72 88.4 L624.28 88.4 M608.72 88.4 l-4 -3 M625.28 88.4 l4 -3 M612.58 68.6 L621.42 68.6 M611.58 68.6 l-4 -3 M622.42 68.6 l4 -3 M617.0 38 L617.0 28 M613.0 32 L621.0 32 M634 300 L634 206 L790 206 L790 300 M634 206 L640 184 L786 184 L790 206 M644 300 L644 214 L647 200 L650 214 L650 300 M650 226 L658 210 M661 300 L661 214 L664 200 L667 214 L667 300 M667 226 L675 210 M678 300 L678 214 L681 200 L684 214 L684 300 M684 226 L692 210 M695 300 L695 214 L698 200 L701 214 L701 300 M701 226 L709 210 M712 300 L712 214 L715 200 L718 214 L718 300 M718 226 L726 210 M729 300 L729 214 L732 200 L735 214 L735 300 M735 226 L743 210 M746 300 L746 214 L749 200 L752 214 L752 300 M752 226 L760 210 M763 300 L763 214 L766 200 L769 214 L769 300 M769 226 L777 210 M780 300 L780 214 L783 200 L786 214 L786 300 M786 226 L794 210 M700 206 L700 176 L716 160 L732 176 L732 206 M716 184 L716 168 M710 184 L716 120 L722 184 M790 206 Q820 210 826 300 M798 214 L800 198 L802 214 M808 214 L810 198 L812 214 M818 214 L820 198 L822 214 M867 300 L867 150 M873 300 L873 150 M854 150 L886 150 L881 134 L859 134 Z M862 134 L864 124 L876 124 L878 134 M870 124 L870 70 M930 284 L1250 284 M930 292 L1250 292 M930.0 284 Q983.3333333333334 140 1036.6666666666667 284 M936.0 284 Q983.3333333333334 156 1030.6666666666667 284 M943.3 252.5 L943.3 284 M956.7 230.0 L956.7 284 M970.0 216.5 L970.0 284 M983.3 212.0 L983.3 284 M996.7 216.5 L996.7 284 M1010.0 230.0 L1010.0 284 M1023.3 252.5 L1023.3 284 M1026.6666666666667 292 L1026.6666666666667 306 L1046.6666666666667 306 L1046.6666666666667 292 M1036.6666666666667 284 Q1090.0 140 1143.3333333333335 284 M1042.6666666666667 284 Q1090.0 156 1137.3333333333335 284 M1050.0 252.5 L1050.0 284 M1063.3 230.0 L1063.3 284 M1076.7 216.5 L1076.7 284 M1090.0 212.0 L1090.0 284 M1103.3 216.5 L1103.3 284 M1116.7 230.0 L1116.7 284 M1130.0 252.5 L1130.0 284 M1133.3333333333335 292 L1133.3333333333335 306 L1153.3333333333335 306 L1153.3333333333335 292 M1143.3333333333333 284 Q1196.6666666666665 140 1250.0 284 M1149.3333333333333 284 Q1196.6666666666665 156 1244.0 284 M1156.7 252.5 L1156.7 284 M1170.0 230.0 L1170.0 284 M1183.3 216.5 L1183.3 284 M1196.7 212.0 L1196.7 284 M1210.0 216.5 L1210.0 284 M1223.3 230.0 L1223.3 284 M1236.7 252.5 L1236.7 284 M1240.0 292 L1240.0 306 L1260.0 306 L1260.0 292 M1268 300 Q1288 262 1306 258 Q1324 262 1344 300 M1306 258 L1306 250 M0 326 C 300 314 600 340 900 326 S 1250 316 1360 322 M0 344 C 320 334 640 356 960 344 S 1270 336 1360 340" fill="none" stroke="#C8102E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></defs></svg>
 
 <header class="site" id="top">
-  <svg class="skyline sky-head" viewBox="0 16 1360 344" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#sky"/></svg>
+  <svg class="skyline sky-head" viewBox="-190 16 1550 344" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#sky"/></svg>
   <div class="wrap head">
     <a class="brand" href="#start" aria-label="Clean Veedel"><svg class="mark" width="27.0" height="38" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#C8102E" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#C8102E"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#C8102E"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
     <nav class="nav" id="nav" aria-label="Hauptmenü">
       <div class="links">
-        <a href="#karte" data-i18n="nMap"></a>
-        <a href="#sogehts" data-i18n="nHow"></a>
-        <a href="#rangliste" data-i18n="nRank"></a>
-        <a href="#fragen" data-i18n="nFaq"></a>
-        <a href="#ueber" data-i18n="nAbout"></a>
-        <a href="#kontakt" data-i18n="nContact"></a>
+        <a href="#karte"><span data-i18n="nMap"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></a>
+        <a href="#sogehts"><span data-i18n="nHow"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></a>
+        <a href="#rangliste"><span data-i18n="nRank"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></a>
+        <a href="#fragen"><span data-i18n="nFaq"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></a>
+        <a href="#ueber"><span data-i18n="nAbout"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></a>
+        <a href="#kontakt"><span data-i18n="nContact"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
       </div>
       <div class="nav-foot">
         <button type="button" class="login" id="login" data-i18n="login"></button>
@@ -311,7 +335,7 @@
   <div class="pills">
     <div class="wrap">
       <button type="button" class="pill clean" data-go="karte"><span class="dot"></span><span><strong id="nClean">–</strong> <span class="long" data-i18n="pClean"></span><span class="short" data-i18n="pCleanS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button type="button" class="pill open" data-go="karte"><span class="dot"></span><span><strong id="nOpen">–</strong> <span class="long" data-i18n="pOpen"></span><span class="short" data-i18n="pOpenS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pill open" id="pillOpen" aria-pressed="false"><span class="dot"></span><span><strong id="nOpen">–</strong> <span class="long" data-i18n="pOpen"></span><span class="short" data-i18n="pOpenS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill active" data-go="rangliste"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
   </div>
@@ -319,7 +343,7 @@
 
 <main>
 <section id="start" class="hero-c">
-  <svg class="skyline sky-hero" viewBox="0 16 1360 344" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#sky"/></svg>
+  <svg class="skyline sky-hero" viewBox="0 16 1360 344" preserveAspectRatio="none" aria-hidden="true"><use href="#sky"/></svg>
   <div class="wrap hero">
     <div>
       <p class="kicker" data-i18n="kicker"></p>
@@ -344,7 +368,8 @@
     <div class="maprow">
       <div class="mapwrap">
         <div id="map" role="application" aria-label="Karte"></div>
-        <button type="button" class="locate" id="locate" data-i18n-aria="locate">📍</button>
+        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="18" height="25" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#C8102E" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#C8102E"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#C8102E"/></svg></button>
+        <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <p class="intro" data-i18n="introMobile"></p>
         <div class="toast" id="toast" role="status" hidden></div>
       </div>
@@ -515,7 +540,7 @@
   <div class="wrap">
     <span class="brand"><svg class="mark" width="19.9" height="28" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#C8102E" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#C8102E"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#C8102E"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></span>
     <span class="sp"></span>
-    <a href="#kontakt" data-i18n="nContact"></a>
+    <a href="#kontakt"><span data-i18n="nContact"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
     <a href="impressum.html" data-i18n="imprint"></a>
     <a href="datenschutz.html" data-i18n="privacy"></a>
     <a href="https://www.instagram.com/cleanveedel" rel="noopener">Instagram</a>
@@ -570,7 +595,7 @@ const T = {
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
     introText: "Ein Punkt öffnet die Meldung. Ein Tipp auf eine freie Stelle meldet neuen Müll, sobald Straßen zu erkennen sind.",
-    closer: "Näher heran, bis Straßen zu sehen sind.",
+    closer: "Zum Markieren heranzoomen.", hereBtn: "Hier Müll melden",
     newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.", newTextAcc: "Du meldest mit deinem Konto.",
     what: "Was liegt da?", desc: "Beschreibung (optional, bitte keine Namen)",
     photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
@@ -636,7 +661,7 @@ const T = {
     g1: "100 aktive Aufräumer drei Monate nach dem Start", g2: "Weniger Müll in jedem Veedel", g3: "Später: Depots direkt an die Stadt melden",
     partnerT: "Partner werden", partnerP: "Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln?", partnerL: "Schreibt uns.",
     contactP: "Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.",
-    topicL: "Worum geht es?",
+    topicL: "Worum geht es? (mehrere möglich)",
     t_verbesserung: "Verbesserung", t_feedback: "Feedback", t_vernetzen: "Vernetzen", t_sonstiges: "Sonstiges",
     nameL: "Name (optional)", mailL: "E-Mail für die Antwort", msgL: "Nachricht", kSend: "Nachricht senden",
     kNote: "Mit Spamschutz. Hinweise zum", kEmpty: "Bitte gib eine E-Mail-Adresse und eine Nachricht ein.",
@@ -665,7 +690,7 @@ const T = {
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
     introText: "A dot opens the report. Tapping an empty spot reports new litter once streets are visible.",
-    closer: "Zoom in until you can see the streets.",
+    closer: "Zoom in to mark.", hereBtn: "Report litter here",
     newTitle: "Report litter here?", newText: "No account needed.", newTextAcc: "You are reporting with your account.",
     what: "What is there?", desc: "Description (optional, please no names)",
     photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
@@ -731,7 +756,7 @@ const T = {
     g1: "100 active cleaners three months after launch", g2: "Less litter in every Veedel", g3: "Later: report depots directly to the city",
     partnerT: "Become a partner", partnerP: "Are you an initiative, association or company from Cologne?", partnerL: "Write to us.",
     contactP: "Got an idea, criticism or want to connect? Write to us. You don't need an account.",
-    topicL: "What is it about?",
+    topicL: "What is it about? (choose all that apply)",
     t_verbesserung: "Improvement", t_feedback: "Feedback", t_vernetzen: "Connect", t_sonstiges: "Other",
     nameL: "Name (optional)", mailL: "E-mail for our reply", msgL: "Message", kSend: "Send message",
     kNote: "With spam protection. Notes on", kEmpty: "Please enter an e-mail address and a message.",
@@ -786,6 +811,8 @@ const heat = L.heatLayer([], {
   gradient: { 0.3: "#ffd6d9", 0.6: "#ff6b75", 1.0: "#C8102E" }
 });
 const pins = L.layerGroup();
+const dots = L.layerGroup();   // „offen“-Knopf: alle offenen Stellen als kleine Punkte, in jeder Zoomstufe
+let showDots = false;
 let reports = [];
 let selId = null;
 
@@ -819,6 +846,14 @@ function draw() {
   // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
   heat._latlngs = reports.filter(isOpen).map((r) => [r.lat, r.lng, 1]);
   if (map.hasLayer(heat)) safeHeat(() => heat.redraw());
+  dots.clearLayers();
+  for (const r of reports) {
+    if (r.status !== "open" && r.status !== "marked") continue;
+    L.circleMarker([r.lat, r.lng], {
+      radius: 6, weight: 2, color: "#fff", fillOpacity: 1,
+      fillColor: r.status === "open" ? "#C8102E" : "#6B7280"
+    }).on("click", () => openPin(r)).addTo(dots);
+  }
   pins.clearLayers();
   for (const r of [...reports].sort((a, b) => (ORDER[a.status] || 0) - (ORDER[b.status] || 0))) {
     const l = look(r);
@@ -836,12 +871,22 @@ function draw() {
 
 function onZoom() {
   const near = map.getZoom() >= ZOOM_PINS;
-  if (near) { map.addLayer(pins); map.removeLayer(heat); }
-  else { map.removeLayer(pins); safeHeat(() => map.addLayer(heat)); }
+  if (near) { map.addLayer(pins); map.removeLayer(heat); map.removeLayer(dots); }
+  else if (showDots) { map.removeLayer(pins); map.removeLayer(heat); map.addLayer(dots); }
+  else { map.removeLayer(pins); map.removeLayer(dots); safeHeat(() => map.addLayer(heat)); }
   document.body.classList.toggle("zoomed", near);
   if (near) setMenu(false);
 }
 map.on("zoomend", onZoom);
+
+// „6 offen“: Punkte ein- und ausblenden. Ausschnitt und Zoom der Karte bleiben, wie man sie eingestellt hat.
+$("pillOpen").addEventListener("click", () => {
+  showDots = !showDots;
+  $("pillOpen").classList.toggle("on", showDots);
+  $("pillOpen").setAttribute("aria-pressed", showDots);
+  onZoom();
+  if (!isMobile()) $("karte").scrollIntoView({ behavior: "smooth" });
+});
 
 let toastTimer = null;
 function toast(text) {
@@ -973,6 +1018,7 @@ function inKoeln(p) {
 function showPanel(id) {
   for (const p of ["p-intro", "p-new", "p-pin"]) $(p).hidden = p !== id;
   document.body.classList.toggle("sheet-open", id !== "p-intro");
+  document.body.classList.toggle("new-open", id === "p-new");
 }
 
 function clearDraft() {
@@ -1004,8 +1050,11 @@ function setDraft(ll) {
 // Am Handy deckt das Fenster von unten die untere Kartenhälfte ab: Stelle nach oben schieben
 function focusOn(ll) {
   if (!isMobile()) return;
-  const y = map.latLngToContainerPoint(ll).y;
-  map.panBy([0, y - map.getSize().y * 0.28]);
+  requestAnimationFrame(() => {
+    const free = map.getSize().y - $("panel").offsetHeight;
+    const pt = map.latLngToContainerPoint(ll);
+    map.panBy([pt.x - map.getSize().x / 2, pt.y - Math.max(free, 120) / 2]);
+  });
 }
 
 function openNew(ll) {
@@ -1104,19 +1153,29 @@ map.on("click", (e) => {
   openNew(e.latlng);
 });
 
+let hereMarker = null, hereLL = null;
+const LOGO_PIN = document.querySelector("header .mark").outerHTML
+  .replace('class="mark" ', "").replace(/width="[^"]*" height="[^"]*"/, 'width="30" height="42"');
 $("locate").addEventListener("click", () => {
   if (!navigator.geolocation) { toast(t("geoErr")); return; }
   navigator.geolocation.getCurrentPosition(
     (g) => {
       const ll = L.latLng(g.coords.latitude, g.coords.longitude);
       if (!inKoeln(ll)) { toast(t("outside")); return; }
+      hereLL = ll;
+      if (hereMarker) hereMarker.setLatLng(ll);
+      else hereMarker = L.marker(ll, { interactive: false, keyboard: false, zIndexOffset: 1000,
+        icon: L.divIcon({ className: "here", html: LOGO_PIN, iconSize: [30, 42], iconAnchor: [15, 41] }) }).addTo(map);
       map.setView(ll, 17);
-      openNew(ll);
+      $("hereBtn").hidden = false;
+      document.body.classList.add("here-on");
     },
     () => toast(t("geoErr")),
     { enableHighAccuracy: true, timeout: 10000 }
   );
 });
+
+$("hereBtn").addEventListener("click", () => { if (hereLL) openNew(hereLL); });
 
 function setMsg(id, text, kind) {
   const m = $(id);
@@ -1124,16 +1183,16 @@ function setMsg(id, text, kind) {
   m.className = "msg" + (kind ? " " + kind : "");
 }
 
-function renderChips(boxId, name, values, prefix) {
+function renderChips(boxId, name, values, prefix, multi) {
   const box = $(boxId);
-  const chosen = box.querySelector("input:checked")?.value;
+  const chosen = [...box.querySelectorAll("input:checked")].map((i) => i.value);
   box.querySelectorAll("label").forEach((l) => l.remove());
   for (const v of values) {
     const label = document.createElement("label");
     label.className = "chip";
     const input = document.createElement("input");
-    input.type = "radio"; input.name = name; input.value = v;
-    if (v === chosen) input.checked = true;
+    input.type = multi ? "checkbox" : "radio"; input.name = name; input.value = v;
+    if (chosen.includes(v)) input.checked = true;
     label.append(input, document.createTextNode(t(prefix + v)));
     box.append(label);
   }
@@ -1317,7 +1376,7 @@ $("contact").addEventListener("submit", async (e) => {
     const { status, data } = await callFunction({
       type: "message", token: tsToken.contact, email, body: text,
       name: $("kName").value.trim() || null,
-      topic: $("topics").querySelector("input:checked")?.value || null
+      topics: [...$("topics").querySelectorAll("input:checked")].map((i) => i.value)
     });
     if (status === 201) { $("contact").reset(); setMsg("kMsg", t("kThanks"), "ok"); }
     else setMsg("kMsg", errText(status, data.error), "err");
@@ -1343,7 +1402,7 @@ function applyLang() {
   setMenu(menuOpen);
   setAttribution();
   renderChips("cats", "cat", CATEGORIES, "cat_");
-  renderChips("topics", "topic", TOPICS, "t_");
+  renderChips("topics", "topic", TOPICS, "t_", true);
   setAuthMode(authMode);
   renderAuth();
   loadRanking();
