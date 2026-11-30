@@ -425,9 +425,10 @@
               <div class="disp" id="disposals"></div>
               <label class="field" id="veedelRow"><span data-i18n="pointsFor"></span><select id="veedelSel"></select></label>
               <div class="photos-in">
-                <label class="field"><span data-i18n="before"></span><input type="file" id="phBefore" accept="image/*"></label>
-                <label class="field"><span data-i18n="after"></span><input type="file" id="phAfter" accept="image/*"></label>
+                <label class="field"><span data-i18n="before"></span><input type="file" id="phBefore" accept="image/*" capture="environment"></label>
+                <label class="field"><span data-i18n="after"></span><input type="file" id="phAfter" accept="image/*" capture="environment"></label>
               </div>
+              <p class="note" data-i18n="camOnly"></p>
               <p class="note" data-i18n="photoHint"></p>
             </div>
             <p class="msg" id="pinMsg" role="status"></p>
@@ -612,7 +613,7 @@ const T = {
     closer: "Zum Markieren heranzoomen.", hereBtn: "Hier Müll melden", pbCam: "Foto", pbFile: "Datei",
     newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.", newTextAcc: "Du meldest mit deinem Konto.",
     what: "Was liegt da?", desc: "Beschreibung (optional, bitte keine Namen)",
-    photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
+    camOnly: "Beide Fotos machst du direkt vor Ort mit der Kamera.", photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
     send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
     thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
     outside: "Diese Stelle liegt nicht in Köln.",
@@ -707,7 +708,7 @@ const T = {
     closer: "Zoom in to mark.", hereBtn: "Report litter here", pbCam: "Photo", pbFile: "File",
     newTitle: "Report litter here?", newText: "No account needed.", newTextAcc: "You are reporting with your account.",
     what: "What is there?", desc: "Description (optional, please no names)",
-    photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
+    camOnly: "Take both photos on the spot with your camera.", photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
     send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
     thanks: "Thanks! Your report is now on the map.",
     outside: "This spot is not in Cologne.",
