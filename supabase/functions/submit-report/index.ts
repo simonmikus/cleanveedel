@@ -1,8 +1,8 @@
 // Clean Veedel – Supabase Edge Function "submit-report"
-// Nimmt Meldungen ohne Konto an. Speichert nur, wenn
-//   1. Cloudflare Turnstile den Menschen bestätigt,
-//   2. die Stelle in Köln liegt,
-//   3. dort in den letzten 24 Stunden noch nichts gemeldet wurde.
+// Alles, was ohne Konto passiert, läuft hier durch und braucht Cloudflare Turnstile:
+//   type "report"  (Standard) – Müll melden: Stadtgrenze und Duplikate prüft die Datenbank
+//   type "mark"              – als weggeräumt markieren (grau, Kontrolle mit Konto nötig)
+//   type "message"           – Kontaktnachricht (landet in der Tabelle messages)
 //
 // Nötiges Secret (Edge Functions → Secrets): TURNSTILE_SECRET
 // SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase selbst bereit.
@@ -16,10 +16,10 @@ const ALLOWED_ORIGINS = [
 ];
 const ALLOWED_HOSTS = ["cleanveedel.de", "www.cleanveedel.de", "simonmikus.github.io"];
 const CATEGORIES = ["kleinmuell", "sperrmuell", "glas", "sonstiges"];
+const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
+// Grobes Rechteck als Vorfilter; die echte Stadtgrenze prüft die Datenbank
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
-// ca. 25 m im Umkreis gelten als "dieselbe Stelle"
-const NEAR_LAT = 0.00025;
-const NEAR_LNG = 0.0004;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function corsHeaders(origin: string) {
   return {
@@ -29,6 +29,9 @@ function corsHeaders(origin: string) {
     "Vary": "Origin",
   };
 }
+
+const str = (v: unknown, max: number) =>
+  typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
 
 Deno.serve(async (req) => {
   const cors = corsHeaders(req.headers.get("Origin") ?? "");
@@ -48,20 +51,37 @@ Deno.serve(async (req) => {
     return reply(400, { error: "json" });
   }
 
-  const lat = Number(body.lat);
-  const lng = Number(body.lng);
-  const category = String(body.category ?? "");
-  const description =
-    typeof body.description === "string" && body.description.trim()
-      ? body.description.trim().slice(0, 500)
-      : null;
+  const type = body.type ?? "report";
   const token = typeof body.token === "string" ? body.token : "";
+  if (!token) return reply(422, { error: "invalid" });
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !CATEGORIES.includes(category) || !token) {
+  // Eingaben prüfen, bevor Turnstile verbraucht wird
+  let report: { lat: number; lng: number; category: string; description: string | null } | null = null;
+  let reportId = "";
+  let message: { topic: string | null; name: string | null; email: string; body: string } | null = null;
+
+  if (type === "report") {
+    const lat = Number(body.lat);
+    const lng = Number(body.lng);
+    const category = String(body.category ?? "");
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !CATEGORIES.includes(category)) {
+      return reply(422, { error: "invalid" });
+    }
+    if (lat < KOELN.minLat || lat > KOELN.maxLat || lng < KOELN.minLng || lng > KOELN.maxLng) {
+      return reply(422, { error: "outside" });
+    }
+    report = { lat, lng, category, description: str(body.description, 500) };
+  } else if (type === "mark") {
+    reportId = String(body.report_id ?? "");
+    if (!UUID.test(reportId)) return reply(422, { error: "invalid" });
+  } else if (type === "message") {
+    const email = str(body.email, 200);
+    const text = str(body.body, 3000);
+    const topic = typeof body.topic === "string" && TOPICS.includes(body.topic) ? body.topic : null;
+    if (!email || email.length < 3 || !text) return reply(422, { error: "invalid" });
+    message = { topic, name: str(body.name, 80), email, body: text };
+  } else {
     return reply(422, { error: "invalid" });
-  }
-  if (lat < KOELN.minLat || lat > KOELN.maxLat || lng < KOELN.minLng || lng > KOELN.maxLng) {
-    return reply(422, { error: "outside" });
   }
 
   // 1. Turnstile beim Server von Cloudflare prüfen
@@ -95,24 +115,29 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false } },
   );
 
-  // 3. Doppelte Meldung an derselben Stelle in den letzten 24 Stunden?
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count, error: dupError } = await db
-    .from("reports")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "open")
-    .gte("created_at", since)
-    .gte("lat", lat - NEAR_LAT).lte("lat", lat + NEAR_LAT)
-    .gte("lng", lng - NEAR_LNG).lte("lng", lng + NEAR_LNG);
-  if (dupError) return reply(500, { error: "db" });
-  if ((count ?? 0) > 0) return reply(409, { error: "duplicate" });
+  if (report) {
+    // Stadtgrenze, Duplikate (25 m / 24 h) und Stadtteil prüft der Trigger on_report_insert
+    const { data, error } = await db
+      .from("reports")
+      .insert(report)
+      .select("id, lat, lng, category, description, status, mark_count, stadtteil, created_at")
+      .single();
+    if (error) {
+      if (error.message.includes("duplicate")) return reply(409, { error: "duplicate" });
+      if (error.message.includes("outside")) return reply(422, { error: "outside" });
+      return reply(500, { error: "db" });
+    }
+    return reply(201, { report: data });
+  }
 
-  const { data, error } = await db
-    .from("reports")
-    .insert({ lat, lng, category, description })
-    .select("id, lat, lng, category, created_at")
-    .single();
+  if (reportId) {
+    const { data, error } = await db.rpc("mark_report", { p_report: reportId });
+    if (error) return reply(500, { error: "db" });
+    if (!data) return reply(409, { error: "not_open" });
+    return reply(200, { ok: true });
+  }
+
+  const { error } = await db.from("messages").insert(message!);
   if (error) return reply(500, { error: "db" });
-
-  return reply(201, { report: data });
+  return reply(201, { ok: true });
 });
