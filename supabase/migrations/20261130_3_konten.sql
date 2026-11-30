@@ -14,6 +14,32 @@
 
 
 -- ---------------------------------------------------------------------
+-- 0. Foto-Ordner: zufälliger Schlüssel pro Person statt User-ID.
+--    Fotopfade sind öffentlich; mit der User-ID darin ließe sich sonst
+--    nachverfolgen, wer was gemeldet und beseitigt hat.
+-- ---------------------------------------------------------------------
+alter table public.profiles
+  add column photo_key uuid not null default gen_random_uuid() unique;
+
+create function public.my_photo_key()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select photo_key::text from public.profiles where id = (select auth.uid());
+$$;
+
+-- Fotos zeigt die Seite über die öffentliche URL; Auflisten braucht niemand.
+drop policy "Fotos sind lesbar" on storage.objects;
+drop policy "Eigene Fotos hochladen" on storage.objects;
+create policy "Eigene Fotos hochladen" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = (select public.my_photo_key()));
+
+
+-- ---------------------------------------------------------------------
 -- 1. Meldungen
 -- ---------------------------------------------------------------------
 alter table public.reports
@@ -50,6 +76,9 @@ begin
   end if;
 
   -- Mit Konto: höchstens 30 Meldungen pro Stunde
+  if new.reporter_id is not null then
+    perform pg_advisory_xact_lock(hashtext('report:' || new.reporter_id::text));
+  end if;
   if new.reporter_id is not null and (
     select count(*) from public.reports
     where reporter_id = new.reporter_id and created_at > now() - interval '1 hour'
@@ -90,7 +119,7 @@ create policy "Mit Konto melden" on public.reports
   for insert to authenticated
   with check (
     reporter_id = (select auth.uid())
-    and (photo_path is null or split_part(photo_path, '/', 1) = (select auth.uid())::text)
+    and (photo_path is null or split_part(photo_path, '/', 1) = (select public.my_photo_key()))
   );
 
 
@@ -107,8 +136,13 @@ alter table public.cleanups
   drop column effort,
   add column disposal text not null
     check (disposal in ('tuete', 'muellsack', 'muelleimer', 'depot')),
-  add column stadtteil text not null references public.stadtteile (name),
-  add column picked_up_at timestamptz;
+  add column stadtteil text references public.stadtteile (name),  -- für welches Veedel gepunktet wird
+  add column picked_up_at timestamptz,
+  add column counts boolean not null default false;              -- bringt einen Punkt (setzt nur der Trigger)
+
+-- Ein Foto zählt nur einmal
+create unique index cleanups_before_photo_uq on public.cleanups (before_photo_path);
+create unique index cleanups_after_photo_uq  on public.cleanups (after_photo_path);
 
 create or replace function public.on_cleanup_insert()
 returns trigger
@@ -117,24 +151,53 @@ security definer
 set search_path = public
 as $$
 declare
-  r_status public.report_status;
+  r    record;
+  home text;
+  key  text;
 begin
+  perform pg_advisory_xact_lock(hashtext('cleanup:' || new.user_id::text));
+
   -- Höchstens 20 Beseitigungen pro Person und Tag
   if (select count(*) from public.cleanups
       where user_id = new.user_id and created_at > now() - interval '1 day') >= 20 then
     raise exception 'limit';
   end if;
 
-  -- Fotos nur aus dem eigenen Ordner
-  if split_part(new.before_photo_path, '/', 1) <> new.user_id::text
-     or split_part(new.after_photo_path, '/', 1) <> new.user_id::text then
+  -- Zwei verschiedene Fotos, wirklich hochgeladen, von dieser Person, im eigenen Ordner
+  select photo_key::text, stadtteil into key, home from public.profiles where id = new.user_id;
+  if new.before_photo_path = new.after_photo_path
+     or split_part(new.before_photo_path, '/', 1) <> key
+     or split_part(new.after_photo_path, '/', 1) <> key
+     or not exists (select 1 from storage.objects o where o.bucket_id = 'photos'
+                    and o.name = new.before_photo_path and o.owner_id = new.user_id::text)
+     or not exists (select 1 from storage.objects o where o.bucket_id = 'photos'
+                    and o.name = new.after_photo_path and o.owner_id = new.user_id::text) then
     raise exception 'photo';
   end if;
 
-  select status into r_status from public.reports where id = new.report_id for update;
-  if r_status is null or r_status not in ('open', 'marked') then
+  select id, status, stadtteil, reporter_id, created_at into r
+  from public.reports where id = new.report_id for update;
+  if r.id is null or r.status not in ('open', 'marked') then
     raise exception 'not_open';
   end if;
+
+  -- Punkte-Veedel: nur das eigene (Profil) oder das des Fundorts, sonst Fundort
+  if new.stadtteil is null
+     or (new.stadtteil is distinct from home and new.stadtteil is distinct from r.stadtteil) then
+    new.stadtteil := coalesce(r.stadtteil, home);
+  end if;
+
+  -- Bringt diese Beseitigung einen Punkt? (Übergangsregel bis Schritt 2)
+  --  * nie für die eigene Meldung
+  --  * Meldung ohne Konto: erst, wenn sie mindestens 12 Stunden alt ist
+  --  * pro Paar aus Melder und Beseitiger nur einmal
+  new.counts := case
+    when r.reporter_id = new.user_id then false
+    when r.reporter_id is null then r.created_at <= now() - interval '12 hours'
+    else not exists (
+      select 1 from public.cleanups c join public.reports x on x.id = c.report_id
+      where c.user_id = new.user_id and c.counts and x.reporter_id = r.reporter_id)
+  end;
 
   update public.reports
   set status     = case when new.disposal = 'depot' then 'depot' else 'cleaned' end::public.report_status,
@@ -257,14 +320,15 @@ set search_path = public
 as $$
   with me as (select (select auth.uid()) as uid),
   mine as (
-    select c.*, (r.reporter_id is distinct from c.user_id) as zaehlt
-    from cleanups c join reports r on r.id = c.report_id, me
+    select c.*, c.counts as zaehlt
+    from cleanups c, me
     where c.user_id = me.uid
   )
   select json_build_object(
     'display_name', p.display_name,
     'stadtteil',    p.stadtteil,
     'honor',        p.honor,
+    'photo_key',    p.photo_key,
     'ecken',        (select count(*) from mine),
     'punkte',       (select count(*) from mine where zaehlt),
     'disposal',     coalesce((select json_object_agg(disposal, n)
@@ -322,6 +386,11 @@ begin
   update reports set status = 'archived', description = null
   where status = 'cleaned' and cleaned_at < now() - interval '30 days';
 
+  -- Depot nie als abgeholt gemeldet: nach 30 Tagen gilt es als erledigt
+  update reports set status = 'cleaned', cleaned_at = now()
+  where status = 'depot' and id in (
+    select report_id from cleanups where created_at < now() - interval '30 days');
+
   -- Nie beseitigt: nach 12 Monaten ganz löschen (daran hängen keine Punkte)
   delete from reports
   where status in ('open', 'marked', 'hidden') and created_at < now() - interval '12 months';
@@ -346,12 +415,12 @@ revoke execute on function
   public.on_report_insert(), public.unmark_expired(), public.purge_old_data(),
   public.mark_report(uuid), public.mark_picked_up(uuid),
   public.get_stats(), public.veedel_ranking(), public.my_profile(),
-  public.stadtteil_at(double precision, double precision)
+  public.stadtteil_at(double precision, double precision), public.my_photo_key()
 from public, anon, authenticated;
 
-grant execute on function public.get_stats(), public.veedel_ranking(),
-  public.stadtteil_at(double precision, double precision) to anon, authenticated;
-grant execute on function public.my_profile(), public.mark_picked_up(uuid) to authenticated;
+grant execute on function public.get_stats(), public.veedel_ranking() to anon, authenticated;
+grant execute on function public.my_profile(), public.mark_picked_up(uuid), public.my_photo_key()
+  to authenticated;
 grant execute on function public.mark_report(uuid) to service_role;
 
 
