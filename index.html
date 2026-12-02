@@ -557,7 +557,7 @@
       <label class="f"><span data-i18n="msgL"></span><textarea id="kText" rows="5" maxlength="3000"></textarea></label>
       <div class="row" style="align-items:center;flex-wrap:wrap;gap:12px">
         <button type="submit" class="btn red" id="kSend" style="flex:none;padding:0 28px" data-i18n="kSend"></button>
-        <span class="note"><span data-i18n="kNote"></span> <a href="datenschutz.html" data-i18n="privacy"></a></span>
+        <span class="note"><span data-i18n="kNote"></span> <a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></span>
       </div>
       <div id="ts3" class="ts-box"></div>
       <p id="kMsg" class="msg" role="status"></p>
@@ -572,7 +572,7 @@
     <span class="sp"></span>
     <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>
     <a href="impressum.html" data-i18n="imprint"></a>
-    <a href="datenschutz.html" data-i18n="privacy"></a>
+    <a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a>
     <a href="https://www.instagram.com/cleanveedel" rel="noopener">Instagram</a>
   </div>
 </footer>
@@ -698,7 +698,7 @@ const T = {
     nameL: "Name (optional)", mailL: "E-Mail für die Antwort", msgL: "Nachricht", kSend: "Nachricht senden",
     kNote: "Mit Spamschutz. Hinweise zum", kEmpty: "Bitte gib eine E-Mail-Adresse und eine Nachricht ein.",
     kThanks: "Danke! Deine Nachricht ist angekommen.",
-    imprint: "Impressum", privacy: "Datenschutz",
+    imprint: "Impressum", privacy: "Datenschutz", privacyUrl: "datenschutz.html",
     aLogin: "Anmelden", aRegister: "Registrieren", aName: "Name (wird angezeigt)", aMail: "E-Mail", aPass: "Passwort (mind. 8 Zeichen)", aPassLeft: "Noch {n} Zeichen", aPassOk: "✓ Lang genug",
     aGo: "Anmelden", aGoReg: "Konto anlegen", aTest: "Testphase: Konten sind für eine kleine Testgruppe gedacht.",
     aWrong: "E-Mail oder Passwort stimmt nicht.", aExists: "Zu dieser E-Mail gibt es schon ein Konto.",
@@ -794,7 +794,7 @@ const T = {
     nameL: "Name (optional)", mailL: "E-mail for our reply", msgL: "Message", kSend: "Send message",
     kNote: "With spam protection. Notes on", kEmpty: "Please enter an e-mail address and a message.",
     kThanks: "Thanks! Your message has arrived.",
-    imprint: "Legal notice", privacy: "Privacy",
+    imprint: "Legal notice", privacy: "Privacy", privacyUrl: "privacy.html",
     aLogin: "Sign in", aRegister: "Register", aName: "Name (shown to others)", aMail: "E-mail", aPass: "Password (min. 8 characters)", aPassLeft: "{n} more characters", aPassOk: "✓ Long enough",
     aGo: "Sign in", aGoReg: "Create account", aTest: "Test phase: accounts are meant for a small test group.",
     aWrong: "E-mail or password is wrong.", aExists: "There is already an account for this e-mail.",
@@ -1467,6 +1467,7 @@ $("askBtn").addEventListener("click", () => $("kontakt").scrollIntoView({ behavi
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-href]").forEach((el) => { el.href = t(el.dataset.i18nHref); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     el.setAttribute("aria-label", t(el.dataset.i18nAria)); el.title = t(el.dataset.i18nAria);
