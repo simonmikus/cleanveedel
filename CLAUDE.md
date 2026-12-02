@@ -57,7 +57,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
 * `docs/entwurf/` – Entwürfe und Übergabe (Vorlage, nicht ausgeliefert verlinkt).
 * `supabase/migrations/` – `20261130_1` bis `_5` sind in Supabase ausgeführt (30.11.2026). `20261202_6_wortfilter` (Wortfilter für Meldungstexte) und `_7_wortfilter_ganzwort` (Korrektur: „Minute“ wurde als Beleidigung erkannt) sind ausgeführt (02.12.2026). Tests: `supabase/tests/wortfilter_test.sql`.
   `20261202_8_abhaken_varianten` ist geschrieben, aber noch NICHT ausgeführt (Tests: `supabase/tests/abhaken_test.sql`).
-  Erst die Migration ausführen, dann die Seite veröffentlichen (die Seite schickt die neue Spalte `kind`). Neue Änderungen immer als neue Datei.
+  Erst die Migration ausführen, dann die Seite veröffentlichen (die Seite schickt die neue Spalte `kind`).
+  Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern). Neue Änderungen immer als neue Datei.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
 * `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus.

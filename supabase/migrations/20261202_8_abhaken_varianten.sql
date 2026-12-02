@@ -14,7 +14,25 @@
 -- Zusätzlich geschlossen: Meldefotos (reports.photo_path) dürfen nicht als eigene
 -- Vorher-/Nachher-Fotos einer Beseitigung wiederverwendet werden.
 --
+-- Außerdem (nach unabhängiger Prüfung):
+--   * Meldefoto muss wirklich hochgeladen, eigen und einmalig sein (sonst ließe sich
+--     eine Meldung „mit Foto“ anlegen, die niemand abhaken kann).
+--   * restore_report(): ausgeblendete Fake-Meldung sauber wiederherstellen (nur Simon).
+--
 -- Ausführen im SQL Editor nach 20261202_7. Tests: supabase/tests/abhaken_test.sql
+
+-- ---------------------------------------------------------------------
+-- 0. Vorab: Meldefotos dürfen nicht doppelt vorkommen (für den eindeutigen Index unten)
+-- ---------------------------------------------------------------------
+do $$
+begin
+  if exists (select photo_path from public.reports where photo_path is not null
+             group by photo_path having count(*) > 1) then
+    raise exception 'Abbruch: Es gibt Meldungen mit demselben Foto. Bitte erst klären: '
+      'select photo_path, count(*) from reports where photo_path is not null group by 1 having count(*) > 1;';
+  end if;
+end;
+$$;
 
 -- ---------------------------------------------------------------------
 -- 1. Tabelle
@@ -163,9 +181,60 @@ begin
 end;
 $$;
 
--- Rechte: kind darf beim Eintragen mitgeschickt und öffentlich gelesen werden
+-- Rechte: kind darf beim Eintragen mitgeschickt werden. Lesen braucht die Seite nicht,
+-- daher bleibt öffentlich verborgen, welche Meldungen als Fake ausgeblendet wurden.
 grant insert (kind) on public.cleanups to authenticated;
-grant select (kind) on public.cleanups to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 2b. Meldefoto: wirklich hochgeladen, von der meldenden Person, nur einmal benutzt
+-- ---------------------------------------------------------------------
+create unique index reports_photo_path_uq on public.reports (photo_path) where photo_path is not null;
+
+create function public.check_report_photo()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.photo_path is null then
+    return new;
+  end if;
+  if new.reporter_id is null
+     or not exists (select 1 from storage.objects o where o.bucket_id = 'photos'
+                    and o.name = new.photo_path and o.owner_id = new.reporter_id::text)
+     or exists (select 1 from public.cleanups c
+                where new.photo_path in (c.before_photo_path, c.after_photo_path)) then
+    raise exception 'photo';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger report_photo_check
+  before insert on public.reports
+  for each row execute function public.check_report_photo();
+
+-- ---------------------------------------------------------------------
+-- 2c. Fake-Meldung wiederherstellen (nur im SQL Editor / Dashboard):
+--     select public.restore_report('<id>');
+--     Löscht den Fake-Eintrag, sonst könnte die Meldung nie mehr abgehakt werden.
+-- ---------------------------------------------------------------------
+create function public.restore_report(p_report uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.cleanups where report_id = p_report and kind = 'fake';
+  if not found then
+    raise exception 'not_fake';
+  end if;
+  update public.reports set status = 'open', cleaned_at = null, marked_at = null
+  where id = p_report and status = 'hidden';
+end;
+$$;
 
 -- ---------------------------------------------------------------------
 -- 3. Zahlen: ohne_foto nur bei „Ecken sauber“, fake nirgends
@@ -235,6 +304,7 @@ $$;
 
 -- create or replace behält die Rechte. Zur Sicherheit trotzdem erneut festlegen.
 revoke execute on function public.on_cleanup_insert(), public.get_stats(),
-  public.veedel_ranking(), public.my_profile() from public, anon, authenticated;
+  public.veedel_ranking(), public.my_profile(), public.check_report_photo(),
+  public.restore_report(uuid) from public, anon, authenticated;
 grant execute on function public.get_stats(), public.veedel_ranking() to anon, authenticated;
 grant execute on function public.my_profile() to authenticated;

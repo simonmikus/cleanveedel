@@ -1195,7 +1195,8 @@ async function renderPinPhotos(r) {
   if (r.status === "depot" || r.status === "cleaned") {
     try {
       const c = await CV.api("/rest/v1/cleanups?select=before_photo_path,after_photo_path&report_id=eq." + r.id);
-      if (c[0]) paths.push(c[0].before_photo_path, c[0].after_photo_path);
+      // ohne Foto: keine Pfade; mit Meldefoto als Vorher-Foto: nicht doppelt zeigen
+      if (c[0]) for (const p of [c[0].before_photo_path, c[0].after_photo_path]) if (p && !paths.includes(p)) paths.push(p);
     } catch (e) { /* ohne Fotos weiter */ }
   }
   if (selId !== r.id) return;

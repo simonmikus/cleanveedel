@@ -11,7 +11,7 @@ declare
   k_rep text; k_cl text;
   s0 json; s1 json; p json;
   rid uuid; c record;
-  rep_a uuid; rep_b uuid; rep_c uuid; rep_d uuid; rep_e uuid; rep_f uuid;
+  rep_a uuid; rep_b uuid; rep_c uuid; rep_d uuid; rep_e uuid; rep_f uuid; rep_g uuid;
   bad text := '';
   err text;
   i int;
@@ -138,12 +138,75 @@ begin
     bad := bad || E'\n  10: Rangliste zählt Abhakungen ohne Foto';
   end if;
 
-  -- 11. Profil des Aufräumers: 1 Punkt, 10 Ecken (ohne fake)
+  -- 11. Profil des Aufräumers: 1 Punkt, 11 Ecken (ohne_foto zählt mit, fake nicht)
   perform set_config('request.jwt.claims', json_build_object('sub', u_cl, 'role', 'authenticated')::text, true);
   p := my_profile();
   if (p->>'punkte')::int <> 1 then bad := bad || E'\n  11: punkte = ' || (p->>'punkte'); end if;
   if (p->>'ecken')::int <> 11 then bad := bad || E'\n  11: ecken = ' || (p->>'ecken') || ' statt 11'; end if;
   perform set_config('request.jwt.claims', '', true);
+
+  -- 12. Meldung mit Foto, das nicht hochgeladen ist oder schon benutzt wurde: abgelehnt
+  begin
+    insert into reports (lat, lng, category, photo_path, reporter_id)
+    values (lat0 + 0.0105, lng0, 'glas', k_rep || '/gibtsnicht.jpg', u_rep);
+    bad := bad || E'
+  12: Meldung mit fehlendem Foto erlaubt';
+  exception when others then
+    if sqlerrm <> 'photo' then bad := bad || E'
+  12: falscher Fehler ' || sqlerrm; end if;
+  end;
+  begin
+    insert into reports (lat, lng, category, photo_path, reporter_id)
+    values (lat0 + 0.0120, lng0, 'glas', k_cl || '/nachher_a.jpg', u_cl);
+    bad := bad || E'
+  12: Nachher-Foto als Meldefoto erlaubt';
+  exception when others then
+    if sqlerrm <> 'photo' then bad := bad || E'
+  12: falscher Fehler ' || sqlerrm; end if;
+  end;
+
+  -- 13. Fake wiederherstellen: Meldung wieder offen, Fake-Eintrag weg
+  perform restore_report(rep_c);
+  if (select status from reports where id = rep_c) <> 'open'
+     or exists (select 1 from cleanups where report_id = rep_c) then
+    bad := bad || E'
+  13: restore_report hat nicht geklappt';
+  end if;
+
+  -- 14. Mit den Rechten eines normalen Kontos (RLS und Spaltenrechte greifen)
+  insert into reports (lat, lng, category, reporter_id) values (lat0 + 0.0135, lng0, 'glas', u_rep) returning id into rep_g;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_cl, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin  -- counts selbst setzen: keine Spaltenrechte
+    insert into cleanups (report_id, user_id, kind, disposal, counts) values (rep_g, u_cl, 'fotos', 'tuete', true);
+    bad := bad || E'
+  14: counts durfte gesetzt werden';
+  exception when insufficient_privilege then null;
+    when others then bad := bad || E'
+  14a: falscher Fehler ' || sqlerrm;
+  end;
+  begin  -- für eine andere Person eintragen: RLS verbietet es
+    insert into cleanups (report_id, user_id, kind) values (rep_g, u_rep, 'fake');
+    bad := bad || E'
+  14: fremde user_id erlaubt';
+  exception when insufficient_privilege then null;
+    when others then bad := bad || E'
+  14b: falscher Fehler ' || sqlerrm;
+  end;
+  begin  -- kind lesen: nicht freigegeben
+    perform kind from cleanups limit 1;
+    bad := bad || E'
+  14: kind ist öffentlich lesbar';
+  exception when insufficient_privilege then null;
+    when others then bad := bad || E'
+  14c: falscher Fehler ' || sqlerrm;
+  end;
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+  if (select status from reports where id = rep_g) <> 'open' then
+    bad := bad || E'
+  14: Meldung wurde trotz Ablehnung verändert';
+  end if;
 
   if bad <> '' then
     raise exception 'abhaken test failed:%', bad;
