@@ -247,6 +247,15 @@
   .phbox.on svg { display: none; }
   .phbox.on span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 4px; background: var(--green); color: #fff; font-size: 13px; }
   .phbox.on span::before { content: "✓ "; }
+  .photos-in.one { grid-template-columns: 1fr; }
+  .panel p.strong-note { color: var(--ink); font-weight: 600; }
+  .nophoto { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .nophoto .btn { flex: 1; height: 44px; font-size: 14px; padding: 0 10px; }
+  /* Kamera-Symbol: Meldung hat ein Foto, Abhaken nur mit Nachher-Foto */
+  .pin .pcam { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 9px;
+    background: var(--ink); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
+  .pin .pcam svg, .lcam svg { width: 11px; height: 11px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .legend i.lcam { background: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
   .photobtns .pb { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; cursor: pointer; font-size: 14px; }
   .photobtns .pb input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .photobtns .pb:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -386,6 +395,7 @@
         <span><i style="background:var(--gray)"></i><span data-i18n="lMarked"></span></span>
         <span><i style="background:var(--depot);border-radius:3px"></i><span data-i18n="lDepot"></span></span>
         <span><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
+        <span><i class="lcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span data-i18n="lPhoto"></span></span>
       </div>
     </div>
     <div class="maprow">
@@ -440,15 +450,24 @@
               <p class="dq" id="dispQ" data-i18n="dispQ"></p>
               <div class="disp" id="disposals" role="group" aria-labelledby="dispQ"></div>
               <label class="field" id="veedelRow"><span data-i18n="pointsFor"></span><select id="veedelSel"></select></label>
-              <div class="photos-in">
-                <label class="phbox"><input type="file" id="phBefore" accept="image/*" capture="environment"><img alt="" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="before"></span></label>
+              <p class="note strong-note" id="afterHint" data-i18n="afterHint"></p>
+              <div class="photos-in" id="photosIn">
+                <label class="phbox" id="phBeforeBox"><input type="file" id="phBefore" accept="image/*" capture="environment"><img alt="" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="before"></span></label>
                 <label class="phbox"><input type="file" id="phAfter" accept="image/*" capture="environment"><img alt="" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="after"></span></label>
               </div>
-              <p class="note" data-i18n="camOnly"></p>
+              <p class="note" id="camOnly"></p>
               <p class="note" data-i18n="photoHint"></p>
             </div>
             <p class="msg" id="pinMsg" role="status"></p>
             <button type="button" class="btn green" id="confirmBtn"></button>
+            <div class="nophoto" id="noPhotoBox">
+              <p class="dq" data-i18n="noPhotoQ"></p>
+              <div class="row">
+                <button type="button" class="btn line" id="noPhotoBtn" data-i18n="noPhotoBtn"></button>
+                <button type="button" class="btn line" id="fakeBtn" data-i18n="fakeBtn"></button>
+              </div>
+              <p class="note" data-i18n="noPhotoNote"></p>
+            </div>
             <p class="note" id="loginNote" data-i18n="loginFirst"></p>
             <div id="guestBox" class="pin-actions">
               <button type="button" class="btn line" id="markBtn"></button>
@@ -621,7 +640,7 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und bestätige, dass eine Ecke wieder sauber ist.",
     fTrash: "Müll", fDanger: "Gefahr · später",
-    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt ein paar Tage)",
+    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt ein paar Tage)", lPhoto: "mit Foto gemeldet",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
@@ -629,7 +648,15 @@ const T = {
     closer: "Zum Markieren heranzoomen.", hereBtn: "Hier Müll melden", pbCam: "Foto", pbFile: "Datei",
     newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.", newTextAcc: "Du meldest mit deinem Konto.",
     what: "Was liegt da?", desc: "Beschreibung (optional, bitte keine Namen)",
-    camOnly: "Beide Fotos machst du direkt vor Ort mit der Kamera.", photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
+    camOnly: "Beide Fotos machst du direkt vor Ort mit der Kamera.", camOne: "Das Foto machst du direkt vor Ort mit der Kamera.",
+    afterHint: "Hier wurde mit Foto gemeldet. Fotografiere die Stelle, an der der Müll lag, wenn sie sauber ist. Am besten aus demselben Blickwinkel wie auf dem Foto oben.",
+    noPhotoQ: "Keine Fotos? Ohne Foto abhaken (keine Punkte):", noPhotoBtn: "Beseitigt", fakeBtn: "Nichts da / Fake",
+    noPhotoNote: "„Beseitigt“: Wähle oben, wo der Müll jetzt ist. „Nichts da“: Die Meldung verschwindet von der Karte. Höchstens 10 pro Tag.",
+    fakeConfirm: "Hier liegt kein Müll und hat wohl auch keiner gelegen? Die Meldung verschwindet dann von der Karte.",
+    needAfter: "Bitte mach ein Nachher-Foto.", doneNoPhoto: "Danke! Die Stelle ist abgehakt (ohne Punkte).", doneFake: "Danke! Die Meldung ist ausgeblendet.",
+    limitNoPhoto: "Ohne Foto kannst du höchstens 10 Stellen pro Tag abhaken. Mit Fotos geht es weiter.",
+    needsPhoto: "Diese Stelle wurde mit Foto gemeldet und kann nur mit Nachher-Foto abgehakt werden.",
+    noReportPhoto: "Das Meldefoto fehlt. Bitte mach ein eigenes Vorher- und Nachher-Foto.", photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
     send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
     thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
     outside: "Diese Stelle liegt nicht in Köln.",
@@ -683,7 +710,7 @@ const T = {
     q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
     a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und bestätigt sie. Die Punkte bekommt die Person, die kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
     q4: "Wofür gibt es Punkte?",
-    a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Die Punkte sammelst du in deinem Profil. Zusätzlich zählt jede Beseitigung in der Rangliste für ein Veedel deiner Wahl. Räumst du eine Stelle weg, die du selbst gemeldet hast, gibt es keinen Punkt. Eine öffentliche Rangliste für Personen gibt es nicht.",
+    a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Wurde die Stelle mit Foto gemeldet, reicht dein Nachher-Foto. Wer ohne Foto abhakt, bekommt keine Punkte. Die Punkte sammelst du in deinem Profil. Zusätzlich zählt jede Beseitigung in der Rangliste für ein Veedel deiner Wahl. Räumst du eine Stelle weg, die du selbst gemeldet hast, gibt es keinen Punkt. Eine öffentliche Rangliste für Personen gibt es nicht.",
     askL: "Deine Frage ist nicht dabei?", askP: "Schreib uns über das Kontaktformular.", askBtn: "Zum Kontakt",
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf.",
     about1: "Clean Veedel ist eine Mitmach-Karte für Köln. Wir warten nicht darauf, dass jemand anderes den Müll wegräumt.",
@@ -717,7 +744,7 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and confirm that a spot is clean again.",
     fTrash: "Litter", fDanger: "Hazard · later",
-    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays a few days)",
+    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays a few days)", lPhoto: "reported with photo",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
@@ -725,7 +752,15 @@ const T = {
     closer: "Zoom in to mark.", hereBtn: "Report litter here", pbCam: "Photo", pbFile: "File",
     newTitle: "Report litter here?", newText: "No account needed.", newTextAcc: "You are reporting with your account.",
     what: "What is there?", desc: "Description (optional, please no names)",
-    camOnly: "Take both photos on the spot with your camera.", photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
+    camOnly: "Take both photos on the spot with your camera.", camOne: "Take the photo on the spot with your camera.",
+    afterHint: "This spot was reported with a photo. Once it is clean, photograph the place where the litter was. Ideally from the same angle as in the photo above.",
+    noPhotoQ: "No photos? Check off without a photo (no points):", noPhotoBtn: "Cleaned up", fakeBtn: "Nothing there / fake",
+    noPhotoNote: "“Cleaned up”: choose above where the litter is now. “Nothing there”: the report disappears from the map. 10 per day at most.",
+    fakeConfirm: "There is no litter here and probably never was? The report will then disappear from the map.",
+    needAfter: "Please take an after photo.", doneNoPhoto: "Thanks! The spot is checked off (no points).", doneFake: "Thanks! The report is now hidden.",
+    limitNoPhoto: "You can check off at most 10 spots per day without photos. With photos you can keep going.",
+    needsPhoto: "This spot was reported with a photo and can only be checked off with an after photo.",
+    noReportPhoto: "The report photo is missing. Please take your own before and after photo.", photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
     send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
     thanks: "Thanks! Your report is now on the map.",
     outside: "This spot is not in Cologne.",
@@ -779,7 +814,7 @@ const T = {
     q3: "What happens if I tap “cleaned up” without an account?",
     a3: "The spot is marked grey. Someone with an account checks it on site and confirms it. The person who checks gets the points. Unchecked, the spot is open again after 72 hours.",
     q4: "What do I get points for?",
-    a4: "For confirmed clean-ups with a before-and-after photo. Your points are collected in your profile. Each clean-up also counts for one Veedel of your choice in the ranking. Cleaning up a spot you reported yourself gives no points. There is no public ranking of people.",
+    a4: "For confirmed clean-ups with a before-and-after photo. If the spot was reported with a photo, your after photo is enough. Checking off without photos gives no points. Your points are collected in your profile. Each clean-up also counts for one Veedel of your choice in the ranking. Cleaning up a spot you reported yourself gives no points. There is no public ranking of people.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself.",
     about1: "Clean Veedel is a community map for Cologne. We don't wait for someone else to clean up the litter.",
@@ -871,6 +906,7 @@ const LOOK = {
   cleaned: { cls: "clean",  mark: "✓", color: "var(--green)" }
 };
 const look = (r) => LOOK[r.status] || LOOK.open;
+const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const isOpen = (r) => r.status === "open";
 const canClean = (r) => r.status === "open" || r.status === "marked";
 const ORDER = { cleaned: 0, depot: 1, marked: 2, open: 3 };
@@ -891,11 +927,12 @@ function draw() {
   for (const r of [...reports].sort((a, b) => (ORDER[a.status] || 0) - (ORDER[b.status] || 0))) {
     const l = look(r);
     const cnt = r.mark_count >= 2 ? '<i class="cnt">×' + r.mark_count + "</i>" : "";
+    const cam = r.photo_path && canClean(r) ? '<i class="pcam">' + CAM_SVG + "</i>" : "";
     L.marker([r.lat, r.lng], {
       title: t("cat_" + r.category) + ": " + t("st_" + r.status),
       icon: L.divIcon({
         className: "",
-        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + cnt + "</span>",
+        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + cnt + cam + "</span>",
         iconSize: [30, 30], iconAnchor: [15, 15]
       })
     }).on("click", () => openPin(r)).addTo(pins);
@@ -1189,6 +1226,14 @@ function openPin(r) {
   $("pinAct").hidden = !canClean(r);
   $("pinActTitle").textContent = r.status === "marked" ? t("markedText") : t("gone");
   $("cleanFields").hidden = !on;
+  // Meldung mit Foto: das Meldefoto ist das Vorher-Foto, es fehlt nur das Nachher-Foto.
+  // Meldung ohne Foto: eigene Vorher-/Nachher-Fotos (Punkte) oder ohne Foto abhaken (keine Punkte).
+  const hasPhoto = !!r.photo_path;
+  $("phBeforeBox").hidden = hasPhoto;
+  $("photosIn").classList.toggle("one", hasPhoto);
+  $("afterHint").hidden = !hasPhoto;
+  $("camOnly").textContent = t(hasPhoto ? "camOne" : "camOnly");
+  $("noPhotoBox").hidden = !on || hasPhoto;
   $("confirmBtn").textContent = t(r.status === "marked" ? "checkAcc" : "confirmAcc");
   $("loginNote").hidden = on;
   $("guestBox").hidden = on || r.status !== "open";
@@ -1384,38 +1429,79 @@ $("markBtn").addEventListener("click", async () => {
   }
 });
 
-// Mit Konto bestätigen: zwei Fotos hochladen, Beseitigung eintragen
+// Beseitigung eintragen. Ob es Punkte gibt, entscheidet nur die Datenbank.
+async function saveCleanup(r, body) {
+  await CV.api("/rest/v1/cleanups", {
+    method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(body)
+  });
+  clearCleanPhotos();
+  loadStats(); loadRanking(); loadMe();
+  if (body.kind === "fake") {
+    // ausgeblendet: verschwindet von der Karte
+    reports = reports.filter((x) => x.id !== r.id);
+    selId = null;
+    draw();
+    closePanel();
+    toast(t("doneFake"));
+    return;
+  }
+  r.status = body.disposal === "depot" ? "depot" : "cleaned";
+  toast(t(body.disposal === "depot" ? "doneDepot" : body.kind === "ohne_foto" ? "doneNoPhoto" : "doneClean"));
+  openPin(r);
+}
+function cleanupError(err) {
+  const m = err.message || "";
+  setMsg("pinMsg",
+    /limit_nofoto/.test(m) ? t("limitNoPhoto") :
+    /needs_photo/.test(m) ? t("needsPhoto") :
+    /no_report_photo/.test(m) ? t("noReportPhoto") :
+    /photo/.test(m) ? t("photoErr") : /not_open/.test(m) ? t("notOpen") : /limit/.test(m) ? t("limit") : t("error"), "err");
+}
+
+// Meldung ohne Foto ohne Foto abhaken: beseitigt (braucht „wohin“) oder Fake. Keine Punkte.
+async function cleanWithoutPhoto(kind) {
+  const r = reports.find((x) => x.id === selId);
+  if (!r) return;
+  if (!CV.user) { openAuth(); return; }
+  if (kind === "ohne_foto" && !disposal) { setMsg("pinMsg", t("needDisp"), "err"); return; }
+  if (kind === "fake" && !confirm(t("fakeConfirm"))) return;
+  const btns = [$("noPhotoBtn"), $("fakeBtn")];
+  btns.forEach((b) => { b.disabled = true; });
+  setMsg("pinMsg", t("sending"));
+  try {
+    const body = { report_id: r.id, user_id: CV.user.id, kind, stadtteil: $("veedelSel").value || null };
+    if (kind === "ohne_foto") body.disposal = disposal;
+    await saveCleanup(r, body);
+  } catch (err) {
+    cleanupError(err);
+  } finally {
+    btns.forEach((b) => { b.disabled = false; });
+  }
+}
+$("noPhotoBtn").addEventListener("click", () => cleanWithoutPhoto("ohne_foto"));
+$("fakeBtn").addEventListener("click", () => cleanWithoutPhoto("fake"));
+
+// Mit Konto bestätigen: Fotos hochladen, Beseitigung eintragen
 $("confirmBtn").addEventListener("click", async () => {
   const r = reports.find((x) => x.id === selId);
   if (!r) return;
   if (!CV.user) { openAuth(); return; }
   if (!me) await loadMe();
   if (!disposal) { setMsg("pinMsg", t("needDisp"), "err"); return; }
+  // Meldung mit Foto: nur Nachher-Foto (Art „nachher“), sonst eigene Vorher-/Nachher-Fotos („fotos“)
+  const kind = r.photo_path ? "nachher" : "fotos";
   const fb = $("phBefore").files[0], fa = $("phAfter").files[0];
-  if (!fb || !fa) { setMsg("pinMsg", t("needPhotos"), "err"); return; }
+  if (!fa || (kind === "fotos" && !fb)) { setMsg("pinMsg", t(kind === "nachher" ? "needAfter" : "needPhotos"), "err"); return; }
   const btn = $("confirmBtn");
   btn.disabled = true;
   setMsg("pinMsg", t("uploading"));
   try {
-    const before = await CV.uploadPhoto(fb, me.photo_key);
-    const after = await CV.uploadPhoto(fa, me.photo_key);
-    await CV.api("/rest/v1/cleanups", {
-      method: "POST",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({
-        report_id: r.id, user_id: CV.user.id, disposal,
-        stadtteil: $("veedelSel").value || null,
-        before_photo_path: before, after_photo_path: after
-      })
-    });
-    r.status = disposal === "depot" ? "depot" : "cleaned";
-    toast(t(disposal === "depot" ? "doneDepot" : "doneClean"));
-    clearCleanPhotos();
-    openPin(r);
-    loadStats(); loadRanking(); loadMe();
+    const body = { report_id: r.id, user_id: CV.user.id, kind, disposal, stadtteil: $("veedelSel").value || null };
+    if (kind === "fotos") body.before_photo_path = await CV.uploadPhoto(fb, me.photo_key);
+    body.after_photo_path = await CV.uploadPhoto(fa, me.photo_key);
+    await saveCleanup(r, body);
   } catch (err) {
-    const m = err.message || "";
-    setMsg("pinMsg", /photo/.test(m) ? t("photoErr") : /not_open/.test(m) ? t("notOpen") : /limit/.test(m) ? t("limit") : t("error"), "err");
+    cleanupError(err);
   } finally {
     btn.disabled = false;
   }

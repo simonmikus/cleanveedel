@@ -25,7 +25,12 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Rangliste nur für Veedel, nie für Personen. Jahres-Ehrung nur mit Haken im Profil (Standard aus).
 * Melden ohne Konto, nur über die Edge Function `submit-report` (prüft Turnstile, Köln-Grenzen, Duplikate in 25 m / 24 h).
 Im Pilot keine Fotos bei Meldungen ohne Konto.
-* Abhaken nur mit Konto und Vorher-Nachher-Foto.
+* Abhaken nur mit Konto (Entscheidung 02.12.2026, Migration `20261202_8`):
+  Meldung mit Foto → nur Nachher-Foto (Meldefoto = Vorher), Punkte.
+  Meldung ohne Foto → eigenes Vorher-Nachher-Foto (Punkte) oder ohne Foto als „beseitigt“ bzw. „Fake“ (keine Punkte,
+  zusammen max. 10/Tag). Ohne Foto zählt nur bei „Ecken sauber“, nicht in der Veedel-Rangliste. Fake: eine Person reicht
+  (Pilot), Meldung wird ausgeblendet (`hidden`). Kartenpunkte mit Foto zeigen ein Kamera-Symbol.
+* Geplant: Routenfunktion (Stellen ablaufen, am Ende alles abhaken, Foto-Stellen hervorgehoben).
 * Punkte rechnet nur die Datenbank, nie der Browser.
 * Pilotziel: 100 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
@@ -50,7 +55,9 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
 * `impressum.html`, `datenschutz.html` – Rechtstexte. `privacy.html` ist die englische Übersetzung der Datenschutzerklärung
 (deutsche Fassung verbindlich). Jede Änderung an `datenschutz.html` auch in `privacy.html` nachziehen und unabhängig prüfen lassen.
 * `docs/entwurf/` – Entwürfe und Übergabe (Vorlage, nicht ausgeliefert verlinkt).
-* `supabase/migrations/` – `20261130_1` bis `_5` sind in Supabase ausgeführt (30.11.2026). `20261202_6_wortfilter` (Wortfilter für Meldungstexte) und `_7_wortfilter_ganzwort` (Korrektur: „Minute“ wurde als Beleidigung erkannt) sind ausgeführt (02.12.2026). Tests: `supabase/tests/wortfilter_test.sql`. Neue Änderungen immer als neue Datei.
+* `supabase/migrations/` – `20261130_1` bis `_5` sind in Supabase ausgeführt (30.11.2026). `20261202_6_wortfilter` (Wortfilter für Meldungstexte) und `_7_wortfilter_ganzwort` (Korrektur: „Minute“ wurde als Beleidigung erkannt) sind ausgeführt (02.12.2026). Tests: `supabase/tests/wortfilter_test.sql`.
+  `20261202_8_abhaken_varianten` ist geschrieben, aber noch NICHT ausgeführt (Tests: `supabase/tests/abhaken_test.sql`).
+  Erst die Migration ausführen, dann die Seite veröffentlichen (die Seite schickt die neue Spalte `kind`). Neue Änderungen immer als neue Datei.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
 * `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus.
