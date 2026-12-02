@@ -1,6 +1,6 @@
 // Clean Veedel – Supabase Edge Function "submit-report"
 // Alles, was ohne Konto passiert, läuft hier durch und braucht Cloudflare Turnstile:
-//   type "report"  (Standard) – Müll melden: Stadtgrenze und Duplikate prüft die Datenbank
+//   type "report"  (Standard) – Müll melden: Stadtgrenze, Duplikate und Wortfilter prüft die Datenbank
 //   type "mark"              – als weggeräumt markieren (grau, Kontrolle mit Konto nötig)
 //   type "message"           – Kontaktnachricht (landet in der Tabelle messages)
 //
@@ -127,6 +127,7 @@ Deno.serve(async (req) => {
     if (error) {
       if (error.message.includes("duplicate")) return reply(409, { error: "duplicate" });
       if (error.message.includes("outside")) return reply(422, { error: "outside" });
+      if (error.message.includes("wording")) return reply(422, { error: "wording" });
       return reply(500, { error: "db" });
     }
     return reply(201, { report: data });

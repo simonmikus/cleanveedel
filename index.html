@@ -617,6 +617,7 @@ const T = {
     send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
     thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
     outside: "Diese Stelle liegt nicht in Köln.",
+    wording: "Bitte beschreib nur den Müll, ohne Beleidigungen.",
     duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet.",
     limit: "Für heute ist das Limit erreicht. Danke für deinen Einsatz!",
     noCat: "Bitte wähle aus, was dort liegt.",
@@ -712,6 +713,7 @@ const T = {
     send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
     thanks: "Thanks! Your report is now on the map.",
     outside: "This spot is not in Cologne.",
+    wording: "Please describe only the litter, without insults.",
     duplicate: "Litter was already reported here in the last 24 hours.",
     limit: "You have reached today's limit. Thanks for your effort!",
     noCat: "Please choose what is there.",
@@ -1261,6 +1263,7 @@ function errText(status, code) {
   if (status === 409 && code === "duplicate") return t("duplicate");
   if (status === 403) return t("captcha");
   if (code === "outside") return t("outside");
+  if (code === "wording") return t("wording");
   if (code === "limit") return t("limit");
   return t("error");
 }
@@ -1291,7 +1294,7 @@ $("p-new").addEventListener("submit", async (e) => {
         });
         r = rows[0];
       } catch (err) {
-        const code = /duplicate/.test(err.message) ? "duplicate" : /outside/.test(err.message) ? "outside" : /limit/.test(err.message) ? "limit" : "";
+        const code = /duplicate/.test(err.message) ? "duplicate" : /outside/.test(err.message) ? "outside" : /limit/.test(err.message) ? "limit" : /wording/.test(err.message) ? "wording" : "";
         setMsg("msg", errText(code === "duplicate" ? 409 : 400, code), "err");
         return;
       }
