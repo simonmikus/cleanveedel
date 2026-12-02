@@ -11,7 +11,7 @@ declare
   u3 uuid := gen_random_uuid();
   a uuid; b uuid; c uuid; d uuid; e uuid; f uuid;
   many uuid[] := '{}';
-  rid uuid;
+  new_id uuid;
   n int;
   until timestamptz;
   bad text := '';
@@ -42,7 +42,7 @@ begin
 
   -- 2. u2 will A und C: bekommt nur C
   perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
-  select count(*) into n from reserve_reports(array[a, c]) where rid = a;
+  select count(*) into n from reserve_reports(array[a, c]) r where r.rid = a;
   if n <> 0 then bad := bad || E'\n  2: u2 konnte A übernehmen'; end if;
   if (select user_id from reservations where report_id = a) is distinct from u1 then bad := bad || E'\n  2: A gehört nicht mehr u1'; end if;
   if (select user_id from reservations where report_id = c) is distinct from u2 then bad := bad || E'\n  2: C nicht für u2 reserviert'; end if;
@@ -70,7 +70,7 @@ begin
 
   -- 7. Abgelaufene Reservierung zählt nicht: C läuft ab, u1 bekommt C
   update reservations set expires_at = now() - interval '1 minute' where report_id = c;
-  select count(*) into n from reserve_reports(array[c, d]) where rid = c;
+  select count(*) into n from reserve_reports(array[c, d]) r where r.rid = c;
   if n <> 1 then bad := bad || E'\n  7: abgelaufene Reservierung blockiert'; end if;
 
   -- 8. Mehr als 20 Stellen: abgelehnt
@@ -132,7 +132,7 @@ begin
   -- 13. Kein Verlängern: 12 Stunden nach der ersten Reservierung ist Schluss
   update reservation_log set first_at = now() - interval '13 hours' where user_id = u1 and report_id = f;
   update reservations set expires_at = now() - interval '1 hour' where report_id = f;   -- wie nach 12 Stunden
-  select count(*) into n from reserve_reports(array[f]) where rid = f;
+  select count(*) into n from reserve_reports(array[f]) r where r.rid = f;
   if n <> 0 then bad := bad || E'\n  13: Reservierung über 12 Stunden verlängert'; end if;
 
   -- 14. Mit Rechten eines angemeldeten Kontos: user_id nicht lesbar, kein direktes Schreiben,
@@ -165,8 +165,8 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', u3, 'role', 'authenticated')::text, true);
   many := '{}';
   for i in 1..41 loop
-    insert into reports (lat, lng, category) values (lat0 - 0.0002 * i, lng0 + 0.0005 * i, 'kleinmuell') returning id into rid;
-    many := many || rid;
+    insert into reports (lat, lng, category) values (lat0 - 0.0002 * i, lng0 + 0.0005 * i, 'kleinmuell') returning id into new_id;
+    many := many || new_id;
   end loop;
   perform reserve_reports(many[1:20]);
   perform reserve_reports(many[21:40]);
@@ -185,3 +185,6 @@ end;
 $$;
 
 rollback;
+
+-- Nur sichtbar, wenn oben nichts fehlgeschlagen ist (Supabase zeigt "raise notice" nicht immer an)
+select 'reservierung test ok' as ergebnis;

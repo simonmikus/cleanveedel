@@ -216,3 +216,6 @@ end;
 $$;
 
 rollback;
+
+-- Nur sichtbar, wenn oben nichts fehlgeschlagen ist (Supabase zeigt "raise notice" nicht immer an)
+select 'abhaken test ok' as ergebnis;
