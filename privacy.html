@@ -90,6 +90,14 @@
   litter went, which Veedel you collect points for and the time. With photos, we store a
   before and an after photo; if the spot was reported with a photo, the report photo serves
   as the before photo and we only store your after photo. With an account you can also add a photo when reporting.</p>
+  <p>If you save a route with an account, we reserve the chosen spots for your account: we
+  store which spots they are, which account reserved them and until when
+  (until the end of the day, at most 12 hours, rounded to the full hour). Publicly visible is
+  only that a spot is reserved and until when, not by whom. The reservation ends when you finish
+  or cancel the route, otherwise automatically; we usually delete expired reservations within
+  15 minutes. So that nobody can block spots permanently, we also store when your account first
+  reserved a spot and delete this after 36 hours. We do not store the path of the route or your
+  location.</p>
   <p>Photos are reduced in size in your browser before uploading. In the process,
   all embedded data such as the location where the photo was taken (GPS) and the device
   are removed. Photos are visible to everyone. Please do not photograph faces or number
@@ -109,7 +117,9 @@
 
   <h3>7. Map</h3>
   <p>The map tiles come from OpenStreetMap (OpenStreetMap Foundation).
-  When the map loads, your IP address is transmitted to their servers.
+  When the map loads, your IP address is transmitted to their servers. OpenStreetMap also
+  learns which part of the map you load – if you show your location, that is roughly your
+  surroundings.
   Legal basis: Art. 6(1)(f) GDPR.</p>
   <p>We load the map library Leaflet from cdnjs (Cloudflare Inc., USA).
   In the process, your IP address is transmitted to Cloudflare. Legal basis:
@@ -120,9 +130,19 @@
   Only if you sign in does the site store your sign-in in your browser's storage
   (localStorage), so that you stay signed in. It is deleted when you sign out.
   This is technically necessary for signing in (Section 25(2) no. 2 TDDDG, the German
-  Telecommunications Digital Services Data Protection Act). Apart from this, the site
-  stores nothing in your browser. As part of the spam check, Cloudflare Turnstile may
-  process technical data on Cloudflare's servers.</p>
+  Telecommunications Digital Services Data Protection Act). If you plan a route, the site
+  stores the route and the photos you take on the way in your browser's storage (IndexedDB),
+  so that nothing is lost until you check everything off at the end. This includes the starting
+  point of the route (your location when planning, if you shared it). The site deletes this data
+  as soon as you finish or cancel the route or sign out, and a forgotten route at the latest the
+  next time you open the site from one day after the reservation ended. This, too, is technically
+  necessary for the function you requested (Section 25(2) no. 2 TDDDG). Apart from this, the site
+  stores nothing in your browser.</p>
+  <p>If you show your location on the map or use the route, the site asks for your location
+  (only with your permission in the browser, Section 25(2) no. 2 TDDDG). It is only used in your
+  browser to centre the map, suggest spots nearby and show you your way. It is not sent to us.</p>
+  <p>As part of the spam check, Cloudflare Turnstile may process technical data on
+  Cloudflare's servers.</p>
 
   <h3>9. Your rights</h3>
   <p>You have the right of access, rectification, erasure, restriction of processing,

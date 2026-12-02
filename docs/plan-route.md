@@ -81,6 +81,10 @@ Status: **nicht gebaut**. Offene Fragen stehen unten und werden einzeln mit Simo
 * **Gerade Linien** können über Gleise oder den Rhein führen. Die Reihenfolge ist trotzdem meist gut. Den
   genauen Weg sucht man selbst.
 * **Reservieren und nicht hingehen:** begrenzt durch Tagesende/12 Stunden und höchstens 20 Stellen pro Konto.
+  Seit der Sicherheitsprüfung (02.12.2026): 12 Stunden gelten ab der ersten Reservierung einer Stelle (erneutes
+  Speichern verlängert nicht, danach 24 Stunden Sperre für dieses Konto), höchstens 40 verschiedene Stellen in
+  24 Stunden, Ablaufzeit auf volle Stunde gerundet. Bleibt: viele Konten können zusammen viele Stellen blockieren
+  (wie bei Fake-Meldungen; im Pilot beobachten).
 
 ## Offene Fragen
 

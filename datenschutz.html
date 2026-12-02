@@ -88,6 +88,14 @@
   kam, für welches Veedel du punktest und den Zeitpunkt. Mit Fotos speichern wir ein Vorher-
   und ein Nachher-Foto; wurde die Stelle mit Foto gemeldet, dient das Meldefoto als Vorher-Foto
   und wir speichern nur dein Nachher-Foto. Mit Konto kannst du auch beim Melden ein Foto hinzufügen.</p>
+  <p>Wenn du mit Konto eine Route speicherst, reservieren wir die gewählten Stellen für dein
+  Konto: Wir speichern, welche Stellen das sind, welches Konto sie reserviert hat und bis wann
+  (bis Tagesende, höchstens 12 Stunden, auf die volle Stunde gerundet). Öffentlich sichtbar ist
+  nur, dass und bis wann eine Stelle reserviert ist, nicht von wem. Die Reservierung endet, wenn du
+  die Route abschließt oder abbrichst, sonst automatisch; abgelaufene Reservierungen löschen wir
+  in der Regel innerhalb von 15 Minuten. Damit niemand Stellen dauerhaft blockiert, speichern wir
+  außerdem, wann dein Konto eine Stelle zum ersten Mal reserviert hat, und löschen das nach
+  36 Stunden. Den Weg der Route und deinen Standort speichern wir nicht.</p>
   <p>Fotos werden vor dem Hochladen in deinem Browser verkleinert. Dabei werden alle
   eingebetteten Daten wie Aufnahmeort (GPS) und Gerät entfernt. Fotos sind für alle
   sichtbar. Bitte fotografiere keine Gesichter oder Kennzeichen. Öffentlich sichtbar ist
@@ -107,7 +115,9 @@
 
   <h3>7. Karte</h3>
   <p>Die Kartenkacheln stammen von OpenStreetMap (OpenStreetMap Foundation).
-  Beim Laden der Karte wird deine IP-Adresse an deren Server übertragen.
+  Beim Laden der Karte wird deine IP-Adresse an deren Server übertragen. Dabei erfährt
+  OpenStreetMap auch, welchen Kartenausschnitt du lädst – zeigst du deinen Standort an, ist das
+  ungefähr deine Umgebung.
   Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
   <p>Die Kartenbibliothek Leaflet laden wir von cdnjs (Cloudflare Inc., USA).
   Dabei wird deine IP-Adresse an Cloudflare übertragen. Rechtsgrundlage:
@@ -118,7 +128,18 @@
   Nur wenn du dich anmeldest, speichert die Seite deine Anmeldung im
   Speicher deines Browsers (localStorage), damit du angemeldet bleibst. Beim Abmelden wird
   sie gelöscht. Das ist für die Anmeldung technisch notwendig (§ 25 Abs. 2 Nr. 2 TDDDG).
-  Sonst speichert die Seite nichts in deinem Browser. Cloudflare Turnstile
+  Wenn du eine Route planst, speichert die Seite die Route und die Fotos, die du unterwegs
+  machst, im Speicher deines Browsers (IndexedDB), damit nichts verloren geht, bis du am Ende
+  alles abhakst. Dazu gehört auch der Startpunkt der Route (dein Standort beim Planen, falls du
+  ihn freigegeben hast). Die Seite löscht diese Daten, sobald du die Route abschließt oder
+  abbrichst oder dich abmeldest, eine vergessene Route spätestens beim nächsten Öffnen der Seite
+  ab einem Tag nach Ende der Reservierung. Auch das ist für die von dir gewünschte Funktion
+  technisch notwendig (§ 25 Abs. 2 Nr. 2 TDDDG). Sonst speichert die Seite nichts in deinem Browser.</p>
+  <p>Wenn du dir deinen Standort auf der Karte zeigen lässt oder die Route nutzt, fragt die Seite
+  nach deinem Standort (nur mit deiner Freigabe im Browser, § 25 Abs. 2 Nr. 2 TDDDG). Er wird nur
+  in deinem Browser verwendet, um die Karte zu zentrieren, Stellen in der Nähe vorzuschlagen und
+  dir deinen Weg zu zeigen. Er wird nicht an uns gesendet.</p>
+  <p>Cloudflare Turnstile
   kann im Rahmen der Spamprüfung technische Daten auf Servern von Cloudflare
   verarbeiten.</p>
 
