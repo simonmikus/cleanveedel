@@ -255,6 +255,29 @@
   .pin .pcam { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 9px;
     background: var(--ink); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
   .pin .pcam svg, .lcam svg { width: 11px; height: 11px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  /* ---------- Route ---------- */
+  .routebtn { position: absolute; z-index: 500; right: 10px; top: 164px; width: 44px; height: 44px; border-radius: 10px;
+    border: 2px solid #E5E1DC; background: #fff; display: flex; align-items: center; justify-content: center; padding: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .routebtn svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rmk { position: relative; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 12px;
+    font: 700 12px/1 Inter, system-ui, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .rmk.on, .rmk.num { background: var(--ink); color: #fff; }
+  .rmk.off { background: #fff; color: var(--ink); border-color: var(--ink); }
+  .rmk.taken { background: var(--line2); color: var(--muted); font-size: 11px; }
+  .rmk.done { background: var(--green); color: #fff; } .rmk.fake, .rmk.skip { background: var(--gray); color: #fff; }
+  .rmk.cur { transform: scale(1.3); border-color: var(--red); }
+  .pin .plock { position: absolute; left: -10px; top: -10px; font-size: 12px; font-style: normal; }
+  #p-route .rthead { font-size: 13px; }
+  #p-route .rtradii { gap: 6px; }
+  #p-route .rtnav .btn { flex: 1; height: 40px; }
+  #p-route .warn { color: var(--depot); font-weight: 600; }
+  .rtall summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .rtlist { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .rtlist li.cur { font-weight: 700; }
+  .rtlist.plain { list-style: none; padding-left: 0; }
+  .rtlist .linkbtn { padding: 4px 0; text-align: left; }
+  .rtlist .ok { color: var(--green); margin-left: 6px; } .rtlist .err { color: var(--red); margin-left: 6px; }
   .legend i.lcam { background: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
   .photobtns .pb { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; cursor: pointer; font-size: 14px; }
   .photobtns .pb input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -402,6 +425,7 @@
       <div class="mapwrap">
         <div id="map" role="application" aria-label="Karte"></div>
         <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#FFFFFF"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#FFFFFF"/></svg></button>
+        <button type="button" class="routebtn" id="routeBtn" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <p class="intro" data-i18n="introMobile"></p>
         <div class="toast" id="toast" role="status" hidden></div>
@@ -435,6 +459,8 @@
             <button type="button" class="btn ghost" data-close data-i18n="cancel"></button>
           </div>
         </form>
+
+        <div id="p-route" hidden></div>
 
         <div id="p-pin" hidden>
           <span class="grab"></span>
@@ -640,7 +666,7 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und bestätige, dass eine Ecke wieder sauber ist.",
     fTrash: "Müll", fDanger: "Gefahr · später",
-    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt ein paar Tage)", lPhoto: "mit Foto gemeldet",
+    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt ein paar Tage)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
@@ -744,7 +770,7 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and confirm that a spot is clean again.",
     fTrash: "Litter", fDanger: "Hazard · later",
-    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays a few days)", lPhoto: "reported with photo",
+    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays a few days)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
@@ -883,6 +909,11 @@ const dots = L.layerGroup();   // „offen“-Knopf: alle offenen Stellen als kl
 let showDots = false;
 let reports = [];
 let selId = null;
+// Routen (assets/route.js): Reservierungen anderer, Modus, Sprachwechsel
+let reservedUntil = new Map();   // report_id -> Ablaufzeit (ISO)
+let routeMode = null;            // null | "plan" | "walk" | "done"
+let routeLang = null;
+const reservedOther = (r) => typeof reservedByOther === "function" && reservedByOther(r.id);
 
 // leaflet.heat wirft einen Fehler, solange die Karte 0 Pixel groß ist (Tab im Hintergrund,
 // Layout noch nicht fertig). Das darf nie den Rest der Seite abbrechen.
@@ -921,22 +952,29 @@ function draw() {
     L.circleMarker([r.lat, r.lng], {
       radius: 6, weight: 2, color: "#fff", fillOpacity: 1,
       fillColor: r.status === "open" ? "#C8102E" : "#6B7280"
-    }).on("click", () => openPin(r)).addTo(dots);
+    }).on("click", () => onPinClick(r)).addTo(dots);
   }
   pins.clearLayers();
   for (const r of [...reports].sort((a, b) => (ORDER[a.status] || 0) - (ORDER[b.status] || 0))) {
     const l = look(r);
     const cnt = r.mark_count >= 2 ? '<i class="cnt">×' + r.mark_count + "</i>" : "";
     const cam = r.photo_path && canClean(r) ? '<i class="pcam">' + CAM_SVG + "</i>" : "";
+    const lock = canClean(r) && reservedOther(r) ? '<i class="plock">🔒</i>' : "";
     L.marker([r.lat, r.lng], {
       title: t("cat_" + r.category) + ": " + t("st_" + r.status),
       icon: L.divIcon({
         className: "",
-        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + cnt + cam + "</span>",
+        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + cnt + cam + lock + "</span>",
         iconSize: [30, 30], iconAnchor: [15, 15]
       })
-    }).on("click", () => openPin(r)).addTo(pins);
+    }).on("click", () => onPinClick(r)).addTo(pins);
   }
+}
+
+// Während einer Route wählt ein Klick die Stelle aus, statt die Meldung zu öffnen
+function onPinClick(r) {
+  if (routeMode && typeof routePick === "function" && routePick(r)) return;
+  openPin(r);
 }
 
 function onZoom() {
@@ -1095,7 +1133,7 @@ function inKoeln(p) {
 }
 
 function showPanel(id) {
-  for (const p of ["p-intro", "p-new", "p-pin"]) $(p).hidden = p !== id;
+  for (const p of ["p-intro", "p-new", "p-pin", "p-route"]) $(p).hidden = p !== id;
   document.body.classList.toggle("sheet-open", id !== "p-intro");
   document.body.classList.toggle("new-open", id === "p-new");
 }
@@ -1224,9 +1262,13 @@ function openPin(r) {
   $("pinMarks").textContent = t("marks").replace("{n}", r.mark_count);
 
   const on = !!CV.user;
+  const taken = reservedOther(r);
   $("pinAct").hidden = !canClean(r);
   $("pinActTitle").textContent = r.status === "marked" ? t("markedText") : t("gone");
-  $("cleanFields").hidden = !on;
+  $("cleanFields").hidden = !on || taken;
+  $("confirmBtn").hidden = taken;
+  if (taken) $("pinActTitle").textContent = t("rtTakenPin").replace("{time}",
+    new Date(reservedUntil.get(r.id)).toLocaleTimeString(lang === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }));
   // Meldung mit Foto: das Meldefoto ist das Vorher-Foto, es fehlt nur das Nachher-Foto.
   // Meldung ohne Foto: eigene Vorher-/Nachher-Fotos (Punkte) oder ohne Foto abhaken (keine Punkte).
   const hasPhoto = !!r.photo_path;
@@ -1234,7 +1276,7 @@ function openPin(r) {
   $("photosIn").classList.toggle("one", hasPhoto);
   $("afterHint").hidden = !hasPhoto;
   $("camOnly").textContent = t(hasPhoto ? "camOne" : "camOnly");
-  $("noPhotoBox").hidden = !on || hasPhoto;
+  $("noPhotoBox").hidden = !on || hasPhoto || taken;
   $("confirmBtn").textContent = t(r.status === "marked" ? "checkAcc" : "confirmAcc");
   $("loginNote").hidden = on;
   $("guestBox").hidden = on || r.status !== "open";
@@ -1251,6 +1293,7 @@ function openPin(r) {
 }
 
 map.on("click", (e) => {
+  if (routeMode === "plan") return;   // beim Planen werden nur Punkte angetippt
   if (map.getZoom() < ZOOM_REPORT) { toast(t("closer")); return; }
   openNew(e.latlng);
 });
@@ -1451,12 +1494,16 @@ async function saveCleanup(r, body) {
   openPin(r);
 }
 function cleanupError(err) {
+  setMsg("pinMsg", cleanupErrorText(err), "err");
+}
+function cleanupErrorText(err) {
   const m = err.message || "";
-  setMsg("pinMsg",
+  return (
+    /reserved/.test(m) ? t("rtTakenOne") :
     /limit_nofoto/.test(m) ? t("limitNoPhoto") :
     /needs_photo/.test(m) ? t("needsPhoto") :
     /no_report_photo/.test(m) ? t("noReportPhoto") :
-    /photo/.test(m) ? t("photoErr") : /not_open/.test(m) ? t("notOpen") : /limit/.test(m) ? t("limit") : t("error"), "err");
+    /photo/.test(m) ? t("photoErr") : /not_open/.test(m) ? t("notOpen") : /limit/.test(m) ? t("limit") : t("error"));
 }
 
 // Meldung ohne Foto ohne Foto abhaken: beseitigt (braucht „wohin“) oder Fake. Keine Punkte.
@@ -1570,6 +1617,7 @@ function applyLang() {
   loadRanking();
   const r = selId !== null && reports.find((x) => x.id === selId);
   if (r) openPin(r); else draw();
+  if (routeLang) routeLang();
 }
 $("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 
@@ -1580,5 +1628,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
+<script src="assets/route.js"></script>
 </body>
 </html>

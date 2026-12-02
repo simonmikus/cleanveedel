@@ -16,7 +16,8 @@ const CV = (() => {
   let session = null;
   try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
 
-  function saveSession(s) {
+  // explicit: Abmelden durch die Person selbst (nicht nur abgelaufene Sitzung)
+  function saveSession(s, explicit) {
     session = s && s.access_token
       ? { access_token: s.access_token, refresh_token: s.refresh_token,
           expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600),
@@ -24,7 +25,7 @@ const CV = (() => {
       : null;
     if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     else localStorage.removeItem(SESSION_KEY);
-    window.dispatchEvent(new Event("cv-auth"));
+    window.dispatchEvent(new CustomEvent("cv-auth", { detail: { explicit: !!explicit } }));
   }
 
   async function authCall(path, body) {
@@ -55,7 +56,9 @@ const CV = (() => {
 
   async function signOut() {
     const tok = session && session.access_token;
-    saveSession(null);
+    // Zwischengespeicherte Route samt Fotos auf diesem Gerät löschen (assets/route.js)
+    try { indexedDB.deleteDatabase("cleanveedel"); } catch (e) { /* kein IndexedDB */ }
+    saveSession(null, true);
     if (tok) {
       fetch(CFG.url + "/auth/v1/logout", { method: "POST", headers: { apikey: CFG.key, Authorization: "Bearer " + tok } })
         .catch(() => {});
@@ -70,6 +73,8 @@ const CV = (() => {
       saveSession(await authCall("token?grant_type=refresh_token", { refresh_token: session.refresh_token }));
       return session.access_token;
     } catch (e) {
+      // Netzfehler (fetch wirft TypeError): angemeldet bleiben, der Aufruf scheitert als Netzfehler
+      if (e instanceof TypeError) throw e;
       saveSession(null);
       return null;
     }
@@ -108,7 +113,10 @@ const CV = (() => {
 
   // Foto in den eigenen (zufällig benannten) Ordner hochladen, Pfad zurückgeben
   async function uploadPhoto(file, photoKey) {
-    const blob = await shrinkPhoto(file);
+    return uploadBlob(await shrinkPhoto(file), photoKey);
+  }
+  // Schon verkleinertes Foto hochladen (Route: Fotos werden gleich nach der Aufnahme verkleinert)
+  async function uploadBlob(blob, photoKey) {
     const path = photoKey + "/" + crypto.randomUUID() + ".jpg";
     const tok = await token();
     const res = await fetch(CFG.url + "/storage/v1/object/photos/" + path, {
@@ -116,13 +124,13 @@ const CV = (() => {
       headers: { apikey: CFG.key, Authorization: "Bearer " + tok, "Content-Type": "image/jpeg" },
       body: blob
     });
-    if (!res.ok) throw new Error("upload");
+    if (!res.ok) { const e = new Error("upload"); e.status = res.status; throw e; }
     return path;
   }
   const photoUrl = (path) => CFG.url + "/storage/v1/object/public/photos/" + path;
 
   return {
-    CFG, signUp, signIn, signOut, token, api, rpc, uploadPhoto, photoUrl,
+    CFG, signUp, signIn, signOut, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
     get user() { return session ? session.user : null; }
   };
 })();

@@ -1,0 +1,571 @@
+// Clean Veedel – Routen, Stufe 1 (Plan: docs/plan-route.md)
+// Baut auf der Startseite auf (globale Namen aus index.html: map, reports, T, t, $, draw, CV, me, loadMe,
+// toast, showPanel, canClean, CAM_SVG, DISPOSALS, reservedUntil, routeMode, routeLang, cleanupErrorText).
+// Weg, Standort und Fotos bleiben im Browser (IndexedDB). In die Datenbank kommen nur Reservierungen
+// und am Ende die Beseitigungen.
+"use strict";
+
+Object.assign(T.de, {
+  rtBtn: "Route", rtPlanT: "Route planen", rtWalkT: "Route",
+  rtAround: "Umkreis um deinen Standort", rtAroundMap: "Umkreis um die Kartenmitte (Standort nicht verfügbar)",
+  rtSum: "Stellen: {n} · mit Foto: {k} · ca. {km} km Luftlinie",
+  rtPick: "Tippe auf Punkte in der Karte, um Stellen hinzuzufügen oder zu entfernen. Höchstens 20.",
+  rtMax: "Höchstens 20 Stellen pro Route.", rtTakenOne: "Diese Stelle ist schon für eine andere Route reserviert.",
+  rtNoPhotoWarn: "Mehr als 10 Stellen ohne Meldefoto: Ohne eigene Fotos kannst du davon höchstens 10 pro Tag abhaken.",
+  rtSave: "Route speichern und reservieren", rtUntil: "Die Stellen sind bis {time} Uhr für dich reserviert. Andere können sie so lange nicht abhaken.",
+  rtEmpty: "Bitte wähle mindestens eine Stelle.", rtTooMany: "Zu viele Stellen. Höchstens 20.", rtTooManyDay: "Du hast heute schon sehr viele Stellen reserviert. Bitte versuch es morgen wieder.",
+  rtTaken: "Schon von anderen reserviert, nicht in deiner Route: {n}", rtNone: "Keine dieser Stellen ist mehr frei.",
+  rtStatus: "{d} von {n} erledigt", rtResUntil: "reserviert bis {time} Uhr", rtResGone: "Reservierung abgelaufen",
+  rtSpot: "Stelle {i} von {n}", rtDist: "noch ca. {m}", rtPhotoSpot: "mit Foto gemeldet",
+  rtAfterHint: "Fotografiere die Stelle, an der der Müll lag, wenn sie sauber ist. Am besten aus demselben Blickwinkel wie auf dem Meldefoto.",
+  rtOwnPhotos: "Mit eigenem Vorher- und Nachher-Foto gibt es Punkte. Ohne Fotos: keine Punkte.",
+  rtBoth: "Bitte mach beide Fotos oder keins.",
+  rtDone: "Erledigt", rtFake: "Nichts da", rtSkip: "Überspringen", rtChange: "Ändern",
+  rtStDone: "✓ erledigt", rtStFake: "✕ nichts da", rtStSkip: "übersprungen",
+  rtPrev: "‹ Zurück", rtNext: "Weiter ›", rtAll: "Alle Stellen", rtMap: "Karte zeigen",
+  rtFinish: "Route abschließen ({n})", rtCancel: "Route abbrechen",
+  rtCancelQ: "Route abbrechen? Reservierungen und gespeicherte Fotos werden gelöscht.",
+  rtFinishNone: "Noch keine Stelle erledigt. Route trotzdem beenden? Die Reservierungen werden freigegeben.",
+  rtSending: "Wird abgehakt … {i} von {n}", rtResultT: "Route abgeschlossen",
+  rtPoints: "Neue Punkte: {p}", rtOk: "✓ abgehakt", rtRetry: "Nicht alles hat geklappt (Netz?). Die Route bleibt gespeichert.",
+  rtRetryBtn: "Erneut versuchen", rtClose: "Fertig", rtRestored: "Deine Route ist wieder da.",
+  rtLogin: "Für eine Route brauchst du ein Konto."
+});
+Object.assign(T.en, {
+  rtBtn: "Route", rtPlanT: "Plan a route", rtWalkT: "Route",
+  rtAround: "Radius around your location", rtAroundMap: "Radius around the map centre (location not available)",
+  rtSum: "Spots: {n} · with photo: {k} · approx. {km} km as the crow flies",
+  rtPick: "Tap dots on the map to add or remove spots. 20 at most.",
+  rtMax: "20 spots per route at most.", rtTakenOne: "This spot is already reserved for another route.",
+  rtNoPhotoWarn: "More than 10 spots without a report photo: without your own photos you can check off at most 10 of them per day.",
+  rtSave: "Save and reserve route", rtUntil: "The spots are reserved for you until {time}. Others cannot check them off until then.",
+  rtEmpty: "Please choose at least one spot.", rtTooMany: "Too many spots. 20 at most.", rtTooManyDay: "You have already reserved a lot of spots today. Please try again tomorrow.",
+  rtTaken: "Already reserved by others, not in your route: {n}", rtNone: "None of these spots is still free.",
+  rtStatus: "{d} of {n} done", rtResUntil: "reserved until {time}", rtResGone: "reservation expired",
+  rtSpot: "Spot {i} of {n}", rtDist: "approx. {m} to go", rtPhotoSpot: "reported with photo",
+  rtAfterHint: "Once it is clean, photograph the place where the litter was. Ideally from the same angle as in the report photo.",
+  rtOwnPhotos: "With your own before and after photo you get points. Without photos: no points.",
+  rtBoth: "Please take both photos or none.",
+  rtDone: "Done", rtFake: "Nothing there", rtSkip: "Skip", rtChange: "Change",
+  rtStDone: "✓ done", rtStFake: "✕ nothing there", rtStSkip: "skipped",
+  rtPrev: "‹ Back", rtNext: "Next ›", rtAll: "All spots", rtMap: "Show map",
+  rtFinish: "Finish route ({n})", rtCancel: "Cancel route",
+  rtCancelQ: "Cancel the route? Reservations and saved photos will be deleted.",
+  rtFinishNone: "No spot done yet. End the route anyway? The reservations will be released.",
+  rtSending: "Checking off … {i} of {n}", rtResultT: "Route finished",
+  rtPoints: "New points: {p}", rtOk: "✓ checked off", rtRetry: "Not everything worked (network?). The route stays saved.",
+  rtRetryBtn: "Try again", rtClose: "Done", rtRestored: "Your route is back.",
+  rtLogin: "You need an account for a route."
+});
+
+const ROUTE_MAX = 20, NOPHOTO_MAX = 10, RADII = [500, 1000, 2000];
+
+// ---------- Zwischenspeicher im Browser (IndexedDB), nur für die laufende Route ----------
+const routeDb = {
+  p: null,
+  open() {
+    if (!this.p) {
+      this.p = new Promise((ok, fail) => {
+        const q = indexedDB.open("cleanveedel", 1);
+        q.onupgradeneeded = () => q.result.createObjectStore("route");
+        q.onsuccess = () => {
+          // Beim Abmelden löscht cv.js die Datenbank: Verbindung dafür freigeben
+          q.result.onversionchange = () => { q.result.close(); this.p = null; };
+          ok(q.result);
+        };
+        q.onerror = () => fail(q.error);
+      });
+    }
+    return this.p;
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((ok, fail) => {
+      const tx = db.transaction("route", mode);
+      const q = fn(tx.objectStore("route"));
+      tx.oncomplete = () => ok(q && q.result);
+      tx.onerror = () => fail(tx.error);
+    });
+  },
+  get() { return this.run("readonly", (s) => s.get("current")).catch(() => null); },
+  put(v) { return this.run("readwrite", (s) => s.put(v, "current")).catch(() => null); },
+  del() { return this.run("readwrite", (s) => s.delete("current")).catch(() => null); }
+};
+
+let route = null;    // laufende Route (wird zwischengespeichert)
+let plan = null;     // Planung: { center, located, radius, sel: Set }
+let results = null;  // nach dem Abschluss
+const routeLayer = L.layerGroup().addTo(map);
+let watchId = null, meLL = null;
+let rtUrls = [];     // Vorschaubilder (Object-URLs) zum Freigeben
+let myReserved = new Set();   // eigene Reservierungen (auch von einem anderen Gerät)
+let finishing = false;        // Abschluss läuft (gegen doppeltes Antippen)
+
+// ---------- Rechnen ----------
+// Abstand in Metern (für ein paar Kilometer genau genug)
+function dist(a, b) {
+  const k = Math.PI / 180;
+  const x = (b.lng - a.lng) * k * Math.cos(((a.lat + b.lat) / 2) * k);
+  const y = (b.lat - a.lat) * k;
+  return Math.hypot(x, y) * 6371000;
+}
+// Reihenfolge ab dem Start: immer zur nächsten Stelle, dann sich kreuzende Wegstücke tauschen (2-opt)
+function orderRoute(start, list) {
+  const rest = [...list], path = [start];
+  while (rest.length) {
+    const cur = path[path.length - 1];
+    let bi = 0;
+    rest.forEach((p, i) => { if (dist(cur, p) < dist(cur, rest[bi])) bi = i; });
+    path.push(rest.splice(bi, 1)[0]);
+  }
+  for (let round = 0, better = true; better && round < 50; round++) {
+    better = false;
+    for (let i = 1; i < path.length - 1; i++) {
+      for (let k = i + 1; k < path.length; k++) {
+        const a = path[i - 1], b = path[i], c = path[k], d = path[k + 1];
+        const now = dist(a, b) + (d ? dist(c, d) : 0);
+        const alt = dist(a, c) + (d ? dist(b, d) : 0);
+        if (alt + 0.5 < now) {
+          path.splice(i, k - i + 1, ...path.slice(i, k + 1).reverse());
+          better = true;
+        }
+      }
+    }
+  }
+  return path.slice(1);
+}
+function pathLength(start, list) {
+  let m = 0, cur = start;
+  for (const p of list) { m += dist(cur, p); cur = p; }
+  return m;
+}
+const km = (m) => (m / 1000).toLocaleString(lang === "de" ? "de-DE" : "en-GB", { maximumFractionDigits: 1 });
+const fmtM = (m) => (m < 1000 ? Math.round(m / 10) * 10 + " m" : km(m) + " km");
+const fmtTime = (iso) => new Date(iso).toLocaleTimeString(lang === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+const tr = (k, vars) => Object.entries(vars || {}).reduce((s, [a, b]) => s.replace("{" + a + "}", b), t(k));
+// Ablauf der Reservierung, wie ihn die Datenbank rechnet: Tagesende, höchstens 12 Stunden, volle Stunde
+function expectedUntil() {
+  const mid = new Date(); mid.setHours(24, 0, 0, 0);
+  const h12 = new Date(Date.now() + 12 * 3600e3); h12.setMinutes(0, 0, 0);
+  return new Date(Math.min(mid.getTime(), h12.getTime())).toISOString();
+}
+
+// ---------- Reservierungen anderer ----------
+function reservedByOther(id) {
+  const until = reservedUntil.get(id);
+  return !!until && new Date(until) > new Date() && !myReserved.has(id) && !(route && route.spots[id]);
+}
+async function loadReservations() {
+  try {
+    const rows = await CV.api("/rest/v1/reservations?select=report_id,expires_at");
+    reservedUntil = new Map(rows.map((r) => [r.report_id, r.expires_at]));
+  } catch (e) {
+    reservedUntil = new Map();
+  }
+  try {
+    myReserved = CV.user ? new Set((await CV.rpc("my_reservations")).map((r) => r.rid)) : new Set();
+  } catch (e) {
+    myReserved = new Set();
+  }
+  draw();
+}
+
+// ---------- kleine DOM-Hilfe (Texte immer als textContent) ----------
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+    else if (k === "text") e.textContent = v;
+    else if (k === "html") e.innerHTML = v;   // nur für feste Symbole (SVG)
+    else if (k in e && k !== "style") e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+  return e;
+}
+function objUrl(blob) { const u = URL.createObjectURL(blob); rtUrls.push(u); return u; }
+
+// ---------- Karte ----------
+function drawRoute() {
+  routeLayer.clearLayers();
+  if (plan) {
+    routeLayer.addLayer(L.circle(plan.center, { radius: plan.radius, color: "#C8102E", weight: 1.5, fillOpacity: 0.04, interactive: false }));
+    for (const r of reports) {
+      if (!canClean(r) || dist(plan.center, r) > plan.radius * 1.6) continue;
+      const on = plan.sel.has(r.id), taken = reservedByOther(r.id);
+      routeLayer.addLayer(L.marker([r.lat, r.lng], {
+        keyboard: false, zIndexOffset: on ? 900 : 800,
+        icon: L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12],
+          html: '<span class="rmk ' + (on ? "on" : taken ? "taken" : "off") + '">' + (on ? "✓" : taken ? "🔒" : "+") + "</span>" })
+      }).on("click", () => routePick(r)));
+    }
+  } else if (route) {
+    const ll = [route.start, ...route.ids.map((id) => route.spots[id])].map((p) => [p.lat, p.lng]);
+    routeLayer.addLayer(L.polyline(ll, { color: "#1A1A1A", weight: 3, opacity: 0.6, dashArray: "6 6", interactive: false }));
+    route.ids.forEach((id, i) => {
+      const s = route.spots[id];
+      const cls = s.st === "todo" ? "num" : s.st;
+      routeLayer.addLayer(L.marker([s.lat, s.lng], {
+        keyboard: false, zIndexOffset: i === route.cur ? 1000 : 900,
+        icon: L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13],
+          html: '<span class="rmk ' + cls + (i === route.cur ? " cur" : "") + '">' +
+            (s.st === "done" ? "✓" : s.st === "fake" ? "✕" : i + 1) + (s.photo ? '<i class="pcam">' + CAM_SVG + "</i>" : "") + "</span>" })
+      }).on("click", () => { route.cur = i; persist(); drawRoute(); renderRoute(); openRoute(); }));
+    });
+  }
+  if (meLL && route) {
+    routeLayer.addLayer(L.circleMarker(meLL, { radius: 8, weight: 3, color: "#fff", fillColor: "#2563EB", fillOpacity: 1, interactive: false }));
+  }
+  draw();
+}
+
+// Klick auf einen Kartenpunkt, solange eine Route läuft. true = erledigt, sonst normale Meldung öffnen
+function routePick(r) {
+  if (plan) {
+    if (plan.sel.has(r.id)) plan.sel.delete(r.id);
+    else if (!canClean(r)) return true;
+    else if (reservedByOther(r.id)) toast(t("rtTakenOne"));
+    else if (plan.sel.size >= ROUTE_MAX) toast(t("rtMax"));
+    else plan.sel.add(r.id);
+    drawRoute(); renderRoute();
+    return true;
+  }
+  if (route && route.spots[r.id]) {
+    route.cur = route.ids.indexOf(r.id);
+    persist(); drawRoute(); openRoute();
+    return true;
+  }
+  return false;
+}
+
+// ---------- Standort ----------
+function locateOnce() {
+  return new Promise((ok) => {
+    if (!navigator.geolocation) return ok(null);
+    navigator.geolocation.getCurrentPosition(
+      (g) => ok(L.latLng(g.coords.latitude, g.coords.longitude)), () => ok(null),
+      { enableHighAccuracy: true, timeout: 8000 });
+  });
+}
+function startWatch() {
+  if (watchId !== null || !navigator.geolocation) return;
+  watchId = navigator.geolocation.watchPosition((g) => {
+    meLL = L.latLng(g.coords.latitude, g.coords.longitude);
+    drawRoute();
+    if (!$("p-route").hidden) renderRoute();
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+}
+function stopWatch() {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = null; meLL = null;
+}
+
+// ---------- Ablauf ----------
+async function startPlan() {
+  if (!CV.user) { toast(t("rtLogin")); openAuth(); return; }
+  if (route) { openRoute(); return; }
+  if (!me) await loadMe();
+  results = null;
+  plan = { center: map.getCenter(), located: false, radius: 1000, sel: new Set() };
+  routeMode = "plan";
+  openRoute();
+  suggest();
+  const ll = await locateOnce();
+  if (plan && ll && inKoeln(ll)) { plan.center = ll; plan.located = true; suggest(); }
+}
+function suggest() {
+  const c = plan.center;
+  plan.sel = new Set(reports
+    .filter((r) => canClean(r) && !reservedByOther(r.id))
+    .map((r) => [r, dist(c, r)]).filter(([, d]) => d <= plan.radius)
+    .sort((a, b) => a[1] - b[1]).slice(0, ROUTE_MAX).map(([r]) => r.id));
+  map.fitBounds(L.latLng(c).toBounds(plan.radius * 2), { padding: [16, 16] });
+  drawRoute(); renderRoute();
+}
+async function saveRoute(btn) {
+  const objs = [...plan.sel].map((id) => reports.find((r) => r.id === id)).filter(Boolean);
+  if (!objs.length) { setMsg("rtMsg", t("rtEmpty"), "err"); return; }
+  const start = { lat: plan.center.lat, lng: plan.center.lng };
+  const ordered = orderRoute(start, objs);
+  btn.disabled = true;
+  let rows;
+  try {
+    rows = await CV.rpc("reserve_reports", { p_ids: ordered.map((r) => r.id) });
+  } catch (e) {
+    btn.disabled = false;
+    setMsg("rtMsg", /too_many_day/.test(e.message) ? t("rtTooManyDay") : /too_many/.test(e.message) ? t("rtTooMany") : t("error"), "err");
+    return;
+  }
+  const got = new Map(rows.map((x) => [x.rid, x.until_at]));
+  const keep = ordered.filter((r) => got.has(r.id));
+  if (!keep.length) { btn.disabled = false; await loadReservations(); suggest(); setMsg("rtMsg", t("rtNone"), "err"); return; }
+  if (keep.length < ordered.length) toast(tr("rtTaken", { n: ordered.length - keep.length }));
+  route = {
+    v: 1, user: CV.user.id, start, cur: 0, lastDisp: null,
+    until: [...got.values()].sort().pop(),
+    ids: keep.map((r) => r.id),
+    spots: Object.fromEntries(keep.map((r) => [r.id, {
+      lat: r.lat, lng: r.lng, category: r.category, stadtteil: r.stadtteil, description: r.description,
+      photo: r.photo_path || null, st: "todo", disp: null, before: null, after: null, res: null
+    }]))
+  };
+  plan = null;
+  routeMode = "walk";
+  await persist();
+  await loadReservations();
+  startWatch();
+  drawRoute(); renderRoute();
+  map.fitBounds(L.latLngBounds([[start.lat, start.lng], ...keep.map((r) => [r.lat, r.lng])]), { padding: [24, 24] });
+}
+function persist() { return route ? routeDb.put(route) : Promise.resolve(); }
+async function endRoute(release) {
+  if (release) { try { await CV.rpc("release_reservations"); } catch (e) { /* läuft ohnehin ab */ } }
+  await routeDb.del();
+  route = null; plan = null; routeMode = null;
+  stopWatch();
+  await loadReservations();
+  drawRoute();
+}
+function cancelRoute() {
+  if (plan) { plan = null; routeMode = null; drawRoute(); closePanel(); return; }
+  if (!confirm(t("rtCancelQ"))) return;
+  endRoute(true).then(closePanel);
+}
+function openRoute() { showPanel("p-route"); renderRoute(); }
+
+// Nächste offene Stelle nach der aktuellen
+function nextTodo() {
+  const n = route.ids.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (route.cur + k) % n;
+    if (route.spots[route.ids[i]].st === "todo") return i;
+  }
+  return route.cur;
+}
+function setSpot(st) {
+  const id = route.ids[route.cur], s = route.spots[id];
+  if (st === "done") {
+    if (!s.disp) { setMsg("rtMsg", t("needDisp"), "err"); return; }
+    if (s.photo && !s.after) { setMsg("rtMsg", t("needAfter"), "err"); return; }
+    if (!s.photo && !!s.before !== !!s.after) { setMsg("rtMsg", t("rtBoth"), "err"); return; }
+  }
+  s.st = st;
+  if (st !== "todo") route.cur = nextTodo();
+  persist(); drawRoute(); renderRoute();
+}
+async function takePhoto(which, file) {
+  if (!file) return;
+  const s = route.spots[route.ids[route.cur]];
+  try { s[which] = await CV.shrinkPhoto(file); } catch (e) { setMsg("rtMsg", t("photoErr"), "err"); return; }
+  await persist();
+  renderRoute();
+}
+
+// Am Ende: alles nacheinander abhaken. Fehler der Datenbank sind endgültig, Netzfehler bleiben für einen neuen Versuch.
+async function finishRoute() {
+  if (finishing || !route) return;
+  finishing = true;
+  try { await finishSteps(); } finally { finishing = false; }
+}
+// Endgültig sind nur Antworten, bei denen ein neuer Versuch nichts ändert (z. B. Stelle nicht mehr offen)
+const FINAL = [400, 403, 404, 409, 413, 422];
+async function finishSteps() {
+  const rt = route;   // lokale Kopie: Abmelden unterwegs darf die Schleife nicht abbrechen
+  const todo = rt.ids.filter((id) => ["done", "fake"].includes(rt.spots[id].st) && !rt.spots[id].res);
+  if (!todo.length) {
+    if (!confirm(t("rtFinishNone"))) return;
+    await endRoute(true); closePanel(); return;
+  }
+  if (!me) await loadMe();
+  // Punktestand vor dem ersten Versuch merken, damit ein neuer Versuch die ganze Route zählt
+  if (rt.p0 == null) rt.p0 = me ? Number(me.punkte) : 0;
+  const before = rt.p0;
+  let retry = false, i = 0;
+  for (const id of todo) {
+    i++;
+    renderSending(i, todo.length);
+    const s = rt.spots[id];
+    const kind = s.st === "fake" ? "fake" : s.photo ? "nachher" : s.before && s.after ? "fotos" : "ohne_foto";
+    try {
+      const body = { report_id: id, user_id: CV.user.id, kind };
+      if (kind !== "fake") body.disposal = s.disp;
+      // Hochgeladene Pfade merken: ein neuer Versuch lädt nicht doppelt hoch
+      if (kind === "fotos" && !s.beforePath) { s.beforePath = await CV.uploadBlob(s.before, me.photo_key); await persist(); }
+      if ((kind === "fotos" || kind === "nachher") && !s.afterPath) { s.afterPath = await CV.uploadBlob(s.after, me.photo_key); await persist(); }
+      if (kind === "fotos") body.before_photo_path = s.beforePath;
+      if (kind === "fotos" || kind === "nachher") body.after_photo_path = s.afterPath;
+      await CV.api("/rest/v1/cleanups", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(body) });
+      s.res = "ok";
+      s.before = null; s.after = null;   // hochgeladen: Speicher freigeben
+      const r = reports.find((x) => x.id === id);
+      if (r) {
+        if (kind === "fake") reports = reports.filter((x) => x.id !== id);
+        else r.status = s.disp === "depot" ? "depot" : "cleaned";
+      }
+    } catch (err) {
+      if (FINAL.includes(err.status)) s.res = cleanupErrorText(err);   // endgültig
+      else retry = true;                                               // Netz, Anmeldung, Server: später nochmal
+    }
+    await persist();
+  }
+  await loadMe();
+  loadStats(); loadRanking();
+  results = { points: Math.round(((me ? Number(me.punkte) : before) - before) * 10) / 10, retry };
+  if (!retry) {
+    const keep = rt;
+    await endRoute(true);
+    results.spots = keep.ids.map((id, n) => ({ n: n + 1, s: keep.spots[id] }));
+  } else {
+    results.spots = rt.ids.map((id, n) => ({ n: n + 1, s: rt.spots[id] }));
+    drawRoute();
+  }
+  routeMode = "done";
+  openRoute();
+}
+
+// ---------- Fenster ----------
+function renderSending(i, n) {
+  const box = $("p-route");
+  box.replaceChildren(el("span", { className: "grab" }), el("h2", { text: t("rtWalkT") }),
+    el("p", { className: "strong", text: tr("rtSending", { i, n }) }));
+}
+function photoBox(which, label, blob) {
+  const inp = el("input", { type: "file", accept: "image/*", capture: "environment",
+    on: { change: (e) => takePhoto(which, e.target.files[0]) } });
+  return el("label", { className: "phbox" + (blob ? " on" : "") }, inp,
+    blob ? el("img", { src: objUrl(blob), alt: "" }) : null,
+    blob ? null : el("span", { html: CAM_SVG, "aria-hidden": "true" }),
+    el("span", { text: label }));
+}
+function renderRoute() {
+  const box = $("p-route");
+  rtUrls.forEach((u) => URL.revokeObjectURL(u)); rtUrls = [];
+  const kids = [el("span", { className: "grab" })];
+  const msg = el("p", { className: "msg", id: "rtMsg", role: "status" });
+
+  if (routeMode === "done" && results) {
+    kids.push(el("h2", { text: t("rtResultT") }),
+      el("p", { className: "strong", text: tr("rtPoints", { p: String(results.points).replace(".", lang === "de" ? "," : ".") }) }));
+    if (results.retry) kids.push(el("p", { className: "msg err", text: t("rtRetry") }));
+    kids.push(el("ul", { className: "rtlist plain" }, results.spots.filter((x) => x.s.st === "done" || x.s.st === "fake").map((x) =>
+      el("li", {}, el("span", { text: x.n + ". " + t("cat_" + x.s.category) + (x.s.stadtteil ? " · " + x.s.stadtteil : "") }),
+        el("span", { className: x.s.res === "ok" ? "ok" : "err", text: x.s.res === "ok" ? t("rtOk") : x.s.res || "…" })))));
+    kids.push(results.retry
+      ? el("button", { type: "button", className: "btn red", text: t("rtRetryBtn"), on: { click: () => { results = null; routeMode = "walk"; finishRoute(); } } })
+      : el("button", { type: "button", className: "btn green", text: t("rtClose"), on: { click: () => { results = null; routeMode = null; closePanel(); } } }));
+    box.replaceChildren(...kids);
+    return;
+  }
+
+  if (plan) {
+    const sel = [...plan.sel].map((id) => reports.find((r) => r.id === id)).filter(Boolean);
+    const withPhoto = sel.filter((r) => r.photo_path).length;
+    const len = pathLength(plan.center, orderRoute(plan.center, sel));
+    kids.push(el("h2", { text: t("rtPlanT") }),
+      el("p", { className: "dq", text: t(plan.located ? "rtAround" : "rtAroundMap") }),
+      el("div", { className: "row rtradii" }, RADII.map((m) => el("button", {
+        type: "button", className: "chipbtn " + (plan.radius === m ? "on" : "off"), text: fmtM(m), "aria-pressed": String(plan.radius === m),
+        on: { click: () => { plan.radius = m; suggest(); } } }))),
+      el("p", { className: "strong", text: tr("rtSum", { n: sel.length, k: withPhoto, km: km(len) }) }),
+      el("p", { className: "note", text: t("rtPick") }));
+    if (sel.length - withPhoto > NOPHOTO_MAX) kids.push(el("p", { className: "note warn", text: t("rtNoPhotoWarn") }));
+    kids.push(el("p", { className: "note", text: tr("rtUntil", { time: fmtTime(expectedUntil()) }) }), msg,
+      el("button", { type: "button", className: "btn red", text: t("rtSave"), on: { click: (e) => saveRoute(e.currentTarget) } }),
+      el("button", { type: "button", className: "linkbtn", text: t("cancel"), on: { click: cancelRoute } }));
+    box.replaceChildren(...kids);
+    return;
+  }
+
+  if (!route) { box.replaceChildren(...kids); return; }
+
+  const n = route.ids.length;
+  const done = route.ids.filter((id) => route.spots[id].st !== "todo" && route.spots[id].st !== "skip").length;
+  const valid = route.until && new Date(route.until) > new Date();
+  kids.push(el("p", { className: "meta rthead" },
+    el("b", { text: t("rtWalkT") + " · " + tr("rtStatus", { d: done, n }) }), " · ",
+    el("span", { text: valid ? tr("rtResUntil", { time: fmtTime(route.until) }) : t("rtResGone") })));
+
+  // aktuelle Stelle
+  const id = route.ids[route.cur], s = route.spots[id];
+  const title = t("cat_" + s.category) + (s.stadtteil ? " · " + s.stadtteil : "");
+  kids.push(el("p", { className: "note", text: tr("rtSpot", { i: route.cur + 1, n }) + (s.photo ? " · 📷 " + t("rtPhotoSpot") : "") }),
+    el("h2", { text: title }));
+  if (meLL) kids.push(el("p", { className: "meta", text: tr("rtDist", { m: fmtM(dist(meLL, s)) }) }));
+  if (s.description) kids.push(el("p", { text: s.description }));
+  if (s.photo) kids.push(el("div", { className: "thumbs" }, el("img", { src: CV.photoUrl(s.photo), alt: "", loading: "lazy" })));
+
+  if (s.st !== "todo") {
+    kids.push(el("p", { className: "strong", text: t(s.st === "done" ? "rtStDone" : s.st === "fake" ? "rtStFake" : "rtStSkip") }),
+      el("button", { type: "button", className: "btn ghost", text: t("rtChange"), on: { click: () => setSpot("todo") } }));
+  } else {
+    if (!s.disp && route.lastDisp) s.disp = route.lastDisp;
+    kids.push(el("p", { className: "dq", text: t("dispQ") }),
+      el("div", { className: "disp" }, DISPOSALS.map((d) => el("button", {
+        type: "button", className: "dsp" + (s.disp === d ? " on" : ""), text: t("d_" + d),
+        on: { click: () => { s.disp = d; route.lastDisp = d; persist(); renderRoute(); } } }))));
+    if (s.photo) {
+      kids.push(el("p", { className: "note strong-note", text: t("rtAfterHint") }),
+        el("div", { className: "photos-in one" }, photoBox("after", t("after"), s.after)));
+    } else {
+      kids.push(el("div", { className: "photos-in" }, photoBox("before", t("before"), s.before), photoBox("after", t("after"), s.after)),
+        el("p", { className: "note", text: t("rtOwnPhotos") }));
+    }
+    kids.push(msg, el("div", { className: "row" },
+      el("button", { type: "button", className: "btn green", text: t("rtDone"), on: { click: () => setSpot("done") } }),
+      s.photo ? null : el("button", { type: "button", className: "btn line", text: t("rtFake"), on: { click: () => setSpot("fake") } })),
+      el("button", { type: "button", className: "linkbtn", text: t("rtSkip"), on: { click: () => setSpot("skip") } }));
+  }
+
+  kids.push(el("div", { className: "row rtnav" },
+    el("button", { type: "button", className: "btn ghost", text: t("rtPrev"), disabled: route.cur === 0,
+      on: { click: () => { route.cur--; persist(); drawRoute(); renderRoute(); } } }),
+    el("button", { type: "button", className: "btn ghost", text: t("rtNext"), disabled: route.cur === n - 1,
+      on: { click: () => { route.cur++; persist(); drawRoute(); renderRoute(); } } })));
+
+  kids.push(el("details", { className: "rtall" }, el("summary", { text: t("rtAll") }),
+    el("ol", { className: "rtlist" }, route.ids.map((x, i) => {
+      const p = route.spots[x];
+      return el("li", { className: i === route.cur ? "cur" : "" },
+        el("button", { type: "button", className: "linkbtn", text: (p.photo ? "📷 " : "") + t("cat_" + p.category) + (p.stadtteil ? " · " + p.stadtteil : ""),
+          on: { click: () => { route.cur = i; persist(); drawRoute(); renderRoute(); } } }),
+        el("span", { className: p.st === "done" || p.st === "fake" ? "ok" : "", text: p.st === "todo" ? "" : t(p.st === "done" ? "rtStDone" : p.st === "fake" ? "rtStFake" : "rtStSkip") }));
+    }))));
+
+  const ready = route.ids.filter((x) => ["done", "fake"].includes(route.spots[x].st) && !route.spots[x].res).length;
+  kids.push(el("button", { type: "button", className: "btn red", text: tr("rtFinish", { n: ready }), on: { click: finishRoute } }),
+    el("div", { className: "row" },
+      el("button", { type: "button", className: "linkbtn", text: t("rtMap"), on: { click: () => showPanel("p-intro") } }),
+      el("button", { type: "button", className: "linkbtn", text: t("rtCancel"), on: { click: cancelRoute } })));
+  box.replaceChildren(...kids);
+}
+
+// ---------- Start, Anmeldung, Sprache ----------
+async function restoreRoute() {
+  const saved = await routeDb.get();
+  if (!saved) return;
+  // Vergessene Route: einen Tag nach Ende der Reservierung löschen (auch ohne Anmeldung)
+  if (!saved.until || Date.now() > new Date(saved.until).getTime() + 24 * 3600e3) { await routeDb.del(); return; }
+  if (!CV.user) return;                                    // erst nach der Anmeldung
+  if (saved.user !== CV.user.id || saved.v !== 1) { await routeDb.del(); return; }
+  route = saved;
+  routeMode = "walk";
+  startWatch();
+  drawRoute();
+  openRoute();
+  toast(t("rtRestored"));
+}
+window.addEventListener("cv-auth", (ev) => {
+  if (!CV.user && ev.detail && ev.detail.explicit && (route || plan || results)) {
+    // Abgemeldet: cv.js löscht die Datenbank, hier nur die Anzeige leeren (Reservierungen laufen von selbst ab).
+    // Läuft nur die Sitzung ab, bleibt die Route für die nächste Anmeldung erhalten.
+    route = null; plan = null; results = null; routeMode = null; stopWatch(); drawRoute(); closePanel();
+  } else if (CV.user && !route) {
+    restoreRoute();
+  }
+});
+routeLang = () => { if (!$("p-route").hidden) renderRoute(); drawRoute(); };
+$("routeBtn").addEventListener("click", () => (route || results ? openRoute() : startPlan()));
+
+applyLang();
+loadReservations().then(restoreRoute);
