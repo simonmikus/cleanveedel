@@ -47,7 +47,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
 
 * `index.html` – Startseite Version 2: Navigation, Status-Knöpfe, Karte (Leaflet 1.9.4 + leaflet.heat 0.2.0, OSM),
   Melden per Tipp ab Zoom 16 mit Turnstile, So geht's, Rangliste, Fragen, Über uns, Kontakt (mailto), DE/EN.
-* `impressum.html`, `datenschutz.html` – Rechtstexte.
+* `impressum.html`, `datenschutz.html` – Rechtstexte. `privacy.html` ist die englische Übersetzung der Datenschutzerklärung
+(deutsche Fassung verbindlich). Jede Änderung an `datenschutz.html` auch in `privacy.html` nachziehen und unabhängig prüfen lassen.
 * `docs/entwurf/` – Entwürfe und Übergabe (Vorlage, nicht ausgeliefert verlinkt).
 * `supabase/migrations/` – `20261130_1` bis `_5` sind in Supabase ausgeführt (30.11.2026). `20261202_6_wortfilter` (Wortfilter für Meldungstexte) und `_7_wortfilter_ganzwort` (Korrektur: „Minute“ wurde als Beleidigung erkannt) sind ausgeführt (02.12.2026). Tests: `supabase/tests/wortfilter_test.sql`. Neue Änderungen immer als neue Datei.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
