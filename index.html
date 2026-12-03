@@ -52,6 +52,16 @@
     font-weight: 600; font-size: 15px; }
   .burger { display: none; width: 48px; height: 48px; border: 0; background: none; margin-left: auto;
     align-items: center; justify-content: center; }
+  /* Mittlere Breite: alles in einer Zeile, etwas enger (sonst rutscht „Kontakt“ in eine zweite Zeile) */
+  @media (min-width: 900px) and (max-width: 1023px) {
+    .head { gap: 16px; }
+    .brand { font-size: 22px; }
+    .nav { gap: 14px; }
+    .nav .links { gap: 12px; flex-wrap: nowrap; }
+    .nav .links a { font-size: 14px; white-space: nowrap; }
+    .nav-foot { gap: 10px; }
+    .login { padding: 0 16px; }
+  }
 
   .pills { border-top: 1px solid var(--line2); }
   .pills .wrap { display: flex; gap: 10px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
