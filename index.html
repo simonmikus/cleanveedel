@@ -311,7 +311,8 @@
   .ranklist li.first { background: var(--red); color: #fff; }
   .ranklist .pos { font-family: var(--brand); font-weight: 700; font-size: 22px; width: 28px; }
   .ranklist .name { flex: 1; font-weight: 600; font-size: 17px; }
-  .ranklist .n { font-weight: 600; }
+  .ranklist .n { font-weight: 600; white-space: nowrap; }
+  .rankmore { margin-top: 12px; height: 44px; }
 
   /* ---------- Smartphone ---------- */
   @media (max-width: 899px) {
@@ -374,6 +375,10 @@
     #p-new .btn { height: 42px; }
     .steps { grid-template-columns: 1fr; }
     .linkbtn { align-self: center; }
+    /* Rangliste: Zahlen unter dem Namen, damit nichts über den Rand ragt */
+    .rank > div { min-width: 0; }
+    .ranklist li { flex-wrap: wrap; row-gap: 2px; }
+    .ranklist .n { flex-basis: 100%; padding-left: 44px; font-size: 15px; }
   }
 </style>
 </head>
@@ -553,6 +558,7 @@
   <div class="rank">
     <div style="flex:2 1 420px;max-width:720px">
       <ol class="ranklist" id="rankList"></ol>
+      <button type="button" class="btn line rankmore" id="rankMore" aria-expanded="false" aria-controls="rankList" hidden></button>
       <p class="empty" id="rankEmpty" data-i18n="rankEmpty" hidden></p>
     </div>
     <div class="honor">
@@ -739,7 +745,8 @@ const T = {
     rankTitle: "Welches Veedel räumt am meisten auf?",
     rankLead: "Bestätigte Beseitigungen der letzten 30 Tage. Deine Punkte sammelst du immer in deinem Profil. Zusätzlich zählt jede Beseitigung für ein Veedel: das, in dem du aufgeräumt hast, oder dein eigenes. Das wählst du beim Bestätigen.",
     rankEmpty: "Noch keine Beseitigungen in den letzten 30 Tagen. Dein Veedel kann das erste sein!",
-    corners: "Ecken",
+    corners: "Ecken", corner: "Ecke", activeN: "Aktive",
+    rankAll: "Alle Veedel zeigen", rankLess: "Nur die ersten 3 zeigen",
     honorK: "EHRUNG · 1–2 × IM JAHR", honorT: "Die Engagiertesten aufs Treppchen",
     honorP: "Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei engagiertesten Aufräumer vor und sagen mit einer Kleinigkeit Danke. Nur wer im Profil zustimmt, wird genannt.",
     faqTitle: "Fragen und Antworten",
@@ -843,7 +850,8 @@ const T = {
     rankTitle: "Which Veedel cleans up the most?",
     rankLead: "Confirmed clean-ups in the last 30 days. Your points always stay in your profile. Each clean-up also counts for one Veedel: the one where you cleaned up, or your home Veedel. You choose when confirming.",
     rankEmpty: "No clean-ups in the last 30 days yet. Your Veedel can be the first!",
-    corners: "spots",
+    corners: "spots", corner: "spot", activeN: "active",
+    rankAll: "Show all Veedel", rankLess: "Show top 3 only",
     honorK: "HONOURS · 1–2 × A YEAR", honorT: "Our most engaged volunteers on the podium",
     honorP: "There is no ranking of people. Once or twice a year we introduce the three most engaged volunteers and give them a small thank you. Only people who agree to this in their profile are named.",
     faqTitle: "Questions and answers",
@@ -1062,6 +1070,15 @@ async function loadStats() {
   } catch (e) { /* Zahlen bleiben „–“ */ }
 }
 
+// Rangliste: die ersten 3 Veedel, der Rest per Knopf aufklappbar
+const RANK_TOP = 3;
+let rankOpen = false;
+function setRankOpen(open) {
+  rankOpen = open;
+  $("rankList").querySelectorAll("li.more").forEach((li) => { li.hidden = !open; });
+  $("rankMore").setAttribute("aria-expanded", String(open));
+  $("rankMore").textContent = t(open ? "rankLess" : "rankAll");
+}
 async function loadRanking() {
   const list = $("rankList");
   try {
@@ -1071,14 +1088,20 @@ async function loadRanking() {
     rows.forEach((r, i) => {
       const li = document.createElement("li");
       if (i === 0) li.className = "first";
+      if (i >= RANK_TOP) li.className = "more";
       const pos = document.createElement("span"); pos.className = "pos"; pos.textContent = i + 1;
       const name = document.createElement("span"); name.className = "name"; name.textContent = r.stadtteil;
-      const n = document.createElement("span"); n.className = "n"; n.textContent = r.ecken + " " + t("corners");
+      const n = document.createElement("span"); n.className = "n";
+      n.textContent = r.ecken + " " + t(Number(r.ecken) === 1 ? "corner" : "corners") +
+        (r.aktive != null ? " · " + r.aktive + " " + t("activeN") : "");
       li.append(pos, name, n);
       list.append(li);
     });
-  } catch (e) { $("rankEmpty").hidden = false; }
+    $("rankMore").hidden = rows.length <= RANK_TOP;
+    setRankOpen(rankOpen);
+  } catch (e) { $("rankEmpty").hidden = false; $("rankMore").hidden = true; }
 }
+$("rankMore").addEventListener("click", () => setRankOpen(!rankOpen));
 
 // ---------- Konto ----------
 let me = null;   // eigenes Profil (Name, Veedel, Foto-Ordner) – nur wenn angemeldet
