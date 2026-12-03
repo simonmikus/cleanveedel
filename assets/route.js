@@ -9,6 +9,8 @@
 Object.assign(T.de, {
   rtBtn: "Route", rtPlanT: "Route planen", rtWalkT: "Route",
   rtAround: "Umkreis um deinen Standort", rtAroundMap: "Umkreis um die Kartenmitte (Standort nicht verfügbar)",
+  rtAroundMoved: "Umkreis um die Kartenmitte", rtRadius: "Umkreis ca. {m}",
+  rtMoveHint: "Karte verschieben oder zoomen, um den Umkreis anzupassen (50 m bis 2 km).",
   rtSum: "Stellen: {n} · mit Foto: {k} · ca. {km} km Luftlinie",
   rtPick: "Tippe auf Punkte in der Karte, um Stellen hinzuzufügen oder zu entfernen. Höchstens 20.",
   rtMax: "Höchstens 20 Stellen pro Route.", rtTakenOne: "Diese Stelle ist schon für eine andere Route reserviert.",
@@ -35,6 +37,8 @@ Object.assign(T.de, {
 Object.assign(T.en, {
   rtBtn: "Route", rtPlanT: "Plan a route", rtWalkT: "Route",
   rtAround: "Radius around your location", rtAroundMap: "Radius around the map centre (location not available)",
+  rtAroundMoved: "Radius around the map centre", rtRadius: "Radius approx. {m}",
+  rtMoveHint: "Move or zoom the map to adjust the radius (50 m to 2 km).",
   rtSum: "Spots: {n} · with photo: {k} · approx. {km} km as the crow flies",
   rtPick: "Tap dots on the map to add or remove spots. 20 at most.",
   rtMax: "20 spots per route at most.", rtTakenOne: "This spot is already reserved for another route.",
@@ -59,7 +63,9 @@ Object.assign(T.en, {
   rtLogin: "You need an account for a route."
 });
 
-const ROUTE_MAX = 20, NOPHOTO_MAX = 10, RADII = [500, 1000, 2000];
+const ROUTE_MAX = 20, NOPHOTO_MAX = 10;
+// Umkreis: feste Stufen; dazwischen frei per Zoomen (Kreis bleibt gleich groß auf dem Bildschirm)
+const RADII = [100, 250, 500], RADIUS_START = 250, RADIUS_MIN = 50, RADIUS_MAX = 2000;
 
 // ---------- Zwischenspeicher im Browser (IndexedDB), nur für die laufende Route ----------
 const routeDb = {
@@ -94,7 +100,8 @@ const routeDb = {
 };
 
 let route = null;    // laufende Route (wird zwischengespeichert)
-let plan = null;     // Planung: { center, located, radius, sel: Set }
+let plan = null;     // Planung: { center, radius, loc (Standort oder null), sel: Set, removed: Set }
+let planCircle = null, planTimer = null;
 let results = null;  // nach dem Abschluss
 const routeLayer = L.layerGroup().addTo(map);
 let watchId = null, meLL = null;
@@ -190,8 +197,11 @@ function objUrl(blob) { const u = URL.createObjectURL(blob); rtUrls.push(u); ret
 // ---------- Karte ----------
 function drawRoute() {
   routeLayer.clearLayers();
+  planCircle = null;
+  map.options.zoomSnap = plan ? 0 : 1;   // beim Planen stufenlos zoomen (genaue Meterstufen)
   if (plan) {
-    routeLayer.addLayer(L.circle(plan.center, { radius: plan.radius, color: "#C8102E", weight: 1.5, fillOpacity: 0.04, interactive: false }));
+    planCircle = L.circle(plan.center, { radius: plan.radius, color: "#C8102E", weight: 1.5, fillOpacity: 0.04, interactive: false });
+    routeLayer.addLayer(planCircle);
     for (const r of reports) {
       if (!canClean(r) || dist(plan.center, r) > plan.radius * 1.6) continue;
       const on = plan.sel.has(r.id), taken = reservedByOther(r.id);
@@ -224,11 +234,11 @@ function drawRoute() {
 // Klick auf einen Kartenpunkt, solange eine Route läuft. true = erledigt, sonst normale Meldung öffnen
 function routePick(r) {
   if (plan) {
-    if (plan.sel.has(r.id)) plan.sel.delete(r.id);
+    if (plan.sel.has(r.id)) { plan.sel.delete(r.id); plan.removed.add(r.id); }   // bleibt abgewählt, auch beim Verschieben
     else if (!canClean(r)) return true;
     else if (reservedByOther(r.id)) toast(t("rtTakenOne"));
     else if (plan.sel.size >= ROUTE_MAX) toast(t("rtMax"));
-    else plan.sel.add(r.id);
+    else { plan.sel.add(r.id); plan.removed.delete(r.id); }
     drawRoute(); renderRoute();
     return true;
   }
@@ -268,20 +278,104 @@ async function startPlan() {
   if (route) { openRoute(); return; }
   if (!me) await loadMe();
   results = null;
-  plan = { center: map.getCenter(), located: false, radius: 1000, sel: new Set() };
+  plan = { center: map.getCenter(), loc: null, radius: RADIUS_START, sel: new Set(), removed: new Set() };
   routeMode = "plan";
-  openRoute();
-  suggest();
+  openRoute();                      // erst das Fenster: am Handy bestimmt es den sichtbaren Kartenteil
+  drawRoute();
+  zoomToRadius(RADIUS_START);
   const ll = await locateOnce();
-  if (plan && ll && inKoeln(ll)) { plan.center = ll; plan.located = true; suggest(); }
+  if (plan && ll && inKoeln(ll)) { plan.loc = ll; zoomToRadius(plan.radius, ll); }
 }
+
+// ---------- Umkreis: Kreis in der Mitte des sichtbaren Kartenteils, feste Größe auf dem Bildschirm ----------
+// Am Handy deckt das Fenster den unteren Teil der Karte ab: Mitte und Größe beziehen sich auf den Teil darüber.
+function planView() {
+  const size = map.getSize();
+  // Lage und Größe des Kreises (in Kartenpixeln) bleiben während der Planung fest. Am Handy klappt sonst
+  // die Kopfzeile ab Zoom 15 weg und wieder auf, und der Umkreis spränge ohne Zutun. Neu gemessen nur beim
+  // Start, wenn die Karte ihre Größe ändert (map „resize“) und wenn sich die Fenstergröße deutlich ändert.
+  if (plan && plan.pt) return { pt: plan.pt, px: plan.px, size };
+  let free = size.y;
+  if (isMobile() && !$("p-route").hidden) {
+    const top = map.getContainer().getBoundingClientRect().top;
+    free = Math.min(size.y, Math.max(120, $("panel").getBoundingClientRect().top - top));
+  }
+  const pt = L.point(size.x / 2, free / 2);
+  const px = plan && plan.px ? plan.px : Math.max(40, 0.4 * Math.min(size.x, free));
+  if (plan) { plan.pt = pt; plan.px = px; }
+  return { pt, px, size };
+}
+// Meter pro Bildschirmpixel (Web-Mercator) bei Breite lat und Zoom z
+const mPerPx = (lat, z) => 40075016.686 * Math.cos(lat * Math.PI / 180) / (256 * Math.pow(2, z));
+function planGeometry() {
+  const v = planView();
+  const center = map.containerPointToLatLng(v.pt);
+  const r = v.px * mPerPx(center.lat, map.getZoom());
+  return { center, radius: Math.min(RADIUS_MAX, Math.max(RADIUS_MIN, r)) };
+}
+// Zoom so setzen, dass der Kreis genau m Meter zeigt; optional mit ll in der Mitte des sichtbaren Teils
+function zoomToRadius(m, ll) {
+  const v = planView();
+  const at = ll || map.containerPointToLatLng(v.pt);
+  const z = Math.log2(40075016.686 * Math.cos(at.lat * Math.PI / 180) * v.px / (256 * m));
+  map.setView(at, z, { animate: false });
+  map.panBy([0, v.size.y / 2 - v.pt.y], { animate: false });
+  planChanged(true);
+}
+// Während des Bewegens nur den Kreis mitführen, danach (kurz verzögert) Umkreis und Vorschläge neu rechnen
+function planMove() {
+  if (!plan || !planCircle) return;
+  const g = planGeometry();
+  planCircle.setLatLng(g.center).setRadius(g.radius);
+}
+function planChanged(now) {
+  if (!plan) return;
+  clearTimeout(planTimer);
+  const run = () => {
+    if (!plan) return;
+    const g = planGeometry();
+    plan.center = g.center; plan.radius = g.radius;
+    suggest();
+  };
+  if (now === true) run(); else planTimer = setTimeout(run, 200);
+}
+// „+“/„−“ zoomen sonst um die Mitte der ganzen Karte. Am Handy liegt die unter dem Fenster, der Kreis
+// würde bei jedem Schritt weit wegrutschen. Während der Planung daher um die Kreismitte zoomen.
+["zoomIn", "zoomOut"].forEach((fn) => {
+  const orig = map[fn];
+  map[fn] = function (delta, opts) {
+    if (!plan) return orig.call(this, delta, opts);
+    const d = (delta || this.options.zoomDelta) * (fn === "zoomIn" ? 1 : -1);
+    return this.setZoomAround(planView().pt, this.getZoom() + d, opts);
+  };
+});
+// Am Handy klappt ab Zoom 15 die Kopfzeile weg (und wieder auf): die Karte ändert ihre Größe, der sichtbare
+// Teil verschiebt sich. Die Karte so nachschieben, dass der Kreis an derselben Stelle der Stadt bleibt.
+map.on("resize", () => {
+  if (!plan) return;
+  plan.pt = null;
+  const off = map.latLngToContainerPoint(plan.center).subtract(planView().pt);
+  if (Math.abs(off.x) + Math.abs(off.y) > 1) map.panBy(off, { animate: false });
+});
+map.on("move zoom", planMove);
+map.on("moveend zoomend", () => planChanged());
+let planW = innerWidth, planH = innerHeight;
+addEventListener("resize", () => {
+  // Nur eine echte Größenänderung des Fensters (Drehen, Fenster ziehen) passt die Kreisgröße an
+  if (plan && (innerWidth !== planW || Math.abs(innerHeight - planH) > 150)) plan.px = plan.pt = null;
+  planW = innerWidth; planH = innerHeight;
+  planChanged();
+});
+
+// Vorschläge: alle freien Stellen im Umkreis, außer selbst abgewählten. Schon gewählte zuerst, dann die nächsten.
+// Kein fitBounds: die Karte bleibt, wie die Person sie eingestellt hat.
 function suggest() {
   const c = plan.center;
-  plan.sel = new Set(reports
-    .filter((r) => canClean(r) && !reservedByOther(r.id))
-    .map((r) => [r, dist(c, r)]).filter(([, d]) => d <= plan.radius)
-    .sort((a, b) => a[1] - b[1]).slice(0, ROUTE_MAX).map(([r]) => r.id));
-  map.fitBounds(L.latLng(c).toBounds(plan.radius * 2), { padding: [16, 16] });
+  const inside = reports
+    .filter((r) => canClean(r) && !reservedByOther(r.id) && !plan.removed.has(r.id))
+    .map((r) => [r, dist(c, r)]).filter(([, d]) => d <= plan.radius);
+  inside.sort((a, b) => (plan.sel.has(b[0].id) - plan.sel.has(a[0].id)) || a[1] - b[1]);
+  plan.sel = new Set(inside.slice(0, ROUTE_MAX).map(([r]) => r.id));
   drawRoute(); renderRoute();
 }
 async function saveRoute(btn) {
@@ -465,11 +559,17 @@ function renderRoute() {
     const sel = [...plan.sel].map((id) => reports.find((r) => r.id === id)).filter(Boolean);
     const withPhoto = sel.filter((r) => r.photo_path).length;
     const len = pathLength(plan.center, orderRoute(plan.center, sel));
+    // Um den Standort, solange der Kreis noch dort liegt (10 m Spielraum); nach dem Verschieben um die Kartenmitte
+    const atLoc = plan.loc && dist(plan.loc, plan.center) < 10;
     kids.push(el("h2", { text: t("rtPlanT") }),
-      el("p", { className: "dq", text: t(plan.located ? "rtAround" : "rtAroundMap") }),
-      el("div", { className: "row rtradii" }, RADII.map((m) => el("button", {
-        type: "button", className: "chipbtn " + (plan.radius === m ? "on" : "off"), text: fmtM(m), "aria-pressed": String(plan.radius === m),
-        on: { click: () => { plan.radius = m; suggest(); } } }))),
+      el("p", { className: "dq", text: t(atLoc ? "rtAround" : plan.loc ? "rtAroundMoved" : "rtAroundMap") }),
+      el("p", { className: "strong rtradius", text: tr("rtRadius", { m: fmtM(plan.radius) }) }),
+      el("div", { className: "row rtradii" }, RADII.map((m) => {
+        const on = Math.abs(plan.radius - m) <= m * 0.03;
+        return el("button", { type: "button", className: "chipbtn " + (on ? "on" : "off"), text: fmtM(m), "aria-pressed": String(on),
+          on: { click: () => zoomToRadius(m) } });
+      })),
+      el("p", { className: "note", text: t("rtMoveHint") }),
       el("p", { className: "strong", text: tr("rtSum", { n: sel.length, k: withPhoto, km: km(len) }) }),
       el("p", { className: "note", text: t("rtPick") }));
     if (sel.length - withPhoto > NOPHOTO_MAX) kids.push(el("p", { className: "note warn", text: t("rtNoPhotoWarn") }));
@@ -575,7 +675,8 @@ routeOnClose = () => {
   if (plan) { plan = null; routeMode = null; drawRoute(); }
   else if (routeMode === "done" && results && !results.retry) { results = null; routeMode = null; }
 };
-$("routeBtn").addEventListener("click", () => (route || results ? openRoute() : startPlan()));
+// Läuft schon eine Planung, nur das Fenster zeigen (Kreis und Auswahl bleiben)
+$("routeBtn").addEventListener("click", () => (route || results || plan ? openRoute() : startPlan()));
 
 applyLang();
 loadReservations().then(restoreRoute);
