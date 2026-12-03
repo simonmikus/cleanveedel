@@ -21,7 +21,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Deutsch und Englisch, Smartphone zuerst, keine Cookies, kein localStorage für Tracking, keine Banner.
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
   + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen/Logo liefert Simon nach.
-* Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt einige Tage).
+* Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
 * Rangliste nur für Veedel, nie für Personen. Jahres-Ehrung nur mit Haken im Profil (Standard aus).
 * Melden ohne Konto, nur über die Edge Function `submit-report` (prüft Turnstile, Köln-Grenzen, Duplikate in 25 m / 24 h).
 Im Pilot keine Fotos bei Meldungen ohne Konto.
@@ -82,7 +82,7 @@ Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migr
    * Dieselbe Kombination aus Melder und Beseitiger bringt nach dem ersten Mal keine weiteren Punkte,
 bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Die Prüfung läuft automatisch, ohne KI (Entscheidung 28.11.2026). Vorschlag mit Simon abstimmen, bevor gebaut wird.
-   * Beseitigte Meldungen werden sofort grau, 30 Tage sichtbar, dann archiviert. Gezählte Punkte verschwinden nie wieder.
+   * Beseitigte Meldungen werden sofort grün, 7 Tage sichtbar, dann archiviert (geändert 03.12.2026, siehe Punkt 6). Gezählte Punkte verschwinden nie wieder.
    * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
 4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
@@ -101,6 +101,12 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    Hineingezoomt bleiben die grünen ✓-Pins wie bisher sichtbar.
    Knopf zeigt den Zustand wie „offen“: `aria-pressed`, im eingeschalteten Zustand Rahmen in Grün.
    Sprung zur Karte siehe Punkt 7. Die Zahl im Knopf (Ecken diese Woche) bleibt.
+   Sichtdauer (Entscheidung Simon, 03.12.2026): Beseitigte Stellen bleiben 7 Tage auf der Karte statt 30, dann archiviert.
+   Neue Migration ersetzt in `purge_old_data()` die 30 Tage für `cleaned → archived` durch 7 Tage (Depot-Regel und
+   12-Monats-Löschung bleiben). Vorher prüfen, dass Rangliste (30 Tage), Punkte und Pilotziel an `cleanups` hängen und nicht
+   an `reports.status = cleaned`, sonst würden sie mit der Archivierung schrumpfen. Texte anpassen: `lClean`, `cleanText`
+   (DE/EN: „bleibt eine Woche“), `datenschutz.html` Zeile ~77 und `privacy.html` Zeile ~80 (30 → 7 Tage);
+   Rechtstexte unabhängig prüfen lassen.
    Testen: beide Knöpfe in allen vier Kombinationen, herausgezoomt und hineingezoomt, Handy und Desktop.
 7. Status-Knöpfe oben springen zur Karte (Wunsch Simon, 03.12.2026), auf Handy und Desktop:
    Ist man weiter unten auf der Seite, scrollt jeder der drei Knöpfe zurück zur Karte.
@@ -112,15 +118,32 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    in den letzten 30 Tagen (wie beim Pilotziel). Nur die Zahl je Veedel ausliefern, nie Namen oder IDs:
    als View oder `security definer`-Funktion mit Aggregation, RLS von `profiles` bleibt unverändert. Neue Migrationsdatei.
    Anzeige z. B. „Ehrenfeld · 12 Ecken · 4 Aktive“ (DE/EN). Sicherheitsregel unabhängig prüfen lassen.
+   Ergänzung Simon (03.12.2026): Sortiert nach beseitigten Meldungen (letzte 30 Tage). Sichtbar sind nur die ersten
+   3 Veedel, darunter ein Knopf „Alle Veedel zeigen“ / „Show all Veedel“ (`aria-expanded`), der die übrigen aufklappt
+   und wieder zuklappt. Die Zahl der Aktiven steht auch bei 1 (keine Mindestzahl, Entscheidung Simon).
 9. Kategorien im Fenster „Müll melden“ auf dem Handy (Wunsch Simon, 03.12.2026): zu gequetscht. Mehr Abstand zwischen
    den Kategorie-Knöpfen (mind. 10 px) und größere Knöpfe (Trefferfläche mind. 44 px hoch). Passen sie nicht in eine
    Zeile, umbrechen (`flex-wrap: wrap`) statt zusammenzudrücken (heute `#p-new .cats { gap: 6px; flex-wrap: nowrap; }`).
    Testen auf 360 px Breite.
-10. Vierter Status-Knopf „Depots“ (Wunsch Simon, 03.12.2026): neben „sauber“, „offen“, „aktiv“, Farbe Orange wie die
-   Depot-Pins (Punkt orange, Zahl = Depots, die gerade auf Abholung warten, `status = depot`). Verhalten wie „offen“
-   und Punkt 7: springt zur Karte, schaltet eine eigene Ebene mit orangen Punkten (herausgezoomt) ein und aus,
-   `aria-pressed`, Rahmen in Orange wenn an. Die Erklärung bleibt erreichbar: im Fenster eines Depot-Pins ein Link
-   „Was ist ein Depot?“, der zu „Fragen“ springt und die Depot-Frage (q2/a2) aufklappt. DE/EN.
+10. Vierter Status-Knopf „Depots“ (Wunsch Simon, 03.12.2026, ergänzt am selben Tag): neben „sauber“, „offen“, „aktiv“,
+   Farbe Orange wie die Depot-Pins (Punkt orange, Zahl = Depots, die gerade auf Abholung warten, `status = depot`).
+   * Karte: Depots sind im Grundzustand ausgeblendet, auch hineingezoomt (die „D“-Pins erscheinen nur, wenn der Knopf an ist).
+     Verhalten wie „offen“ und Punkt 7: springt zur Karte, schaltet die Depot-Ebene ein und aus (herausgezoomt orange
+     Punkte, hineingezoomt „D“-Pins), `aria-pressed`, Rahmen in Orange wenn an. Wer gerade selbst ein Depot angelegt hat
+     (`doneDepot`), bekommt die Ebene automatisch eingeschaltet, damit das neue „D“ sichtbar ist.
+   * Erklärung: Beim Einschalten erscheint über der Karte ein kleiner Kasten „Depots richtig anlegen“ mit X (44 × 44 px),
+     einmal pro Seitenaufruf (nur Variable, kein localStorage). Inhalt kurz, darunter „Mehr dazu“ → springt zu „Fragen“
+     und klappt q2/a2 auf. Dieselben Hinweise erscheinen beim Abhaken, sobald „Depot zum Abholen“ gewählt ist, und
+     werden in a2 ergänzt. Im Fenster eines Depot-Pins Link „Was ist ein Depot?“ zu q2/a2. Alles DE/EN.
+     Textvorschlag (von Simon freigeben lassen):
+     - Säcke fest zuknoten. Essensreste extra gut einpacken, sonst reißen Ratten, Krähen oder Füchse sie auf.
+     - Gut sichtbar abstellen, z. B. neben einem öffentlichen Mülleimer, nicht im Gebüsch.
+       Gehweg, Radweg, Einfahrten und Hauseingänge frei lassen.
+     - Alle Säcke an einer Stelle sammeln, nicht verteilen.
+     - Kein Sperrmüll, keine Spritzen oder Chemikalien ins Depot: liegen lassen und der Stadt melden.
+     - Den Pin genau dort setzen, wo die Säcke stehen.
+     Offen (Simon klärt mit der AWB vor dem Launch): Die Stadt Köln bittet Einzelsammler, der AWB zu melden, wo
+     Säcke zur Abholung stehen. Ob und wie das in den Hinweis gehört, erst nach Antwort der AWB einbauen.
    Handy: vier Knöpfe passen auf 360 px nur mit kurzen Texten (z. B. „3 Depots“). Passt es nicht, wird die Knopfreihe
    waagerecht wischbar statt gequetscht. Testen auf 360 px und Desktop, zusammen mit Punkt 6 und 7.
 11. Route planen, Umkreis (Wunsch Simon, 03.12.2026, `assets/route.js`):
@@ -135,4 +158,8 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      beheben. Der Kreis bleibt sichtbar, solange die Planung offen ist.
    * Bereits angetippte Stellen bleiben ausgewählt, wenn der Kreis bewegt wird, solange sie noch drin liegen.
    Testen auf dem Handy: Stufen wechseln, zoomen, verschieben, Routensymbol antippen; Kreis und Auswahl bleiben stimmig.
+12. Kopfzeile bei mittlerer Breite (gefunden 03.12.2026): Zwischen 900 px und ca. 950 px rutscht „Kontakt“ (EN: „Contact“)
+   in eine zweite Zeile unter die anderen Menüpunkte. Gemessen lokal mit Chromium (900 px: zwei Zeilen, ab 960 px: eine).
+   Vorschlag: Burger-Menü bis 1023 px (`@media (max-width: 1023px)` nur für Kopfzeile/Menü, nicht für das übrige
+   Handy-Layout) oder `.nav .links` mit `flex-wrap: nowrap` und kleinerem Abstand. Testen bei 900, 960, 1024, 1280 px, DE und EN.
 
