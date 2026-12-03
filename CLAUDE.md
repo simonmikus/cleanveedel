@@ -116,4 +116,11 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    den Kategorie-Knöpfen (mind. 10 px) und größere Knöpfe (Trefferfläche mind. 44 px hoch). Passen sie nicht in eine
    Zeile, umbrechen (`flex-wrap: wrap`) statt zusammenzudrücken (heute `#p-new .cats { gap: 6px; flex-wrap: nowrap; }`).
    Testen auf 360 px Breite.
+10. Vierter Status-Knopf „Depots“ (Wunsch Simon, 03.12.2026): neben „sauber“, „offen“, „aktiv“, Farbe Orange wie die
+   Depot-Pins (Punkt orange, Zahl = Depots, die gerade auf Abholung warten, `status = depot`). Verhalten wie „offen“
+   und Punkt 7: springt zur Karte, schaltet eine eigene Ebene mit orangen Punkten (herausgezoomt) ein und aus,
+   `aria-pressed`, Rahmen in Orange wenn an. Die Erklärung bleibt erreichbar: im Fenster eines Depot-Pins ein Link
+   „Was ist ein Depot?“, der zu „Fragen“ springt und die Depot-Frage (q2/a2) aufklappt. DE/EN.
+   Handy: vier Knöpfe passen auf 360 px nur mit kurzen Texten (z. B. „3 Depots“). Passt es nicht, wird die Knopfreihe
+   waagerecht wischbar statt gequetscht. Testen auf 360 px und Desktop, zusammen mit Punkt 6 und 7.
 
