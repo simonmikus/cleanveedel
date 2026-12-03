@@ -406,7 +406,7 @@
     <div class="wrap">
       <button type="button" class="pill clean" id="pillClean" aria-pressed="false"><span class="dot"></span><span><strong id="nClean">–</strong> <span class="long" data-i18n="pClean"></span><span class="short" data-i18n="pCleanS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill open" id="pillOpen" aria-pressed="false"><span class="dot"></span><span><strong id="nOpen">–</strong> <span class="long" data-i18n="pOpen"></span><span class="short" data-i18n="pOpenS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button type="button" class="pill active" data-go="rangliste"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pill active" id="pillActive"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
   </div>
 </header>
@@ -896,8 +896,6 @@ $("burger").addEventListener("click", (e) => { e.stopPropagation(); setMenu(!men
 document.addEventListener("click", (e) => { if (menuOpen && !$("nav").contains(e.target)) setMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closePanel(); } });
 $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
-document.querySelectorAll("[data-go]").forEach((b) =>
-  b.addEventListener("click", () => $(b.dataset.go).scrollIntoView({ behavior: "smooth" })));
 
 // ---------- Karte ----------
 const map = L.map("map", { zoomControl: false, attributionControl: false }).setView([50.9375, 6.9603], 12);
@@ -1014,14 +1012,27 @@ function onZoom() {
 map.on("zoomend", onZoom);
 
 // „6 offen“ / „5 sauber“: Punkte ein- und ausblenden. Ausschnitt und Zoom der Karte bleiben, wie man sie eingestellt hat.
+// Ist man weiter unten auf der Seite, springen alle Status-Knöpfe zurück zur Karte.
+// Ist die Karte schon zum großen Teil sichtbar, wird nicht gesprungen.
+function mapInView() {
+  const r = document.querySelector(".mapwrap").getBoundingClientRect();
+  const top = Math.max(r.top, header.offsetHeight), bottom = Math.min(r.bottom, innerHeight);
+  return bottom - top >= Math.min(r.height, innerHeight - header.offsetHeight) * 0.6;
+}
+function toMap() {
+  if (mapInView()) return;
+  const y = $("karte").getBoundingClientRect().top + scrollY - header.offsetHeight;
+  window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+}
 function setPill(id, on) {
   $(id).classList.toggle("on", on);
   $(id).setAttribute("aria-pressed", on);
   onZoom();
-  if (!isMobile()) $("karte").scrollIntoView({ behavior: "smooth" });
+  toMap();
 }
 $("pillOpen").addEventListener("click", () => { showDots = !showDots; setPill("pillOpen", showDots); });
 $("pillClean").addEventListener("click", () => { showClean = !showClean; setPill("pillClean", showClean); });
+$("pillActive").addEventListener("click", toMap);
 
 let toastTimer = null;
 function toast(text) {
