@@ -86,4 +86,20 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
 4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
+5. Smartphone, Fenster „Müll melden“ (Wunsch Simon, 03.12.2026): Das geöffnete Fenster lässt sich nur an der oberen Kante
+   (Griff `.grab` und der Streifen darum, ca. 32 px hoch) nach unten wegwischen und schließt dann wie `closePanel()`.
+   Wischen oder Scrollen im übrigen Fenster (Kategorien, Textfeld, Turnstile, Knöpfe) schließt es nie.
+   Kurzes Ziehen unter der Schwelle (ca. 25 % der Fensterhöhe) federt zurück. Gilt auch für die anderen unteren Fenster.
+   Schließen bleibt außerdem möglich über den Knopf „Abbrechen“ unten und über ein kleines X oben rechts im Fenster
+   (Trefferfläche mind. 44 × 44 px, `aria-label` „Schließen“, im Desktop-Fenster ebenso).
+   Auf dem Handy testen: Formular ausfüllen und darin scrollen, ohne dass das Fenster zugeht.
+6. Grüner Status-Knopf „sauber“ (Wunsch Simon, 03.12.2026): Er wird ein Schalter wie „offene Stellen“ (`#pillOpen`)
+   statt eines Sprungs zur Karte (`data-go="karte"` entfällt). Ein Tipp blendet die beseitigten Stellen (`status = cleaned`)
+   auf der Karte ein, der nächste wieder aus. Grundzustand aus, wie bei „offen“.
+   Eingeschaltet, herausgezoomt (unter `ZOOM_PINS`): beseitigte Stellen als grüne Punkte in einer eigenen Ebene,
+   unabhängig von den roten Punkten des Knopfs „offen“ und zusammen mit ihnen nutzbar.
+   Hineingezoomt bleiben die grünen ✓-Pins wie bisher sichtbar.
+   Knopf zeigt den Zustand wie „offen“: `aria-pressed`, im eingeschalteten Zustand Rahmen in Grün.
+   Auf dem Desktop scrollt ein Tipp wie bei „offen“ zur Karte. Die Zahl im Knopf (Ecken diese Woche) bleibt.
+   Testen: beide Knöpfe in allen vier Kombinationen, herausgezoomt und hineingezoomt, Handy und Desktop.
 
