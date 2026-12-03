@@ -427,7 +427,7 @@ async function finishSteps() {
 // ---------- Fenster ----------
 function renderSending(i, n) {
   const box = $("p-route");
-  box.replaceChildren(el("span", { className: "grab" }), el("h2", { text: t("rtWalkT") }),
+  box.replaceChildren(el("h2", { text: t("rtWalkT") }),
     el("p", { className: "strong", text: tr("rtSending", { i, n }) }));
 }
 function photoBox(which, label, blob) {
@@ -441,7 +441,7 @@ function photoBox(which, label, blob) {
 function renderRoute() {
   const box = $("p-route");
   rtUrls.forEach((u) => URL.revokeObjectURL(u)); rtUrls = [];
-  const kids = [el("span", { className: "grab" })];
+  const kids = [];
   const msg = el("p", { className: "msg", id: "rtMsg", role: "status" });
 
   if (routeMode === "done" && results) {
@@ -565,6 +565,11 @@ window.addEventListener("cv-auth", (ev) => {
   }
 });
 routeLang = () => { if (!$("p-route").hidden) renderRoute(); drawRoute(); };
+// Fenster geschlossen (X, Wischen, Esc): Planung verwerfen, fertige Auswertung schließen. Eine laufende Route bleibt.
+routeOnClose = () => {
+  if (plan) { plan = null; routeMode = null; drawRoute(); }
+  else if (routeMode === "done" && results && !results.retry) { results = null; routeMode = null; }
+};
 $("routeBtn").addEventListener("click", () => (route || results ? openRoute() : startPlan()));
 
 applyLang();

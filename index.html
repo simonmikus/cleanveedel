@@ -128,11 +128,18 @@
   .draft { display: block; width: 26px; height: 26px; border-radius: 50%; border: 3px dashed var(--red); background: rgba(200,16,46,.2); }
 
   /* ---------- Seitenleiste / Fenster von unten ---------- */
-  .panel { flex: 1 1 320px; min-width: 280px; border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: #fff; }
+  .panel { position: relative; flex: 1 1 320px; min-width: 280px; border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: #fff; }
   .panel > div, .panel > form { display: flex; flex-direction: column; gap: 12px; }
   .panel h2 { margin: 0; font-weight: 700; font-size: 24px; }
   .panel p { margin: 0; font-size: 15px; color: var(--text); }
-  .grab { display: none; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--input); }
+  /* Oberer Streifen: Griff zum Wegwischen (nur Handy) und X zum Schließen. Am Desktop nur das X. */
+  .panel > .sheet-top { display: none; }
+  body.sheet-open .panel > .sheet-top { display: block; position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; z-index: 3; }
+  .sheet-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none;
+    font-size: 26px; line-height: 1; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+  .sheet-x:hover { color: var(--ink); }
+  .panel > [id^="p-"] > :first-child { margin-right: 40px; }   /* Platz für das X */
+  .grab { display: none; }
   .badge { align-self: flex-start; padding: 4px 10px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 600; }
   .panel p.meta { font-size: 14px; color: var(--muted); }
   .cats { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -340,11 +347,18 @@
     .mapwrap { flex-basis: 100%; height: calc(100svh - var(--head-h)); min-height: 380px; border-radius: 0; border: 0; }
     body:not(.sheet-open) .intro { display: block; }
     .panel { position: fixed; z-index: 1050; left: 0; right: 0; bottom: 0; min-width: 0; max-height: 72svh; overflow-y: auto;
+      overscroll-behavior: contain;
       border: 0; border-radius: 20px 20px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
       box-shadow: 0 -8px 24px rgba(0,0,0,.15); }
     body:not(.sheet-open) .panel { display: none; }
     #p-intro { display: none !important; }
-    .grab { display: block; }
+    /* Nur dieser Streifen (ca. 32 px) lässt sich ziehen; er bleibt beim Scrollen oben stehen */
+    body.sheet-open .panel > .sheet-top { position: sticky; top: -10px; right: auto; width: auto; height: 32px;
+      margin: -10px -18px 0; background: #fff; touch-action: none; cursor: grab; }
+    body.new-open .panel > .sheet-top { top: -8px; margin: -8px -16px 0; }
+    .sheet-top .grab { display: block; position: absolute; left: 50%; top: 12px; width: 40px; height: 5px; margin-left: -20px;
+      border-radius: 3px; background: var(--input); }
+    .sheet-x { right: 4px; }
     .panel h2 { font-size: 22px; }
     /* Melden: kompakt, damit die Stelle in der Karte sichtbar bleibt */
     body.new-open .panel { padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
@@ -432,13 +446,13 @@
       </div>
 
       <aside class="panel" id="panel" aria-live="polite">
+        <div class="sheet-top" id="sheetTop"><span class="grab"></span><button type="button" class="sheet-x" id="panelX" aria-label="Schließen" data-i18n-aria="close">×</button></div>
         <div id="p-intro">
           <h2 data-i18n="introTitle"></h2>
           <p data-i18n="introText"></p>
         </div>
 
         <form id="p-new" hidden novalidate>
-          <span class="grab"></span>
           <h2 data-i18n="newTitle"></h2>
           <p id="newText"></p>
           <fieldset class="cats" id="cats"><legend data-i18n="what"></legend></fieldset>
@@ -463,7 +477,6 @@
         <div id="p-route" hidden></div>
 
         <div id="p-pin" hidden>
-          <span class="grab"></span>
           <span class="badge" id="pinBadge"></span>
           <h2 id="pinTitle"></h2>
           <p class="meta" id="pinMeta"></p>
@@ -1143,12 +1156,44 @@ function clearDraft() {
   if (draftMarker) { map.removeLayer(draftMarker); draftMarker = null; }
 }
 
+let routeOnClose = null;   // route.js: Planung beenden, wenn ihr Fenster geschlossen wird
 function closePanel() {
   clearDraft();
   if (selId !== null) { selId = null; draw(); }
+  if (!$("p-route").hidden && routeOnClose) routeOnClose();
   showPanel("p-intro");
 }
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closePanel));
+$("panelX").addEventListener("click", closePanel);
+
+// Handy: Fenster nur am oberen Streifen nach unten wegwischen. Unter 25 % der Höhe federt es zurück.
+// Im übrigen Fenster wird normal gescrollt, dort schließt nichts.
+(() => {
+  const panel = $("panel"), grip = $("sheetTop");
+  let y0 = null, dy = 0;
+  const reset = () => { panel.style.transition = ""; panel.style.transform = ""; };
+  grip.addEventListener("pointerdown", (e) => {
+    if (!isMobile() || e.target.closest("#panelX") || e.button > 0) return;
+    y0 = e.clientY; dy = 0;
+    grip.setPointerCapture(e.pointerId);
+    panel.style.transition = "none";
+  });
+  grip.addEventListener("pointermove", (e) => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.clientY - y0);
+    panel.style.transform = dy ? "translateY(" + dy + "px)" : "";
+  });
+  const end = (cancel) => {
+    if (y0 === null) return;
+    y0 = null;
+    const h = panel.offsetHeight, close = !cancel && dy > h * 0.25;
+    panel.style.transition = "transform .2s ease-out";
+    panel.style.transform = close ? "translateY(" + h + "px)" : "";
+    setTimeout(() => { if (close) closePanel(); reset(); }, 200);
+  };
+  grip.addEventListener("pointerup", () => end(false));
+  grip.addEventListener("pointercancel", () => end(true));
+})();
 
 function setDraft(ll) {
   if (!inKoeln(ll)) { toast(t("outside")); return false; }
