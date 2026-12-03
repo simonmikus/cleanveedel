@@ -66,6 +66,7 @@
   .pill.active { background: var(--lila-bg); color: var(--lila-ink); } .pill.active .dot { background: var(--lila); }
   .short { display: none; }
   .pill.open.on { outline: 2px solid var(--red); outline-offset: 2px; }
+  .pill.clean.on { outline: 2px solid var(--green); outline-offset: 2px; }
 
   /* ---------- Logo und Startbereich (Stil C, 30.11.2026) ---------- */
   .brand { display: inline-flex; align-items: center; }
@@ -403,7 +404,7 @@
   </div>
   <div class="pills">
     <div class="wrap">
-      <button type="button" class="pill clean" data-go="karte"><span class="dot"></span><span><strong id="nClean">–</strong> <span class="long" data-i18n="pClean"></span><span class="short" data-i18n="pCleanS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pill clean" id="pillClean" aria-pressed="false"><span class="dot"></span><span><strong id="nClean">–</strong> <span class="long" data-i18n="pClean"></span><span class="short" data-i18n="pCleanS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill open" id="pillOpen" aria-pressed="false"><span class="dot"></span><span><strong id="nOpen">–</strong> <span class="long" data-i18n="pOpen"></span><span class="short" data-i18n="pOpenS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill active" data-go="rangliste"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
@@ -679,7 +680,7 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und bestätige, dass eine Ecke wieder sauber ist.",
     fTrash: "Müll", fDanger: "Gefahr · später",
-    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt ein paar Tage)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
+    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
@@ -729,7 +730,7 @@ const T = {
     notOpen: "Diese Stelle ist nicht mehr offen.",
     depotText: "Hier stehen gesammelte Säcke und warten auf Abholung.", pickedUp: "Wurde abgeholt",
     pickedDone: "Danke! Das Depot ist jetzt erledigt.",
-    cleanText: "Diese Ecke ist sauber. Der Punkt bleibt ein paar Tage grün und verschwindet dann.",
+    cleanText: "Diese Ecke ist sauber. Der Punkt bleibt eine Woche grün und verschwindet dann.",
     cat_kleinmuell: "Kleinmüll", cat_sperrmuell: "Sperrmüll", cat_glas: "Glas", cat_sonstiges: "Sonstiges",
     s1t: "Melden", s1: "Zoome heran und tippe auf die Stelle in der Karte. Ohne Konto.",
     s2t: "Wegräumen", s2: "In die Tüte, den Müllsack, den öffentlichen Mülleimer oder als Depot zum Abholen.",
@@ -783,7 +784,7 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and confirm that a spot is clean again.",
     fTrash: "Litter", fDanger: "Hazard · later",
-    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays a few days)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
+    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
@@ -833,7 +834,7 @@ const T = {
     notOpen: "This spot is no longer open.",
     depotText: "Collected bags are waiting for pick-up here.", pickedUp: "Has been picked up",
     pickedDone: "Thanks! The depot is done.",
-    cleanText: "This spot is clean. The dot stays green for a few days and then disappears.",
+    cleanText: "This spot is clean. The dot stays green for one week and then disappears.",
     cat_kleinmuell: "Small litter", cat_sperrmuell: "Bulky waste", cat_glas: "Glass", cat_sonstiges: "Other",
     s1t: "Report", s1: "Zoom in and tap the spot on the map. No account needed.",
     s2t: "Clean up", s2: "Into a bag, a bin bag, a public bin or as a depot for pick-up.",
@@ -920,6 +921,8 @@ const heat = L.heatLayer([], {
 const pins = L.layerGroup();
 const dots = L.layerGroup();   // „offen“-Knopf: alle offenen Stellen als kleine Punkte, in jeder Zoomstufe
 let showDots = false;
+const cleanDots = L.layerGroup();   // „sauber“-Knopf: beseitigte Stellen als grüne Punkte (herausgezoomt)
+let showClean = false;
 let reports = [];
 let selId = null;
 // Routen (assets/route.js): Reservierungen anderer, Modus, Sprachwechsel
@@ -967,6 +970,12 @@ function draw() {
       fillColor: r.status === "open" ? "#C8102E" : "#6B7280"
     }).on("click", () => onPinClick(r)).addTo(dots);
   }
+  cleanDots.clearLayers();
+  for (const r of reports) {
+    if (r.status !== "cleaned") continue;
+    L.circleMarker([r.lat, r.lng], { radius: 6, weight: 2, color: "#fff", fillOpacity: 1, fillColor: "#1E7F4F" })
+      .on("click", () => onPinClick(r)).addTo(cleanDots);
+  }
   pins.clearLayers();
   for (const r of [...reports].sort((a, b) => (ORDER[a.status] || 0) - (ORDER[b.status] || 0))) {
     const l = look(r);
@@ -990,24 +999,29 @@ function onPinClick(r) {
   openPin(r);
 }
 
+// Herausgezoomt: Heatmap oder rote Punkte („offen“), dazu unabhängig grüne Punkte („sauber“).
+// Hineingezoomt: alle Pins (die grünen ✓ immer).
 function onZoom() {
   const near = map.getZoom() >= ZOOM_PINS;
-  if (near) { map.addLayer(pins); map.removeLayer(heat); map.removeLayer(dots); }
-  else if (showDots) { map.removeLayer(pins); map.removeLayer(heat); map.addLayer(dots); }
-  else { map.removeLayer(pins); map.removeLayer(dots); safeHeat(() => map.addLayer(heat)); }
+  const want = (layer, on) => { if (on) map.addLayer(layer); else map.removeLayer(layer); };
+  want(pins, near);
+  want(dots, !near && showDots);
+  want(cleanDots, !near && showClean);
+  if (!near && !showDots) safeHeat(() => map.addLayer(heat)); else map.removeLayer(heat);
   document.body.classList.toggle("zoomed", near);
   if (near) setMenu(false);
 }
 map.on("zoomend", onZoom);
 
-// „6 offen“: Punkte ein- und ausblenden. Ausschnitt und Zoom der Karte bleiben, wie man sie eingestellt hat.
-$("pillOpen").addEventListener("click", () => {
-  showDots = !showDots;
-  $("pillOpen").classList.toggle("on", showDots);
-  $("pillOpen").setAttribute("aria-pressed", showDots);
+// „6 offen“ / „5 sauber“: Punkte ein- und ausblenden. Ausschnitt und Zoom der Karte bleiben, wie man sie eingestellt hat.
+function setPill(id, on) {
+  $(id).classList.toggle("on", on);
+  $(id).setAttribute("aria-pressed", on);
   onZoom();
   if (!isMobile()) $("karte").scrollIntoView({ behavior: "smooth" });
-});
+}
+$("pillOpen").addEventListener("click", () => { showDots = !showDots; setPill("pillOpen", showDots); });
+$("pillClean").addEventListener("click", () => { showClean = !showClean; setPill("pillClean", showClean); });
 
 let toastTimer = null;
 function toast(text) {
