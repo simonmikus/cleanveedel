@@ -162,4 +162,12 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    in eine zweite Zeile unter die anderen Menüpunkte. Gemessen lokal mit Chromium (900 px: zwei Zeilen, ab 960 px: eine).
    Vorschlag: Burger-Menü bis 1023 px (`@media (max-width: 1023px)` nur für Kopfzeile/Menü, nicht für das übrige
    Handy-Layout) oder `.nav .links` mit `flex-wrap: nowrap` und kleinerem Abstand. Testen bei 900, 960, 1024, 1280 px, DE und EN.
+13. Depots und AWB (Idee Simon, 03.12.2026) – NUR PLANEN, NICHT BAUEN, bis die AWB zugesagt hat:
+   * Schnittstelle für die AWB: Neues Depot (mit Foto) wird der AWB automatisch gemeldet.
+   * Ein „D“ wird erst nach der Abholung sauber. Die heutige Regel in `purge_old_data()` („Depot nach 30 Tagen
+     automatisch erledigt“) widerspricht dem; mit Simon klären, ob sie bis zur AWB-Anbindung bleibt.
+   * Die AWB markiert ein Depot als „Abholung kommt“: Pin blau, Fenster mit blauem Rahmen und dem Text „Abholung kommt“.
+     Neuer Status, eigene Rolle für AWB-Konten mit eigener RLS.
+   * Vorher klären: Wie will die AWB informiert werden (E-Mail, eigenes Portal, API)? Wer darf welchen Status setzen?
+   Ergebnis als Plan in `docs/plan-awb.md`, Sicherheitsregeln unabhängig prüfen lassen.
 
