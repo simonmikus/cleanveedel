@@ -100,6 +100,20 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    unabhängig von den roten Punkten des Knopfs „offen“ und zusammen mit ihnen nutzbar.
    Hineingezoomt bleiben die grünen ✓-Pins wie bisher sichtbar.
    Knopf zeigt den Zustand wie „offen“: `aria-pressed`, im eingeschalteten Zustand Rahmen in Grün.
-   Auf dem Desktop scrollt ein Tipp wie bei „offen“ zur Karte. Die Zahl im Knopf (Ecken diese Woche) bleibt.
+   Sprung zur Karte siehe Punkt 7. Die Zahl im Knopf (Ecken diese Woche) bleibt.
    Testen: beide Knöpfe in allen vier Kombinationen, herausgezoomt und hineingezoomt, Handy und Desktop.
+7. Status-Knöpfe oben springen zur Karte (Wunsch Simon, 03.12.2026), auf Handy und Desktop:
+   Ist man weiter unten auf der Seite, scrollt jeder der drei Knöpfe zurück zur Karte.
+   „sauber“ und „offen“ schalten danach zusätzlich ihre Ebene um (Punkt 6 und `#pillOpen`), sodass man das Ergebnis sieht.
+   „aktiv“ springt nur zur Karte (nicht mehr zur Rangliste, `data-go="rangliste"` entfällt) und schaltet nichts.
+   Ist die Karte schon sichtbar, wird nur umgeschaltet, ohne zu springen. Testen: von „Fragen“ und „Kontakt“ aus jeden Knopf.
+8. Veedel-Rangliste (Wunsch Simon, 03.12.2026): Neben jedem Veedel steht zusätzlich, wie viele aktive Aufräumer dieses
+   Veedel dauerhaft als eigenes gewählt haben (`profiles.stadtteil`). Aktiv = mindestens eine bestätigte Beseitigung
+   in den letzten 30 Tagen (wie beim Pilotziel). Nur die Zahl je Veedel ausliefern, nie Namen oder IDs:
+   als View oder `security definer`-Funktion mit Aggregation, RLS von `profiles` bleibt unverändert. Neue Migrationsdatei.
+   Anzeige z. B. „Ehrenfeld · 12 Ecken · 4 Aktive“ (DE/EN). Sicherheitsregel unabhängig prüfen lassen.
+9. Kategorien im Fenster „Müll melden“ auf dem Handy (Wunsch Simon, 03.12.2026): zu gequetscht. Mehr Abstand zwischen
+   den Kategorie-Knöpfen (mind. 10 px) und größere Knöpfe (Trefferfläche mind. 44 px hoch). Passen sie nicht in eine
+   Zeile, umbrechen (`flex-wrap: wrap`) statt zusammenzudrücken (heute `#p-new .cats { gap: 6px; flex-wrap: nowrap; }`).
+   Testen auf 360 px Breite.
 
