@@ -67,6 +67,19 @@
   .short { display: none; }
   .pill.open.on { outline: 2px solid var(--red); outline-offset: 2px; }
   .pill.clean.on { outline: 2px solid var(--green); outline-offset: 2px; }
+  .pill.depot { background: #FBEEDF; color: #7A3A06; } .pill.depot .dot { background: var(--depot); border-radius: 2px; }
+  .pill.depot.on { outline: 2px solid var(--depot); outline-offset: 2px; }
+  /* Kasten „Depots richtig anlegen“ über der Karte */
+  .depotbox { position: absolute; z-index: 560; left: 12px; top: 12px; max-width: 420px; margin-right: 64px; padding: 14px 52px 14px 16px;
+    border-radius: 12px; background: #fff; border-left: 5px solid var(--depot); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.45; }
+  .depotbox h3 { margin: 0 0 4px; font-size: 16px; }
+  .depotbox p { margin: 0 0 6px; color: var(--text); }
+  .depotbox .linkbtn { padding: 4px 0; color: var(--depot); font-weight: 600; }
+  .depotbox .sheet-x { top: 2px; right: 2px; }
+  .tips { margin: 8px 0 0; padding-left: 20px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
+  .panel .tips { font-size: 14px; margin: 0; }
+  .depothint { padding: 12px 14px; border-radius: 10px; background: #FBEEDF; }
+  .depothint .dq { margin: 0; }
 
   /* ---------- Logo und Startbereich (Stil C, 30.11.2026) ---------- */
   .brand { display: inline-flex; align-items: center; }
@@ -333,8 +346,10 @@
       stroke-linecap: round; stroke-linejoin: round; }
     .nav-foot { flex-direction: row; padding: 8px 8px 0; border-top: 1px solid var(--line2); margin-top: 6px; gap: 8px; }
     .login { flex: 1; height: 40px; border: 0; background: var(--ink); color: #fff; }
-    .pills .wrap { padding: 8px 12px; gap: 6px; flex-wrap: nowrap; }
-    .pill { flex: 1; justify-content: center; height: 36px; padding: 0 8px; font-size: 12px; gap: 6px; }
+    /* Vier Knöpfe: passen sie nicht, wird die Reihe waagerecht wischbar statt gequetscht */
+    .pills .wrap { padding: 8px 12px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .pills .wrap::-webkit-scrollbar { display: none; }
+    .pill { flex: 1 0 auto; justify-content: center; height: 36px; padding: 0 8px; font-size: 12px; gap: 6px; }
     .pill svg, .long { display: none; } .short { display: inline; }
     body.zoomed .site { max-height: 0; border-bottom-width: 0; padding-top: 0; }
 
@@ -412,6 +427,7 @@
     <div class="wrap">
       <button type="button" class="pill clean" id="pillClean" aria-pressed="false"><span class="dot"></span><span><strong id="nClean">–</strong> <span class="long" data-i18n="pClean"></span><span class="short" data-i18n="pCleanS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill open" id="pillOpen" aria-pressed="false"><span class="dot"></span><span><strong id="nOpen">–</strong> <span class="long" data-i18n="pOpen"></span><span class="short" data-i18n="pOpenS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pill depot" id="pillDepot" aria-pressed="false"><span class="dot"></span><span><strong id="nDepot">–</strong> <span class="long" data-i18n="pDepot"></span><span class="short" data-i18n="pDepotS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill active" id="pillActive"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
   </div>
@@ -450,6 +466,12 @@
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <p class="intro" data-i18n="introMobile"></p>
         <div class="toast" id="toast" role="status" hidden></div>
+        <div class="depotbox" id="depotBox" role="note" aria-labelledby="depotBoxT" hidden>
+          <h3 id="depotBoxT" data-i18n="depotBoxT"></h3>
+          <p data-i18n="depotBoxP"></p>
+          <button type="button" class="linkbtn" id="depotMore" data-i18n="depotMore"></button>
+          <button type="button" class="sheet-x" id="depotBoxX" aria-label="Schließen" data-i18n-aria="close">×</button>
+        </div>
       </div>
 
       <aside class="panel" id="panel" aria-live="polite">
@@ -495,6 +517,7 @@
             <div id="cleanFields" class="pin-actions">
               <p class="dq" id="dispQ" data-i18n="dispQ"></p>
               <div class="disp" id="disposals" role="group" aria-labelledby="dispQ"></div>
+              <div class="depothint" id="depotHint" hidden><p class="dq" data-i18n="depotBoxT"></p><ul class="tips" data-tips></ul></div>
               <label class="field" id="veedelRow"><span data-i18n="pointsFor"></span><select id="veedelSel"></select></label>
               <p class="note strong-note" id="afterHint" data-i18n="afterHint"></p>
               <div class="photos-in" id="photosIn">
@@ -523,6 +546,7 @@
           </div>
           <div class="pin-actions" id="pinDepot">
             <p data-i18n="depotText"></p>
+            <button type="button" class="linkbtn" data-depot-faq data-i18n="depotWhat"></button>
             <button type="button" class="btn line" id="pickupBtn" data-i18n="pickedUp"></button>
           </div>
           <p id="pinClean" data-i18n="cleanText"></p>
@@ -577,7 +601,7 @@
   <div class="wrap block faq">
     <h2 data-i18n="faqTitle"></h2>
     <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
-    <details open><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+    <details open id="q2d"><summary data-i18n="q2"></summary><p data-i18n="a2"></p><p data-i18n="a2tipsT"></p><ul class="tips" data-tips></ul></details>
     <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
     <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
     <div class="ask">
@@ -683,6 +707,18 @@ const T = {
     pClean: "Ecken diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
     pActive: "Aufräumer aktiv", pActiveS: "aktiv",
+    pDepot: "Depots warten auf Abholung", pDepotS: "Depots",
+    depotBoxT: "Depots richtig anlegen",
+    depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
+    depotMore: "Mehr dazu", depotWhat: "Was ist ein Depot?",
+    a2tipsT: "So legst du ein Depot richtig an:",
+    depotTips: [
+      "Säcke fest zuknoten. Essensreste extra gut einpacken, sonst reißen Ratten, Krähen oder Füchse sie auf.",
+      "Gut sichtbar abstellen, z. B. neben einem öffentlichen Mülleimer, nicht im Gebüsch. Gehweg, Radweg, Einfahrten und Hauseingänge frei lassen.",
+      "Alle Säcke an einer Stelle sammeln, nicht verteilen.",
+      "Kein Sperrmüll, keine Spritzen oder Chemikalien ins Depot: liegen lassen und der Stadt melden.",
+      "Den Pin genau dort setzen, wo die Säcke stehen."
+    ],
     kicker: "KÖLN · PILOT",
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und bestätige, dass eine Ecke wieder sauber ist.",
@@ -788,6 +824,18 @@ const T = {
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
     pActive: "active cleaners", pActiveS: "active",
+    pDepot: "depots awaiting pick-up", pDepotS: "depots",
+    depotBoxT: "Setting up depots properly",
+    depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
+    depotMore: "Learn more", depotWhat: "What is a depot?",
+    a2tipsT: "How to set up a depot properly:",
+    depotTips: [
+      "Tie bags tightly. Wrap food waste especially well, otherwise rats, crows or foxes will tear them open.",
+      "Place them where they are clearly visible, e.g. next to a public bin, not in the bushes. Keep pavements, cycle paths, driveways and house entrances clear.",
+      "Collect all bags in one place, do not spread them out.",
+      "No bulky waste, syringes or chemicals in the depot: leave them where they are and report them to the city.",
+      "Put the pin exactly where the bags are."
+    ],
     kicker: "COLOGNE · PILOT",
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and confirm that a spot is clean again.",
@@ -925,12 +973,20 @@ const heat = L.heatLayer([], {
   radius: 28, blur: 22, maxZoom: 16,
   gradient: { 0.3: "#ffd6d9", 0.6: "#ff6b75", 1.0: "#C8102E" }
 });
+// leaflet.heat zeichnet erst im nächsten Frame. Wurde die Ebene bis dahin entfernt (z. B. hineingezoomt),
+// ist _map leer und es gäbe einen Fehler: dann einfach nicht zeichnen.
+const heatRedraw = heat._redraw;
+heat._redraw = function () { if (this._map) heatRedraw.call(this); };
 const pins = L.layerGroup();
 const dots = L.layerGroup();   // „offen“-Knopf: alle offenen Stellen als kleine Punkte, in jeder Zoomstufe
 let showDots = false;
 const cleanDots = L.layerGroup();   // „sauber“-Knopf: beseitigte Stellen als grüne Punkte (herausgezoomt)
 let showClean = false;
+const depotDots = L.layerGroup();   // „Depots“-Knopf: herausgezoomt orange Punkte, hineingezoomt „D“-Pins
+let showDepot = false;              // Grundzustand: Depots ausgeblendet, auch hineingezoomt
+let depotBoxShown = false;          // Kasten „Depots richtig anlegen“ einmal pro Seitenaufruf (nur Variable)
 let reports = [];
+let reportsLoaded = false;
 let selId = null;
 // Routen (assets/route.js): Reservierungen anderer, Modus, Sprachwechsel
 let reservedUntil = new Map();   // report_id -> Ablaufzeit (ISO)
@@ -983,8 +1039,18 @@ function draw() {
     L.circleMarker([r.lat, r.lng], { radius: 6, weight: 2, color: "#fff", fillOpacity: 1, fillColor: "#1E7F4F" })
       .on("click", () => onPinClick(r)).addTo(cleanDots);
   }
+  depotDots.clearLayers();
+  let nDepot = 0;
+  for (const r of reports) {
+    if (r.status !== "depot") continue;
+    nDepot++;
+    L.circleMarker([r.lat, r.lng], { radius: 6, weight: 2, color: "#fff", fillOpacity: 1, fillColor: "#B45309" })
+      .on("click", () => onPinClick(r)).addTo(depotDots);
+  }
+  if (reportsLoaded) $("nDepot").textContent = nDepot;   // bis dahin „–“ wie die anderen Zahlen
   pins.clearLayers();
   for (const r of [...reports].sort((a, b) => (ORDER[a.status] || 0) - (ORDER[b.status] || 0))) {
+    if (r.status === "depot" && !showDepot && r.id !== selId) continue;   // Depots nur mit Knopf (oder gerade geöffnet)
     const l = look(r);
     const cnt = r.mark_count >= 2 ? '<i class="cnt">×' + r.mark_count + "</i>" : "";
     const cam = r.photo_path && canClean(r) ? '<i class="pcam">' + CAM_SVG + "</i>" : "";
@@ -1014,6 +1080,7 @@ function onZoom() {
   want(pins, near);
   want(dots, !near && showDots);
   want(cleanDots, !near && showClean);
+  want(depotDots, !near && showDepot);
   if (!near && !showDots) safeHeat(() => map.addLayer(heat)); else map.removeLayer(heat);
   document.body.classList.toggle("zoomed", near);
   if (near) setMenu(false);
@@ -1043,6 +1110,32 @@ $("pillOpen").addEventListener("click", () => { showDots = !showDots; setPill("p
 $("pillClean").addEventListener("click", () => { showClean = !showClean; setPill("pillClean", showClean); });
 $("pillActive").addEventListener("click", toMap);
 
+// „Depots“: Ebene schalten; beim ersten Einschalten pro Seitenaufruf den Kasten mit Hinweisen zeigen
+function setDepots(on, withBox) {
+  showDepot = on;
+  draw();
+  setPill("pillDepot", on);
+  if (on && withBox && !depotBoxShown) { depotBoxShown = true; $("depotBox").hidden = false; }
+  if (!on) $("depotBox").hidden = true;
+}
+$("pillDepot").addEventListener("click", () => setDepots(!showDepot, true));
+$("depotBoxX").addEventListener("click", () => { $("depotBox").hidden = true; });
+// „Mehr dazu“ / „Was ist ein Depot?“: zu „Fragen“ springen und q2 aufklappen
+function openDepotFaq() {
+  $("depotBox").hidden = true;
+  if (isMobile()) closePanel();
+  $("q2d").open = true;
+  const y = $("q2d").getBoundingClientRect().top + scrollY - header.offsetHeight - 12;
+  window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+}
+$("depotMore").addEventListener("click", openDepotFaq);
+document.querySelectorAll("[data-depot-faq]").forEach((b) => b.addEventListener("click", openDepotFaq));
+function renderTips() {
+  document.querySelectorAll("[data-tips]").forEach((ul) => {
+    ul.replaceChildren(...t("depotTips").map((s) => { const li = document.createElement("li"); li.textContent = s; return li; }));
+  });
+}
+
 let toastTimer = null;
 function toast(text) {
   const el = $("toast");
@@ -1056,6 +1149,7 @@ async function loadReports() {
   try {
     reports = await CV.api("/rest/v1/reports?select=" + REPORT_COLS +
       "&status=in.(open,marked,depot,cleaned)&order=created_at.desc&limit=5000");
+    reportsLoaded = true;
     draw();
   } catch (e) {
     toast(t("loadErr"));
@@ -1291,6 +1385,7 @@ function renderDisposals() {
     b.addEventListener("click", () => { disposal = d; renderDisposals(); });
     box.append(b);
   }
+  $("depotHint").hidden = disposal !== "depot";   // Hinweise, sobald „Depot zum Abholen“ gewählt ist
 }
 
 // Vorher-/Nachher-Foto: Vorschaubild zeigen, damit man sieht, dass schon ein Foto gewählt ist
@@ -1584,6 +1679,7 @@ async function saveCleanup(r, body) {
     return;
   }
   r.status = body.disposal === "depot" ? "depot" : "cleaned";
+  if (body.disposal === "depot" && !showDepot) setDepots(true, false);   // neues „D“ gleich sichtbar
   toast(t(body.disposal === "depot" ? "doneDepot" : body.kind === "ohne_foto" ? "doneNoPhoto" : "doneClean"));
   openPin(r);
 }
@@ -1706,6 +1802,7 @@ function applyLang() {
   setAttribution();
   renderChips("cats", "cat", CATEGORIES, "cat_");
   renderChips("topics", "topic", TOPICS, "t_", true);
+  renderTips();
   setAuthMode(authMode);
   renderAuth();
   loadRanking();

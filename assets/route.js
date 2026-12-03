@@ -1,6 +1,7 @@
 // Clean Veedel – Routen, Stufe 1 (Plan: docs/plan-route.md)
 // Baut auf der Startseite auf (globale Namen aus index.html: map, reports, T, t, $, draw, CV, me, loadMe,
-// toast, showPanel, canClean, CAM_SVG, DISPOSALS, reservedUntil, routeMode, routeLang, cleanupErrorText).
+// toast, showPanel, canClean, CAM_SVG, DISPOSALS, reservedUntil, routeMode, routeLang, cleanupErrorText,
+// routeOnClose, showDepot, setDepots).
 // Weg, Standort und Fotos bleiben im Browser (IndexedDB). In die Datenbank kommen nur Reservierungen
 // und am Ende die Beseitigungen.
 "use strict";
@@ -411,6 +412,8 @@ async function finishSteps() {
   }
   await loadMe();
   loadStats(); loadRanking();
+  // Neue Depots gleich sichtbar machen (Depot-Ebene ist sonst aus)
+  if (!showDepot && todo.some((id) => rt.spots[id].res === "ok" && rt.spots[id].st === "done" && rt.spots[id].disp === "depot")) setDepots(true, false);
   results = { points: Math.round(((me ? Number(me.punkte) : before) - before) * 10) / 10, retry };
   if (!retry) {
     const keep = rt;
@@ -504,6 +507,8 @@ function renderRoute() {
       el("div", { className: "disp" }, DISPOSALS.map((d) => el("button", {
         type: "button", className: "dsp" + (s.disp === d ? " on" : ""), text: t("d_" + d),
         on: { click: () => { s.disp = d; route.lastDisp = d; persist(); renderRoute(); } } }))));
+    if (s.disp === "depot") kids.push(el("div", { className: "depothint" }, el("p", { className: "dq", text: t("depotBoxT") }),
+      el("ul", { className: "tips" }, t("depotTips").map((x) => el("li", { text: x })))));
     if (s.photo) {
       kids.push(el("p", { className: "note strong-note", text: t("rtAfterHint") }),
         el("div", { className: "photos-in one" }, photoBox("after", t("after"), s.after)));
