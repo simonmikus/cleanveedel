@@ -123,4 +123,16 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    „Was ist ein Depot?“, der zu „Fragen“ springt und die Depot-Frage (q2/a2) aufklappt. DE/EN.
    Handy: vier Knöpfe passen auf 360 px nur mit kurzen Texten (z. B. „3 Depots“). Passt es nicht, wird die Knopfreihe
    waagerecht wischbar statt gequetscht. Testen auf 360 px und Desktop, zusammen mit Punkt 6 und 7.
+11. Route planen, Umkreis (Wunsch Simon, 03.12.2026, `assets/route.js`):
+   * Feste Stufen 100 m, 250 m, 500 m statt heute `RADII = [500, 1000, 2000]`. Start bei 250 m.
+   * Der Kreis lässt sich frei anpassen: Er bleibt in der Bildschirmmitte gleich groß, Hinein- und Herauszoomen
+     verkleinert bzw. vergrößert damit den echten Umkreis, Verschieben der Karte verschiebt den Mittelpunkt.
+     Nach `moveend`/`zoomend` (kurz verzögert) Umkreis und Vorschläge neu berechnen, Meterangabe im Fenster mitführen
+     (z. B. „Umkreis ca. 320 m“). Die Stufen-Knöpfe setzen den Zoom so, dass der Kreis genau ihren Wert zeigt.
+     Grenzen: mind. 50 m, höchstens 2 km. Max. 20 Stellen (`ROUTE_MAX`) bleibt.
+     `suggest()` darf dann kein `fitBounds` mehr auslösen, das würde die Bewegung der Person überschreiben.
+   * Fehler: Der Kreis verschwindet beim Antippen einer Meterangabe oder des Routensymbols. Nachstellen, Ursache finden,
+     beheben. Der Kreis bleibt sichtbar, solange die Planung offen ist.
+   * Bereits angetippte Stellen bleiben ausgewählt, wenn der Kreis bewegt wird, solange sie noch drin liegen.
+   Testen auf dem Handy: Stufen wechseln, zoomen, verschieben, Routensymbol antippen; Kreis und Auswahl bleiben stimmig.
 
