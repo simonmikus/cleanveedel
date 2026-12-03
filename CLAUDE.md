@@ -62,6 +62,9 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
 * `supabase/migrations/` – `20261130_1` bis `_5` sind in Supabase ausgeführt (30.11.2026). `20261202_6_wortfilter` (Wortfilter für Meldungstexte) und `_7_wortfilter_ganzwort` (Korrektur: „Minute“ wurde als Beleidigung erkannt) sind ausgeführt (02.12.2026). Tests: `supabase/tests/wortfilter_test.sql`.
   `20261202_8_abhaken_varianten` und `20261202_9_reservierungen` (Reservierungen für Routen) sind ausgeführt (02.12.2026),
   Tests `supabase/tests/abhaken_test.sql` und `reservierung_test.sql` bestanden. Tests enden mit einer Zeile „… test ok“.
+  `20261203_10_sauber_7_tage` (beseitigt 7 Tage sichtbar, Depots ohne 30-Tage-Regel, nach 12 Monaten archiviert) und
+  `20261203_11_rangliste_aktive` (Tabelle `veedel_aktive`, täglich per pg_cron, `veedel_ranking()` mit Spalte `aktive`)
+  sind ausgeführt (03.12.2026), Tests `speicherfristen_test.sql` und `rangliste_test.sql` bestanden.
   Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern). Neue Änderungen immer als neue Datei.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
@@ -86,14 +89,14 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
 4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
-5. Smartphone, Fenster „Müll melden“ (Wunsch Simon, 03.12.2026): Das geöffnete Fenster lässt sich nur an der oberen Kante
+5. (Erledigt 03.12.2026) Smartphone, Fenster „Müll melden“ (Wunsch Simon, 03.12.2026): Das geöffnete Fenster lässt sich nur an der oberen Kante
    (Griff `.grab` und der Streifen darum, ca. 32 px hoch) nach unten wegwischen und schließt dann wie `closePanel()`.
    Wischen oder Scrollen im übrigen Fenster (Kategorien, Textfeld, Turnstile, Knöpfe) schließt es nie.
    Kurzes Ziehen unter der Schwelle (ca. 25 % der Fensterhöhe) federt zurück. Gilt auch für die anderen unteren Fenster.
    Schließen bleibt außerdem möglich über den Knopf „Abbrechen“ unten und über ein kleines X oben rechts im Fenster
    (Trefferfläche mind. 44 × 44 px, `aria-label` „Schließen“, im Desktop-Fenster ebenso).
    Auf dem Handy testen: Formular ausfüllen und darin scrollen, ohne dass das Fenster zugeht.
-6. Grüner Status-Knopf „sauber“ (Wunsch Simon, 03.12.2026): Er wird ein Schalter wie „offene Stellen“ (`#pillOpen`)
+6. (Erledigt 03.12.2026) Grüner Status-Knopf „sauber“ (Wunsch Simon, 03.12.2026): Er wird ein Schalter wie „offene Stellen“ (`#pillOpen`)
    statt eines Sprungs zur Karte (`data-go="karte"` entfällt). Ein Tipp blendet die beseitigten Stellen (`status = cleaned`)
    auf der Karte ein, der nächste wieder aus. Grundzustand aus, wie bei „offen“.
    Eingeschaltet, herausgezoomt (unter `ZOOM_PINS`): beseitigte Stellen als grüne Punkte in einer eigenen Ebene,
@@ -108,12 +111,12 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    (DE/EN: „bleibt eine Woche“), `datenschutz.html` Zeile ~77 und `privacy.html` Zeile ~80 (30 → 7 Tage);
    Rechtstexte unabhängig prüfen lassen.
    Testen: beide Knöpfe in allen vier Kombinationen, herausgezoomt und hineingezoomt, Handy und Desktop.
-7. Status-Knöpfe oben springen zur Karte (Wunsch Simon, 03.12.2026), auf Handy und Desktop:
+7. (Erledigt 03.12.2026) Status-Knöpfe oben springen zur Karte (Wunsch Simon, 03.12.2026), auf Handy und Desktop:
    Ist man weiter unten auf der Seite, scrollt jeder der drei Knöpfe zurück zur Karte.
    „sauber“ und „offen“ schalten danach zusätzlich ihre Ebene um (Punkt 6 und `#pillOpen`), sodass man das Ergebnis sieht.
    „aktiv“ springt nur zur Karte (nicht mehr zur Rangliste, `data-go="rangliste"` entfällt) und schaltet nichts.
    Ist die Karte schon sichtbar, wird nur umgeschaltet, ohne zu springen. Testen: von „Fragen“ und „Kontakt“ aus jeden Knopf.
-8. Veedel-Rangliste (Wunsch Simon, 03.12.2026): Neben jedem Veedel steht zusätzlich, wie viele aktive Aufräumer dieses
+8. (Erledigt 03.12.2026) Veedel-Rangliste (Wunsch Simon, 03.12.2026): Neben jedem Veedel steht zusätzlich, wie viele aktive Aufräumer dieses
    Veedel dauerhaft als eigenes gewählt haben (`profiles.stadtteil`). Aktiv = mindestens eine bestätigte Beseitigung
    in den letzten 30 Tagen (wie beim Pilotziel). Nur die Zahl je Veedel ausliefern, nie Namen oder IDs:
    als View oder `security definer`-Funktion mit Aggregation, RLS von `profiles` bleibt unverändert. Neue Migrationsdatei.
@@ -121,11 +124,11 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    Ergänzung Simon (03.12.2026): Sortiert nach beseitigten Meldungen (letzte 30 Tage). Sichtbar sind nur die ersten
    3 Veedel, darunter ein Knopf „Alle Veedel zeigen“ / „Show all Veedel“ (`aria-expanded`), der die übrigen aufklappt
    und wieder zuklappt. Die Zahl der Aktiven steht auch bei 1 (keine Mindestzahl, Entscheidung Simon).
-9. Kategorien im Fenster „Müll melden“ auf dem Handy (Wunsch Simon, 03.12.2026): zu gequetscht. Mehr Abstand zwischen
+9. (Erledigt 03.12.2026) Kategorien im Fenster „Müll melden“ auf dem Handy (Wunsch Simon, 03.12.2026): zu gequetscht. Mehr Abstand zwischen
    den Kategorie-Knöpfen (mind. 10 px) und größere Knöpfe (Trefferfläche mind. 44 px hoch). Passen sie nicht in eine
    Zeile, umbrechen (`flex-wrap: wrap`) statt zusammenzudrücken (heute `#p-new .cats { gap: 6px; flex-wrap: nowrap; }`).
    Testen auf 360 px Breite.
-10. Vierter Status-Knopf „Depots“ (Wunsch Simon, 03.12.2026, ergänzt am selben Tag): neben „sauber“, „offen“, „aktiv“,
+10. (Erledigt 03.12.2026, Hinweistexte noch von Simon freizugeben) Vierter Status-Knopf „Depots“ (Wunsch Simon, 03.12.2026, ergänzt am selben Tag): neben „sauber“, „offen“, „aktiv“,
    Farbe Orange wie die Depot-Pins (Punkt orange, Zahl = Depots, die gerade auf Abholung warten, `status = depot`).
    * Karte: Depots sind im Grundzustand ausgeblendet, auch hineingezoomt (die „D“-Pins erscheinen nur, wenn der Knopf an ist).
      Verhalten wie „offen“ und Punkt 7: springt zur Karte, schaltet die Depot-Ebene ein und aus (herausgezoomt orange
@@ -146,7 +149,7 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      Säcke zur Abholung stehen. Ob und wie das in den Hinweis gehört, erst nach Antwort der AWB einbauen.
    Handy: vier Knöpfe passen auf 360 px nur mit kurzen Texten (z. B. „3 Depots“). Passt es nicht, wird die Knopfreihe
    waagerecht wischbar statt gequetscht. Testen auf 360 px und Desktop, zusammen mit Punkt 6 und 7.
-11. Route planen, Umkreis (Wunsch Simon, 03.12.2026, `assets/route.js`):
+11. (Erledigt 03.12.2026) Route planen, Umkreis (Wunsch Simon, 03.12.2026, `assets/route.js`):
    * Feste Stufen 100 m, 250 m, 500 m statt heute `RADII = [500, 1000, 2000]`. Start bei 250 m.
    * Der Kreis lässt sich frei anpassen: Er bleibt in der Bildschirmmitte gleich groß, Hinein- und Herauszoomen
      verkleinert bzw. vergrößert damit den echten Umkreis, Verschieben der Karte verschiebt den Mittelpunkt.
@@ -158,11 +161,12 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      beheben. Der Kreis bleibt sichtbar, solange die Planung offen ist.
    * Bereits angetippte Stellen bleiben ausgewählt, wenn der Kreis bewegt wird, solange sie noch drin liegen.
    Testen auf dem Handy: Stufen wechseln, zoomen, verschieben, Routensymbol antippen; Kreis und Auswahl bleiben stimmig.
-12. Kopfzeile bei mittlerer Breite (gefunden 03.12.2026): Zwischen 900 px und ca. 950 px rutscht „Kontakt“ (EN: „Contact“)
+12. (Erledigt 03.12.2026, enger gesetzt zwischen 900 und 1023 px) Kopfzeile bei mittlerer Breite (gefunden 03.12.2026): Zwischen 900 px und ca. 950 px rutscht „Kontakt“ (EN: „Contact“)
    in eine zweite Zeile unter die anderen Menüpunkte. Gemessen lokal mit Chromium (900 px: zwei Zeilen, ab 960 px: eine).
    Vorschlag: Burger-Menü bis 1023 px (`@media (max-width: 1023px)` nur für Kopfzeile/Menü, nicht für das übrige
    Handy-Layout) oder `.nav .links` mit `flex-wrap: nowrap` und kleinerem Abstand. Testen bei 900, 960, 1024, 1280 px, DE und EN.
-13. Depots und AWB (Entscheidung Simon, 03.12.2026):
+13. Depots und AWB (Entscheidung Simon, 03.12.2026). 30-Tage-Regel ist gestrichen (Migration `_10`).
+   Rest geplant in `docs/plan-awb.md`, Texte und Tagesgrenze für „Abgeholt“ warten auf Simon:
    * Depots gibt es auf jeden Fall, auch ohne Zusage der AWB. Gesammelte Säcke sind leichter zu beseitigen als verstreuter Müll.
    * Ein Depot bleibt offen, bis es beseitigt ist. Die Regel in `purge_old_data()` „Depot nach 30 Tagen automatisch
      erledigt“ entfällt (neue Migration, Teil von Punkt 6 oder eigene Datei). JETZT BAUEN.
