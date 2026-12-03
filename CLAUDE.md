@@ -65,6 +65,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261203_10_sauber_7_tage` (beseitigt 7 Tage sichtbar, Depots ohne 30-Tage-Regel, nach 12 Monaten archiviert) und
   `20261203_11_rangliste_aktive` (Tabelle `veedel_aktive`, täglich per pg_cron, `veedel_ranking()` mit Spalte `aktive`)
   sind ausgeführt (03.12.2026), Tests `speicherfristen_test.sql` und `rangliste_test.sql` bestanden.
+  `20261203_12_abholen_limit` (höchstens 10 Depots pro Konto und Tag als abgeholt, `cleanups.picked_up_by` wird
+  nachts von `purge_old_data()` wieder gelöscht) ist ausgeführt (03.12.2026), Test `abholen_test.sql` bestanden.
   Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern). Neue Änderungen immer als neue Datei.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
@@ -194,7 +196,7 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Auswertungen als Views aus vorhandenen Daten: Zeit bis zur Beseitigung je Kategorie, Brennpunkte je Veedel,
      Meldungen nach Tageszeit. Routen: nur Anzahl je Rasterfeld, ohne Person (neue Entscheidung, da Routen heute im Browser bleiben).
    * Datenschutzerklärung DE/EN ergänzen und unabhängig prüfen lassen.
-16. Tagesgrenze „Abgeholt“ für Depots (Entscheidung Simon, 03.12.2026): Ein Konto darf höchstens 10 Depots pro Tag
+16. (Erledigt 03.12.2026, Kalendertag Berliner Zeit) Tagesgrenze „Abgeholt“ für Depots (Entscheidung Simon, 03.12.2026): Ein Konto darf höchstens 10 Depots pro Tag
    als abgeholt markieren (`mark_picked_up`, heute ohne Grenze). Neue Migration: Spalte `cleanups.picked_up_by`,
    Zählung pro Konto und Berliner Kalendertag, Fehler `limit` → verständlicher Hinweis im Fenster (DE/EN).
    Test `supabase/tests/abholen_test.sql` (11. Abholung scheitert, anderes Konto geht). Sicherheitsregel unabhängig prüfen lassen.
