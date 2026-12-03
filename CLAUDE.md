@@ -194,3 +194,14 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Auswertungen als Views aus vorhandenen Daten: Zeit bis zur Beseitigung je Kategorie, Brennpunkte je Veedel,
      Meldungen nach Tageszeit. Routen: nur Anzahl je Rasterfeld, ohne Person (neue Entscheidung, da Routen heute im Browser bleiben).
    * Datenschutzerklärung DE/EN ergänzen und unabhängig prüfen lassen.
+16. Tagesgrenze „Abgeholt“ für Depots (Entscheidung Simon, 03.12.2026): Ein Konto darf höchstens 10 Depots pro Tag
+   als abgeholt markieren (`mark_picked_up`, heute ohne Grenze). Neue Migration: Spalte `cleanups.picked_up_by`,
+   Zählung pro Konto und Berliner Kalendertag, Fehler `limit` → verständlicher Hinweis im Fenster (DE/EN).
+   Test `supabase/tests/abholen_test.sql` (11. Abholung scheitert, anderes Konto geht). Sicherheitsregel unabhängig prüfen lassen.
+17. Fotopfade ohne festes Pseudonym (Fund 03.12.2026, Simon einverstanden): Heute liegen alle Fotos eines Kontos im
+   Ordner `photos/<photo_key>/…`, und `photo_key` ändert sich nie. Weil Fotopfade öffentlich lesbar sind, lassen sich
+   alle Meldungen und Beseitigungen einer Person zusammenführen (Bewegungsprofil: Orte, Uhrzeiten). Ziel: zufälliger
+   Ordner pro Foto. Die Prüfung „eigenes Foto“ läuft dann nur über `storage.objects.owner_id` (gibt es schon im
+   Trigger), nicht mehr über den Ordnernamen; Upload-Policy entsprechend anpassen. Bestehende Fotos: verschieben oder
+   bis zur 12-Monats-Löschung lassen (mit Simon klären). Neue Migration, Upload-Code in `assets/cv.js`, `index.html`,
+   `assets/route.js`. Sicherheitsregeln und Datenschutzerklärung unabhängig prüfen lassen. Erst Plan, dann bauen.
