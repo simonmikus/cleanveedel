@@ -36,7 +36,7 @@ Im Pilot keine Fotos bei Meldungen ohne Konto.
   grau markieren ohne Konto bleibt erlaubt). Unterwegs bleibt alles im Browser (IndexedDB), am Ende wird alles abgehakt.
   Stufe 2 (Team-Routen, Punkte teilen, Hostpunkte) ist offen, nicht bauen ohne Klärung.
 * Punkte rechnet nur die Datenbank, nie der Browser.
-* Pilotziel: 100 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
+* Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
 
 ## Öffentliche Konfiguration (darf ins Repo)
