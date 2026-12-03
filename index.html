@@ -756,6 +756,8 @@ const T = {
     wording: "Bitte beschreib nur den Müll, ohne Beleidigungen.",
     duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet.",
     limit: "Für heute ist das Limit erreicht. Danke für deinen Einsatz!",
+    pickupLimit: "Du hast heute schon 10 Depots als abgeholt markiert. Morgen geht es weiter. Danke!",
+    notDepot: "Dieses Depot ist nicht mehr offen.",
     noCat: "Bitte wähle aus, was dort liegt.",
     captcha: "Der Spamschutz hat nicht geklappt. Bitte warte kurz und versuch es nochmal.",
     noCaptcha: "Bitte bestätige zuerst den Spamschutz.",
@@ -873,6 +875,8 @@ const T = {
     wording: "Please describe only the litter, without insults.",
     duplicate: "Litter was already reported here in the last 24 hours.",
     limit: "You have reached today's limit. Thanks for your effort!",
+    pickupLimit: "You have already marked 10 depots as picked up today. You can continue tomorrow. Thanks!",
+    notDepot: "This depot is no longer open.",
     noCat: "Please choose what is there.",
     captcha: "Spam protection failed. Please wait a moment and try again.",
     noCaptcha: "Please complete the spam protection first.",
@@ -1765,7 +1769,19 @@ $("pickupBtn").addEventListener("click", async () => {
     toast(t("pickedDone"));
     openPin(r);
     loadStats();
-  } catch (e) { setMsg("pinMsg", t("error"), "err"); }
+  } catch (e) {
+    const m = e.message || "";
+    // Sitzung abgelaufen: ohne Anmeldung lehnt die Datenbank den Aufruf schon vorher ab (401/403)
+    if (m === "login" || e.status === 401 || e.status === 403 || !CV.user) { openAuth(); return; }
+    if (m === "not_depot") {                                   // inzwischen abgeholt oder archiviert
+      await loadReports();
+      const now = reports.find((x) => x.id === r.id);
+      if (now) { openPin(now); setMsg("pinMsg", t("notDepot"), "err"); }
+      else { closePanel(); toast(t("notDepot")); }
+      return;
+    }
+    setMsg("pinMsg", m === "limit" ? t("pickupLimit") : t("error"), "err");
+  }
 });
 
 // ---------- Kontakt (Nachricht landet bei uns, über die Edge Function mit Turnstile) ----------
