@@ -21,14 +21,14 @@ Textvorschlag (von Simon freizugeben):
 > **So entsorgst du richtig**
 > * Normale Säcke mit Restmüll: in die eigene Restmülltonne oder zum Wertstoffhof der AWB.
 > * Glas, Papier, Verpackungen getrennt in die passenden Container, wenn möglich.
-> * Kein Sperrmüll ins Depot oder in fremde Tonnen: Sperrmüll meldet man bei der AWB.
-> * Nichts Gefährliches anfassen (Spritzen, Chemikalien, Batterien): liegen lassen und der Stadt melden.
+> * Sperrmüll meldet man bei der AWB an oder auf www.awbkoeln.de/wilder-muell
+> * Nichts Gefährliches anfassen (Spritzen, Chemikalien, Batterien): liegen lassen und der Stadt melden or auf www.awbkoeln.de/wilder-muell
 
 > **How to dispose of it properly**
 > * Ordinary bags of residual waste: your own residual-waste bin or an AWB recycling centre.
 > * Glass, paper, packaging separately in the matching containers where possible.
-> * No bulky waste in depots or other people's bins: report bulky waste to the AWB.
-> * Don't touch anything dangerous (needles, chemicals, batteries): leave it and report it to the city.
+> * Report bulky waste to the AWB at www.awbkoeln.de/wilder-muell
+> * Don't touch anything dangerous (needles, chemicals, batteries): leave it and report it to the city or www.awbkoeln.de/wilder-muell
 
 Offen: Ob Wertstoffhöfe Säcke aus Sammelaktionen kostenlos annehmen, mit der AWB klären, bevor der Text live geht.
 
