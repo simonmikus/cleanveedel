@@ -1347,10 +1347,9 @@ function inKoeln(p) {
   return p.lat >= KOELN.minLat && p.lat <= KOELN.maxLat && p.lng >= KOELN.minLng && p.lng <= KOELN.maxLng;
 }
 
-let teamOnClose = null;    // route.js: Team-Ansicht (Token nur im Speicher) verwerfen
+let teamOnClose = null;    // route.js: Team-Fenster zu; geladene Team-Route bleibt (Token nur im Arbeitsspeicher)
 function showPanel(id) {
-  // Team-Fenster verlassen: Token und Team-Karte verwerfen (nur so lange im Speicher, wie das Fenster offen ist)
-  if (id !== "p-team" && !$("p-team").hidden && teamOnClose) teamOnClose();
+  if (id !== "p-team" && !$("p-team").hidden && teamOnClose) teamOnClose(false);
   for (const p of ["p-intro", "p-new", "p-pin", "p-route", "p-team"]) $(p).hidden = p !== id;
   document.body.classList.toggle("sheet-open", id !== "p-intro");
   document.body.classList.toggle("new-open", id === "p-new");
@@ -1366,7 +1365,7 @@ function closePanel() {
   clearDraft();
   if (selId !== null) { selId = null; draw(); }
   if (!$("p-route").hidden && routeOnClose) routeOnClose();
-  if (!$("p-team").hidden && teamOnClose) teamOnClose();
+  if (!$("p-team").hidden && teamOnClose) teamOnClose(true);
   showPanel("p-intro");
 }
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closePanel));

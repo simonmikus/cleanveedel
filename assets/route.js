@@ -45,7 +45,8 @@ Object.assign(T.de, {
   tmViewOnly: "Du siehst die Route ohne Konto. Für Punkte melde dich an und mach mit.",
   tmUntil: "läuft bis {time} Uhr", tmSpotDone: "✓ erledigt", tmSpotOpen: "offen",
   tmBad: "Dieser Link ist ungültig oder abgelaufen.", tmFull: "Diese Route ist voll (höchstens 20 Personen).",
-  tmPointsNote: "Bei mehreren Personen teilt die Datenbank die Punkte beim Abschluss auf alle mit Konto auf."
+  tmPointsNote: "Bei mehreren Personen teilt die Datenbank die Punkte beim Abschluss auf alle mit Konto auf.",
+  tmHide: "Route ausblenden", tmKept: "Die Team-Route bleibt auf der Karte. Mit dem Routensymbol öffnest du sie wieder."
 });
 Object.assign(T.en, {
   rtBtn: "Route", rtPlanT: "Plan a route", rtWalkT: "Route",
@@ -85,7 +86,8 @@ Object.assign(T.en, {
   tmViewOnly: "You are viewing the route without an account. Sign in and join to get points.",
   tmUntil: "running until {time}", tmSpotDone: "✓ done", tmSpotOpen: "open",
   tmBad: "This link is invalid or has expired.", tmFull: "This route is full (20 people at most).",
-  tmPointsNote: "With several people, the database splits the points among everyone with an account when the route is finished."
+  tmPointsNote: "With several people, the database splits the points among everyone with an account when the route is finished.",
+  tmHide: "Hide route", tmKept: "The team route stays on the map. Tap the route icon to open it again."
 });
 
 const ROUTE_MAX = 20, NOPHOTO_MAX = 10;
@@ -464,7 +466,7 @@ function cancelRoute() {
   if (!confirm(t("rtCancelQ"))) return;
   endRoute(true).then(closePanel);
 }
-function openRoute() { showPanel("p-route"); renderRoute(); }
+function openRoute() { showPanel("p-route"); renderRoute(); if (route && route.token) refreshMembers(); }
 
 // Nächste offene Stelle nach der aktuellen
 function nextTodo() {
@@ -743,21 +745,23 @@ function teamErr(e) {
   const m = (e && e.message) || "";
   return m === "full" ? "full" : m === "login" ? "login" : m === "token" || (e && [400, 404].includes(e.status)) ? "token" : "error";
 }
-async function teamLoad(join) {
+async function teamLoad(join, fit = true) {
   const tm = team;
   if (!tm || !tm.token) return;
   let info = null, err = null;
   try { info = await CV.rpc(join ? "join_team_route" : "team_route_info", { p_token: tm.token }); }
   catch (e) { err = teamErr(e); }
-  if (team !== tm) return;   // Fenster inzwischen geschlossen: Antwort verwerfen
+  if (team !== tm) return;   // Route inzwischen ausgeblendet: Antwort verwerfen
   if (err === "login") { openAuth(); return; }
+  if (err && $("p-team").hidden) { team = null; teamLayer.clearLayers(); return; }   // im Hintergrund ungültig: weg
   if (err) team.err = err;
   else { team.info = info; team.err = null; if (join) team.joined = true; }
-  renderTeam(); drawTeam(true);
+  if (!$("p-team").hidden) renderTeam();
+  drawTeam(fit);
 }
 function drawTeam(fit) {
   teamLayer.clearLayers();
-  if (!team || !team.info || $("p-team").hidden) return;
+  if (!team || !team.info) return;   // bleibt auf der Karte, auch wenn das Fenster zu ist
   const sp = team.info.spots || [];
   if (!sp.length) return;
   teamLayer.addLayer(L.polyline(sp.map((x) => [x.lat, x.lng]), { color: "#1A1A1A", weight: 3, opacity: 0.6, dashArray: "6 6", interactive: false }));
@@ -806,14 +810,27 @@ function renderTeam() {
   if (!CV.user) kids.push(el("button", { type: "button", className: "btn red", text: t("tmLoginJoin"), on: { click: openAuth } }),
     el("p", { className: "note", text: t("tmReopen") }));
   kids.push(el("div", { className: "row" },
-    el("button", { type: "button", className: "linkbtn", text: t("tmRefresh"), on: { click: () => teamLoad(false) } }),
-    el("button", { type: "button", className: "linkbtn", text: t("close"), on: { click: closePanel } })));
+    el("button", { type: "button", className: "linkbtn", text: t("tmRefresh"), on: { click: () => teamLoad(false, false) } }),
+    el("button", { type: "button", className: "linkbtn", text: t("close"), on: { click: closePanel } })),
+    el("button", { type: "button", className: "linkbtn", text: t("tmHide"), on: { click: hideTeam } }));
   box.replaceChildren(...kids);
 }
-teamOnClose = () => { team = null; teamLayer.clearLayers(); };
+// Fenster zu (X, Wischen, anderes Fenster): eine geladene Team-Route bleibt auf der Karte und lässt sich über das
+// Routensymbol wieder öffnen. Der Token bleibt nur im Arbeitsspeicher (weg beim Neuladen). Ohne geladene Route
+// (Fehler oder nur Kurzerklärung) wird alles verworfen.
+// Mit eigener Route, Planung oder Auswertung öffnet das Routensymbol diese: dann die Team-Route ebenfalls verwerfen,
+// sonst bliebe sie unerreichbar auf der Karte.
+teamOnClose = (hint) => {
+  if (!team) return;
+  if (team.err || !team.info || route || plan || results) { team = null; teamLayer.clearLayers(); return; }
+  if (hint) toast(t("tmKept"));
+};
+function hideTeam() { team = null; teamLayer.clearLayers(); closePanel(); }
+function openTeam() { showPanel("p-team"); renderTeam(); teamLoad(false, false); }
 // Nach der Anmeldung im Team-Fenster: direkt zur Beitrittsfrage bzw. Ansicht mit „dabei“
 window.addEventListener("cv-auth", () => {
-  if (!team || $("p-team").hidden) return;
+  if (!team) return;
+  if ($("p-team").hidden) { if (CV.user && team.token && !team.err) teamLoad(false, false); return; }
   if (CV.user && team.token && !team.err) { showPanel("p-team"); teamLoad(false); }
   else renderTeam();
 });
@@ -849,7 +866,19 @@ routeOnClose = () => {
   else if (routeMode === "done" && results && !results.retry) { results = null; routeMode = null; }
 };
 // Läuft schon eine Planung, nur das Fenster zeigen (Kreis und Auswahl bleiben)
-$("routeBtn").addEventListener("click", () => (route || results || plan ? openRoute() : startPlan()));
+$("routeBtn").addEventListener("click", () => (route || results || plan ? openRoute() : team ? openTeam() : startPlan()));
+// Host: Zahl der Teilnehmenden, Teilnehmende: Zahl und erledigte Stellen alle 30 Sekunden neu laden (nur bei offenem Fenster,
+// sichtbarer Seite und laufender Route)
+setInterval(() => {
+  // Abgelaufene Team-Route verschwindet, auch wenn ihr Fenster zu ist (Token nicht länger im Speicher als nötig)
+  if (team && team.info && new Date(team.info.expires_at) <= new Date()) {
+    if ($("p-team").hidden) { team = null; teamLayer.clearLayers(); }
+    else { team.err = "token"; teamLayer.clearLayers(); renderTeam(); }
+  }
+  if (document.hidden) return;
+  if (route && route.token && !$("p-route").hidden) refreshMembers();
+  if (team && team.info && !team.err && !$("p-team").hidden) teamLoad(false, false);
+}, 30000);
 
 applyLang();
 loadReservations().then(restoreRoute);
