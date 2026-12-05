@@ -41,6 +41,9 @@ Im Pilot keine Fotos bei Meldungen ohne Konto.
   Stufe 2 Team-Routen (Entscheidung 03./04.12.2026, ersetzt „nicht bauen“, Migration `20261203_13`): jede gespeicherte
   Route hat einen Einladungslink `#team=<Token>` (nie als `?`-Parameter; in der DB nur sha256, gilt solange die Route
   läuft). Mitmachen mit Konto, ansehen auch ohne (dann nichts speichern). Abhaken nur der Host (Trigger).
+  Fenster schließen/wischen behält eine geladene Team-Route auf der Karte (Token nur im Arbeitsspeicher), Routensymbol
+  öffnet sie wieder, „Route ausblenden“, Neuladen oder Ablauf verwirft sie (05.12.2026). Zahl der Teilnehmenden lädt
+  beim Öffnen und alle 30 s neu.
   Punkte nur beim Abschluss durch die DB: pro Stelle 1 Punkt geteilt durch alle Teilnehmenden mit Konto außer
   Melder und bestehendem Paar, pro Person abrunden, Rest an den Host (Beispiel: 7 Punkte, 3 Personen →
   Host 3, die anderen je 2). Profil zeigt „an X Team-Routen teilgenommen“. Bekanntes Risiko (bewusst so belassen,
