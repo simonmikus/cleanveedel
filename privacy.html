@@ -66,7 +66,7 @@
 
   <h3>4. Reports</h3>
   <p>When you report litter, we store the location you chose (coordinates), the
-  category, your description and the time. You do not need an account for this.
+  categories you chose (including hazards such as broken glass or syringes), your description and the time. You do not need an account for this.
   Please do not write any personal data in the description. The data is stored
   with Supabase (Supabase Inc.) in a data centre in Ireland (EU).
   Reports are visible to everyone on the map. Legal basis:
@@ -78,12 +78,19 @@
   <p>Storage period: We store open reports until they have been cleaned up,
   for 12 months at most. Cleaned-up reports remain on the map as a green dot for
   7 days. After that we remove them from the map and delete the description.
-  Location, category, district and time are kept without the description for statistics. Depots
+  Location, categories, district and time are kept without the description for statistics. Depots
   (collected bags waiting for pick-up) remain on the map until they are reported as
   picked up (after that the same applies as for cleaned-up reports), for 12 months after
   being set up at most; then we remove them from the map and delete the description. Reports
   hidden as “nothing there / fake” are no longer visible on the map. We delete them
   12 months after they were reported.</p>
+  <p><strong>Adding to a report.</strong> With an account you can add to an open or grey-marked report
+  (“There is more here”): further categories, a text and a photo. The addition is shown publicly with its time
+  next to the report, without your name or e-mail address (for the photo see section 5). Please do not write any
+  personal data here either (e.g. names, number plates). So that one account can write at most 20 additions per
+  day, we store which account it came from and delete this link after 2 days. We delete the text of an addition
+  together with the description of the report (see above); categories and time are kept without the text like
+  the report, and we delete the whole addition together with the report. Legal basis: Art. 6(1)(f) GDPR.</p>
 
   <h3>5. Accounts and photos</h3>
   <p>For an account we store your e-mail address, an encrypted password and your
@@ -97,6 +104,27 @@
   can mark at most 10 depots per day as picked up (protection against misuse). We delete the link
   to your account after the end of the day, at the latest after two days. Legal basis:
   Art. 6(1)(f) GDPR.</p>
+  <p><strong>“Nothing there / fake” for reports with a photo.</strong> If you report a report with a photo as
+  “nothing there / fake”, we store your account and the time with the report. It is only hidden once a second
+  account reports the same; the person who created the report does not count. This note is not publicly visible.
+  We delete it at the latest 2 days after the spot has been cleaned up or checked off as a depot, immediately if
+  we restore a hidden report, otherwise together with the report (12 months at most). Legal basis: Art. 6(1)(f)
+  GDPR (protection against misuse).</p>
+  <p><strong>“Not clean here”.</strong> While a spot checked off as clean is still green, you can report with
+  an account that it is not clean. For this we store a photo of the spot, your text (optional), the time and
+  your account. Photo, text and time are shown publicly with the spot, without your name or e-mail address (for
+  the photo see below). Please do not write any personal data in the text (e.g. names, number plates). We need the account so
+  that each account counts only once, people involved (whoever checked it off or reported it, and on team routes
+  all participants) cannot vote, and at most 10 such reports per day are possible. We delete the link to your
+  account once the vote is over (spot reverted or no longer green), but not earlier than 2 days after your report.
+  We delete the text together with the description of the report. If we restore a reverted clean-up, we delete
+  the related “not clean” reports. If two different accounts report that the spot is not clean, we revert the clean-up:
+  the report is open again, the points for it are removed, and the clean-up no longer counts for “active”,
+  “spots” and the ranking. The reverted clean-up remains stored with its photos and is shown with the report as
+  reverted, without name or e-mail address. Whoever was reverted cannot check off the same spot again for
+  24 hours. If your clean-up was reverted and you think this is wrong, write to
+  <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>; we will check and restore it if
+  appropriate. Legal basis: Art. 6(1)(f) GDPR (a reliable map, protection against misuse of points).</p>
   <p>If you have stated a Veedel and checked off at least one spot with photos in the last 30 days
   (alone or as a participant of a team route, see below), you are counted as an active person for this Veedel in the public ranking, provided the Veedel is
   listed there. Only the number of active people per Veedel is published, never your name or your
@@ -140,10 +168,14 @@
   all embedded data such as the location where the photo was taken (GPS) and the device
   are removed. Photos are visible to everyone. Please do not photograph faces or number
   plates. It is not publicly visible which account entered which report or clean-up.
+  However, your photos are stored in a folder with a fixed random identifier of your account.
+  Through this public file path your photos (reports, clean-ups, additions, “not clean”) can be
+  linked with each other, without your name or e-mail address becoming visible.
   Your display name is only named publicly if you consent to the annual honours.</p>
   <p>The data is stored with Supabase in Ireland (EU). Legal basis: Art. 6(1)(b)
-  GDPR (use of your account). Storage period: We store account data and photos until
-  you have your account deleted; to do so, write to
+  GDPR (use of your account). Storage period: We store account data and photos (including those
+  of additions and “not clean here”) until you have your account deleted, even if the related
+  report has already been deleted; to do so, write to
   <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.</p>
 
   <h3>6. Contact form</h3>
