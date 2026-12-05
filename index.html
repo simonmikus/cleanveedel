@@ -15,7 +15,7 @@
     --red: #C8102E; --red-dark: #8F0B21;
     --ink: #1A1A1A; --text: #3D3935; --muted: #5A5550; --soft: #6B6560;
     --line: #E5E1DC; --line2: #EFEBE6; --input: #D6D1CB; --sand: #F6F3EF;
-    --green: #1E7F4F; --gray: #6B7280; --depot: #B45309;
+    --green: #1E7F4F; --gray: #6B7280; --depot: #B45309; --danger: #FACC15;
     --lila: #7A3FB0; --lila-bg: #F0E9F7; --lila-ink: #4B2370; --pill-gray: #F1EFED;
     --head-h: 113px;
     --brand: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -148,6 +148,7 @@
     border: 3px solid #fff; color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
   .pin.open { background: var(--red); } .pin.clean { background: var(--green); }
   .pin.marked { background: var(--gray); } .pin.depot { background: var(--depot); border-radius: 6px; }
+  .pin.danger { background: var(--danger); color: #111; font-size: 15px; }
   .pin.sel { border-color: var(--ink); }
   .draft { display: block; width: 26px; height: 26px; border-radius: 50%; border: 3px dashed var(--red); background: rgba(200,16,46,.2); }
 
@@ -172,6 +173,12 @@
   .chip input { position: absolute; opacity: 0; pointer-events: none; }
   .chip:has(input:checked) { border-color: var(--ink); background: var(--ink); color: #fff; }
   .chip:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  /* Schnellknöpfe (mehrere wählbar, aria-pressed) */
+  button.chip { background: #fff; color: var(--ink); font-family: inherit; min-height: 44px; }
+  button.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .cats.dangers button.chip[aria-pressed="true"] { border-color: #111; background: var(--danger); color: #111; }
+  .cats.dangers button.chip::before { content: "⚠"; margin-right: 6px; }
+  .catq { margin: 0; font-weight: 600; font-size: 14px; }
   textarea, input[type=text] { width: 100%; border: 1px solid var(--input); border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 15px; }
   textarea { resize: vertical; }
   textarea:focus, input:focus { outline: none; border-color: var(--ink); }
@@ -325,6 +332,8 @@
   .rtlist .linkbtn { padding: 4px 0; text-align: left; }
   .rtlist .ok { color: var(--green); margin-left: 6px; } .rtlist .err { color: var(--red); margin-left: 6px; }
   .legend i.lcam { background: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+  .legend i.ldanger { background: var(--danger); color: #111; font-style: normal; font-size: 10px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; }
   .photobtns .pb { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; cursor: pointer; font-size: 14px; }
   .photobtns .pb input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .photobtns .pb:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -334,6 +343,23 @@
   #newPhotoName { color: var(--green); font-weight: 600; }
   .thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
   .thumbs img { width: calc(50% - 4px); max-height: 160px; object-fit: cover; border-radius: 10px; }
+  .thumbs figure { margin: 0; width: calc(50% - 4px); position: relative; }
+  .thumbs figure img { width: 100%; height: 140px; display: block; }
+  .thumbs figcaption { position: absolute; left: 6px; top: 6px; padding: 2px 8px; border-radius: 10px; background: rgba(26,26,26,.78);
+    color: #fff; font-size: 12px; font-weight: 600; }
+  .addlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .addlist li { padding: 8px 10px; border-radius: 10px; background: var(--sand); }
+  .addlist .when { display: block; font-size: 12px; color: var(--muted); }
+  .hist { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; border: 1px dashed var(--input); }
+  .hist:empty { display: none; }
+  .hist p { margin: 0; font-size: 14px; }
+  .review { margin: 0; padding: 8px 10px; border-radius: 10px; background: #FEF3C7; color: #713F12; font-size: 14px; font-weight: 600; }
+  .subbox { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); }
+  .subbox textarea { width: 100%; border: 1px solid var(--input); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; }
+  .photoname { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .photoname:has(.note:empty) { display: none; }
+  .xphoto { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--input); background: #fff;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); }
   .thumbs:empty { display: none; }
   .ts-box:empty { display: none; }
   dialog#authDlg { border: 0; border-radius: 16px; padding: 24px; width: min(420px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
@@ -408,7 +434,7 @@
     #p-new { gap: 8px; }
     #p-new h2 { font-size: 18px; }
     #p-new #newText, #p-new .note { font-size: 12px; }
-    #p-new .cats legend { display: none; }
+    #p-new #catsL { display: none; }
     /* Kategorien: mind. 10 px Abstand, Trefferfläche mind. 44 px hoch, lieber umbrechen als quetschen */
     #p-new .cats { gap: 10px; flex-wrap: wrap; }
     #p-new .chip { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; font-size: 14px; }
@@ -478,6 +504,7 @@
       <button type="button" class="chipbtn off" disabled data-i18n="fDanger"></button>
       <div class="legend">
         <span><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
+        <span><i class="ldanger" aria-hidden="true">⚠</i><span data-i18n="lDanger"></span></span>
         <span><i style="background:var(--gray)"></i><span data-i18n="lMarked"></span></span>
         <span><i style="background:var(--depot);border-radius:3px"></i><span data-i18n="lDepot"></span></span>
         <span><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
@@ -510,7 +537,10 @@
         <form id="p-new" hidden novalidate>
           <h2 data-i18n="newTitle"></h2>
           <p id="newText"></p>
-          <fieldset class="cats" id="cats"><legend data-i18n="what"></legend></fieldset>
+          <p class="catq" id="catsL" data-i18n="what"></p>
+          <div class="cats" id="cats" role="group" aria-labelledby="catsL"></div>
+          <p class="catq" id="dangersL" data-i18n="dangerL"></p>
+          <div class="cats dangers" id="dangers" role="group" aria-labelledby="dangersL"></div>
           <textarea id="desc" maxlength="500" rows="2"></textarea>
           <div class="field" id="newPhotoRow" hidden><span data-i18n="photoOpt"></span>
             <div class="row photobtns">
@@ -519,10 +549,11 @@
               <label class="btn ghost pb"><input type="file" id="newPhoto" accept="image/*">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="pbFile"></span></label>
             </div>
-            <span class="note" id="newPhotoName"></span>
+            <span class="photoname"><span class="note" id="newPhotoName"></span><button type="button" class="xphoto" id="newPhotoX" data-i18n="removePhoto"></button></span>
             <span class="note" data-i18n="photoHint"></span></div>
           <div id="ts" class="ts-box"></div>
           <p id="msg" class="msg" role="status"></p>
+          <button type="button" class="btn line" id="dupBtn" data-i18n="dupBtn" hidden></button>
           <div class="row">
             <button type="submit" class="btn red" id="send" data-i18n="send"></button>
             <button type="button" class="btn ghost" data-close data-i18n="cancel"></button>
@@ -539,6 +570,28 @@
           <p id="pinDesc"></p>
           <p class="note" id="pinMarks"></p>
           <div class="thumbs" id="pinPhotos"></div>
+          <ul class="addlist" id="pinAdds" hidden></ul>
+          <p class="review" id="pinReview" data-i18n="reviewing" hidden></p>
+          <div class="hist" id="pinHist"></div>
+          <button type="button" class="btn line" id="moreBtn" aria-expanded="false" aria-controls="moreBox" data-i18n="moreBtn" hidden></button>
+          <div class="subbox" id="moreBox" hidden>
+            <p class="catq" id="addCatsL" data-i18n="what"></p>
+            <div class="cats" id="addCats" role="group" aria-labelledby="addCatsL"></div>
+            <p class="catq" id="addDangersL" data-i18n="dangerL"></p>
+            <div class="cats dangers" id="addDangers" role="group" aria-labelledby="addDangersL"></div>
+            <textarea id="addText" maxlength="500" rows="2"></textarea>
+            <div class="field"><span data-i18n="photoOpt"></span>
+              <div class="row photobtns">
+                <label class="btn ghost pb"><input type="file" id="addPhotoCam" accept="image/*" capture="environment">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="pbCam"></span></label>
+                <label class="btn ghost pb"><input type="file" id="addPhotoFile" accept="image/*">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="pbFile"></span></label>
+              </div>
+              <span class="photoname"><span class="note" id="addPhotoName"></span><button type="button" class="xphoto" id="addPhotoX" data-i18n="removePhoto"></button></span>
+            </div>
+            <p class="msg" id="addMsg" role="status"></p>
+            <button type="button" class="btn red" id="addSend" data-i18n="addSend"></button>
+          </div>
           <div class="pin-actions" id="pinAct">
             <p class="strong" id="pinActTitle"></p>
             <div id="cleanFields" class="pin-actions">
@@ -560,9 +613,15 @@
               <p class="dq" data-i18n="noPhotoQ"></p>
               <div class="row">
                 <button type="button" class="btn line" id="noPhotoBtn" data-i18n="noPhotoBtn"></button>
-                <button type="button" class="btn line" id="fakeBtn" data-i18n="fakeBtn"></button>
               </div>
               <p class="note" data-i18n="noPhotoNote"></p>
+            </div>
+            <div class="nophoto" id="fakeBox">
+              <p class="dq" data-i18n="fakeQ"></p>
+              <div class="row">
+                <button type="button" class="btn line" id="fakeBtn" data-i18n="fakeBtn"></button>
+              </div>
+              <p class="note" id="fakeNote"></p>
             </div>
             <p class="note" id="loginNote" data-i18n="loginFirst"></p>
             <div id="guestBox" class="pin-actions">
@@ -577,6 +636,23 @@
             <button type="button" class="btn line" id="pickupBtn" data-i18n="pickedUp"></button>
           </div>
           <p id="pinClean" data-i18n="cleanText"></p>
+          <button type="button" class="btn line" id="notCleanBtn" aria-expanded="false" aria-controls="disputeBox" data-i18n="notCleanBtn" hidden></button>
+          <div class="subbox" id="disputeBox" hidden>
+            <p class="note strong-note" data-i18n="disputeHint"></p>
+            <div class="field"><span data-i18n="disputePhoto"></span>
+              <div class="row photobtns">
+                <label class="btn ghost pb"><input type="file" id="dspPhotoCam" accept="image/*" capture="environment">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="pbCam"></span></label>
+                <label class="btn ghost pb"><input type="file" id="dspPhotoFile" accept="image/*">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="pbFile"></span></label>
+              </div>
+              <span class="photoname"><span class="note" id="dspPhotoName"></span><button type="button" class="xphoto" id="dspPhotoX" data-i18n="removePhoto"></button></span>
+            </div>
+            <textarea id="dspText" maxlength="500" rows="2"></textarea>
+            <p class="note" data-i18n="disputeNote"></p>
+            <p class="msg" id="dspMsg" role="status"></p>
+            <button type="button" class="btn red" id="dspSend" data-i18n="dspSend"></button>
+          </div>
           <button type="button" class="linkbtn" data-close data-i18n="close"></button>
         </div>
       </aside>
@@ -723,12 +799,15 @@
 
 const CFG = CV.CFG;
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
-const CATEGORIES = ["kleinmuell", "sperrmuell", "glas", "sonstiges"];
+// Kategorien als Schnellknöpfe, mehrere wählbar (Migration 20261205_14, public.cv_categories())
+const CATEGORIES = ["kippen", "plastik", "papier", "flaschen", "glas", "sperrmuell", "sonstiges"];
+const DANGERS = ["scherben", "metall", "spritzen", "gefahr"];
+const ALL_CATS = [...CATEGORIES, ...DANGERS];
 const DISPOSALS = ["tuete", "muellsack", "muelleimer", "depot"];
 const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
 const ZOOM_PINS = 15;    // ab hier einzelne Punkte statt Heatmap, Kopfzeile am Handy weg
 const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
-const REPORT_COLS = "id,lat,lng,category,description,photo_path,status,mark_count,stadtteil,created_at,cleaned_at";
+const REPORT_COLS = "id,lat,lng,category,categories,danger,description,photo_path,status,mark_count,stadtteil,created_at,cleaned_at";
 
 const T = {
   de: {
@@ -757,7 +836,7 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und bestätige, dass eine Ecke wieder sauber ist.",
     fTrash: "Müll", fDanger: "Gefahr · später",
-    lOpen: "offen", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
+    lOpen: "offen", lDanger: "Gefahr", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
@@ -768,8 +847,14 @@ const T = {
     camOnly: "Beide Fotos machst du direkt vor Ort mit der Kamera.", camOne: "Das Foto machst du direkt vor Ort mit der Kamera.",
     afterHint: "Hier wurde mit Foto gemeldet. Fotografiere die Stelle, an der der Müll lag, wenn sie sauber ist. Am besten aus demselben Blickwinkel wie auf dem Foto oben.",
     noPhotoQ: "Keine Fotos? Ohne Foto abhaken (keine Punkte):", noPhotoBtn: "Beseitigt", fakeBtn: "Nichts da / Fake",
-    noPhotoNote: "„Beseitigt“: Wähle oben, wo der Müll jetzt ist. „Nichts da“: Die Meldung verschwindet von der Karte. Höchstens 10 pro Tag.",
+    noPhotoNote: "Wähle oben, wo der Müll jetzt ist. Höchstens 10 pro Tag, zusammen mit „Nichts da“.",
+    fakeQ: "Hier liegt nichts und hat wohl auch nie etwas gelegen?",
+    fakeNoteNo: "Die Meldung verschwindet dann von der Karte. Höchstens 10 pro Tag, zusammen mit „ohne Foto“.",
+    fakeNotePhoto: "Diese Meldung hat ein Foto. Sie verschwindet erst, wenn ein zweites Konto das auch meldet. Höchstens 10 pro Tag, zusammen mit „ohne Foto“.",
     fakeConfirm: "Hier liegt kein Müll und hat wohl auch keiner gelegen? Die Meldung verschwindet dann von der Karte.",
+    fakeConfirmPhoto: "Hier liegt kein Müll und hat wohl auch keiner gelegen? Sobald ein zweites Konto das bestätigt, verschwindet die Meldung von der Karte.",
+    fakeNoted: "Danke! Sobald ein zweites Konto das bestätigt, verschwindet die Meldung.",
+    fakeOwn: "Deine eigene Meldung kannst du nicht als Fake melden.", fakeAlready: "Du hast diese Meldung schon als Fake gemeldet.",
     needAfter: "Bitte mach ein Nachher-Foto.", doneNoPhoto: "Danke! Die Stelle ist abgehakt (ohne Punkte).", doneFake: "Danke! Die Meldung ist ausgeblendet.",
     limitNoPhoto: "Ohne Foto kannst du höchstens 10 Stellen pro Tag abhaken. Mit Fotos geht es weiter.",
     needsPhoto: "Diese Stelle wurde mit Foto gemeldet und kann nur mit Nachher-Foto abgehakt werden.",
@@ -778,11 +863,28 @@ const T = {
     thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
     outside: "Diese Stelle liegt nicht in Köln.",
     wording: "Bitte beschreib nur den Müll, ohne Beleidigungen.",
-    duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet.",
+    duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet (weniger als 10 m entfernt). Liegt noch mehr da? Erweitere die Meldung.",
+    dupBtn: "Meldung erweitern",
     limit: "Für heute ist das Limit erreicht. Danke für deinen Einsatz!",
     pickupLimit: "Du hast heute schon 10 Depots als abgeholt markiert. Morgen geht es weiter. Danke!",
     notDepot: "Dieses Depot ist nicht mehr offen.",
     noCat: "Bitte wähle aus, was dort liegt.",
+    dangerL: "Gefahr, vor allem für Tiere?", removePhoto: "Foto entfernen",
+    moreBtn: "Hier liegt noch mehr", addSend: "Ergänzen", addThanks: "Danke! Deine Ergänzung steht jetzt bei der Meldung.",
+    addEmpty: "Wähle etwas aus, schreib einen Text oder füge ein Foto hinzu.", addLimit: "Du hast heute schon 20 Ergänzungen geschrieben. Morgen geht es weiter.",
+    addedOn: "Ergänzt am", lbReport: "Meldung", lbBefore: "Vorher", lbAfter: "Nachher", lbAdd: "Ergänzung", lbNotClean: "Nicht sauber",
+    notCleanBtn: "Hier ist nicht sauber", dspSend: "Senden",
+    disputeHint: "Fotografiere die Stelle so, wie sie jetzt aussieht. Erst wenn zwei Konten das melden, wird die Stelle wieder offen und die Punkte werden abgezogen.",
+    disputePhoto: "Foto der Stelle jetzt (Pflicht)", disputeNote: "Text optional, bitte keine Namen. Höchstens 10 pro Tag.",
+    disputeNeedPhoto: "Bitte mach ein Foto der Stelle.",
+    disputePending: "Danke! Die Stelle wird geprüft. Meldet ein zweites Konto dasselbe, wird sie wieder offen.",
+    disputeDone: "Danke! Die Stelle ist wieder offen.",
+    disputeOwn: "Du hast hier selbst abgehakt, gemeldet oder warst in der Team-Route dabei. Dann kannst du nicht mitstimmen.",
+    disputeAlready: "Du hast das hier schon gemeldet.", disputeLimit: "Du hast heute schon 10 Stellen als nicht sauber gemeldet.",
+    notClean: "Diese Stelle ist nicht mehr als sauber eingetragen.",
+    reviewing: "Wird geprüft: Jemand hat gemeldet, dass es hier nicht sauber ist.",
+    demotedT: "Zurückgestuft am {d}. Zwei Konten haben gemeldet, dass es hier nicht sauber war.",
+    demotedWait: "Deine Beseitigung hier wurde zurückgestuft. Du kannst diese Stelle erst nach 24 Stunden wieder abhaken.",
     captcha: "Der Spamschutz hat nicht geklappt. Bitte warte kurz und versuch es nochmal.",
     noCaptcha: "Bitte bestätige zuerst den Spamschutz.",
     geoErr: "Dein Standort konnte nicht ermittelt werden.",
@@ -810,7 +912,10 @@ const T = {
     depotText: "Hier stehen gesammelte Säcke und warten auf Abholung.", pickedUp: "Wurde abgeholt",
     pickedDone: "Danke! Das Depot ist jetzt erledigt.",
     cleanText: "Diese Ecke ist sauber. Der Punkt bleibt eine Woche grün und verschwindet dann.",
-    cat_kleinmuell: "Kleinmüll", cat_sperrmuell: "Sperrmüll", cat_glas: "Glas", cat_sonstiges: "Sonstiges",
+    cat_kippen: "Kippen", cat_plastik: "Plastik", cat_papier: "Papier/Pappe", cat_flaschen: "Flaschen/Dosen", cat_glas: "Glas",
+    cat_sperrmuell: "Sperrmüll", cat_sonstiges: "Sonstiges", cat_kleinmuell: "Kleinmüll",
+    cat_scherben: "Scherben", cat_metall: "Metallsplitter", cat_spritzen: "Spritzen", cat_gefahr: "Sonstige Gefahr",
+    st_danger: "Offen · Gefahr",
     s1t: "Melden", s1: "Zoome heran und tippe auf die Stelle in der Karte. Ohne Konto.",
     s2t: "Wegräumen", s2: "In die Tüte, den Müllsack, den öffentlichen Mülleimer oder als Depot zum Abholen.",
     s3t: "Bestätigen", s3: "Mit Konto bestätigst du mit Vorher-Nachher-Foto und sammelst Punkte. Die Ecke wird grün.",
@@ -830,7 +935,7 @@ const T = {
     q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
     a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und bestätigt sie. Die Punkte bekommt die Person, die kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
     q4: "Wofür gibt es Punkte?",
-    a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Wurde die Stelle mit Foto gemeldet, reicht dein Nachher-Foto. Wer ohne Foto abhakt, bekommt keine Punkte. Die Punkte sammelst du in deinem Profil. Zusätzlich zählt jede Beseitigung in der Rangliste für ein Veedel deiner Wahl. Räumst du eine Stelle weg, die du selbst gemeldet hast, gibt es keinen Punkt. Eine öffentliche Rangliste für Personen gibt es nicht.",
+    a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Wurde die Stelle mit Foto gemeldet, reicht dein Nachher-Foto. Wer ohne Foto abhakt, bekommt keine Punkte. Die Punkte sammelst du in deinem Profil. Zusätzlich zählt jede Beseitigung in der Rangliste für ein Veedel deiner Wahl. Räumst du eine Stelle weg, die du selbst gemeldet hast, gibt es keinen Punkt. Melden zwei andere Konten mit Foto, dass eine Stelle doch nicht sauber ist, wird sie wieder offen und die Punkte dafür werden abgezogen. Eine öffentliche Rangliste für Personen gibt es nicht.",
     askL: "Deine Frage ist nicht dabei?", askP: "Schreib uns über das Kontaktformular.", askBtn: "Zum Kontakt",
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf.",
     about1: "Clean Veedel ist eine Mitmach-Karte für Köln. Wir warten nicht darauf, dass jemand anderes den Müll wegräumt.",
@@ -878,7 +983,7 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and confirm that a spot is clean again.",
     fTrash: "Litter", fDanger: "Hazard · later",
-    lOpen: "open", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
+    lOpen: "open", lDanger: "hazard", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
@@ -889,8 +994,14 @@ const T = {
     camOnly: "Take both photos on the spot with your camera.", camOne: "Take the photo on the spot with your camera.",
     afterHint: "This spot was reported with a photo. Once it is clean, photograph the place where the litter was. Ideally from the same angle as in the photo above.",
     noPhotoQ: "No photos? Check off without a photo (no points):", noPhotoBtn: "Cleaned up", fakeBtn: "Nothing there / fake",
-    noPhotoNote: "“Cleaned up”: choose above where the litter is now. “Nothing there”: the report disappears from the map. 10 per day at most.",
+    noPhotoNote: "Choose above where the litter is now. 10 per day at most, together with “Nothing there”.",
+    fakeQ: "Nothing here, and probably there never was?",
+    fakeNoteNo: "The report will then disappear from the map. 10 per day at most, together with “without a photo”.",
+    fakeNotePhoto: "This report has a photo. It only disappears once a second account reports the same. 10 per day at most, together with “without a photo”.",
     fakeConfirm: "There is no litter here and probably never was? The report will then disappear from the map.",
+    fakeConfirmPhoto: "There is no litter here and probably never was? Once a second account confirms this, the report disappears from the map.",
+    fakeNoted: "Thanks! Once a second account confirms this, the report disappears.",
+    fakeOwn: "You cannot report your own report as fake.", fakeAlready: "You have already reported this as fake.",
     needAfter: "Please take an after photo.", doneNoPhoto: "Thanks! The spot is checked off (no points).", doneFake: "Thanks! The report is now hidden.",
     limitNoPhoto: "You can check off at most 10 spots per day without photos. With photos you can keep going.",
     needsPhoto: "This spot was reported with a photo and can only be checked off with an after photo.",
@@ -899,11 +1010,28 @@ const T = {
     thanks: "Thanks! Your report is now on the map.",
     outside: "This spot is not in Cologne.",
     wording: "Please describe only the litter, without insults.",
-    duplicate: "Litter was already reported here in the last 24 hours.",
+    duplicate: "Litter was already reported here in the last 24 hours (less than 10 m away). Is there more? Add to the report.",
+    dupBtn: "Add to report",
     limit: "You have reached today's limit. Thanks for your effort!",
     pickupLimit: "You have already marked 10 depots as picked up today. You can continue tomorrow. Thanks!",
     notDepot: "This depot is no longer open.",
     noCat: "Please choose what is there.",
+    dangerL: "Hazard, especially for animals?", removePhoto: "Remove photo",
+    moreBtn: "There is more here", addSend: "Add", addThanks: "Thanks! Your addition is now shown with the report.",
+    addEmpty: "Choose something, write a text or add a photo.", addLimit: "You have already written 20 additions today. You can continue tomorrow.",
+    addedOn: "Added on", lbReport: "Report", lbBefore: "Before", lbAfter: "After", lbAdd: "Addition", lbNotClean: "Not clean",
+    notCleanBtn: "Not clean here", dspSend: "Send",
+    disputeHint: "Photograph the spot as it looks now. Only when two accounts report this does the spot become open again and the points are removed.",
+    disputePhoto: "Photo of the spot now (required)", disputeNote: "Text optional, please no names. 10 per day at most.",
+    disputeNeedPhoto: "Please take a photo of the spot.",
+    disputePending: "Thanks! The spot is being reviewed. If a second account reports the same, it becomes open again.",
+    disputeDone: "Thanks! The spot is open again.",
+    disputeOwn: "You checked off or reported this spot yourself, or took part in the team route. So you cannot vote here.",
+    disputeAlready: "You have already reported this.", disputeLimit: "You have already reported 10 spots as not clean today.",
+    notClean: "This spot is no longer listed as clean.",
+    reviewing: "Under review: someone reported that this spot is not clean.",
+    demotedT: "Reverted on {d}. Two accounts reported that this spot was not clean.",
+    demotedWait: "Your clean-up here was reverted. You can check off this spot again after 24 hours.",
     captcha: "Spam protection failed. Please wait a moment and try again.",
     noCaptcha: "Please complete the spam protection first.",
     geoErr: "Your location could not be found.",
@@ -931,7 +1059,10 @@ const T = {
     depotText: "Collected bags are waiting for pick-up here.", pickedUp: "Has been picked up",
     pickedDone: "Thanks! The depot is done.",
     cleanText: "This spot is clean. The dot stays green for one week and then disappears.",
-    cat_kleinmuell: "Small litter", cat_sperrmuell: "Bulky waste", cat_glas: "Glass", cat_sonstiges: "Other",
+    cat_kippen: "Cigarette butts", cat_plastik: "Plastic", cat_papier: "Paper/cardboard", cat_flaschen: "Bottles/cans", cat_glas: "Glass",
+    cat_sperrmuell: "Bulky waste", cat_sonstiges: "Other", cat_kleinmuell: "Small litter",
+    cat_scherben: "Broken glass", cat_metall: "Metal shards", cat_spritzen: "Syringes", cat_gefahr: "Other hazard",
+    st_danger: "Open · hazard",
     s1t: "Report", s1: "Zoom in and tap the spot on the map. No account needed.",
     s2t: "Clean up", s2: "Into a bag, a bin bag, a public bin or as a depot for pick-up.",
     s3t: "Confirm", s3: "With an account you confirm with a before-and-after photo and collect points. The spot turns green.",
@@ -951,7 +1082,7 @@ const T = {
     q3: "What happens if I tap “cleaned up” without an account?",
     a3: "The spot is marked grey. Someone with an account checks it on site and confirms it. The person who checks gets the points. Unchecked, the spot is open again after 72 hours.",
     q4: "What do I get points for?",
-    a4: "For confirmed clean-ups with a before-and-after photo. If the spot was reported with a photo, your after photo is enough. Checking off without photos gives no points. Your points are collected in your profile. Each clean-up also counts for one Veedel of your choice in the ranking. Cleaning up a spot you reported yourself gives no points. There is no public ranking of people.",
+    a4: "For confirmed clean-ups with a before-and-after photo. If the spot was reported with a photo, your after photo is enough. Checking off without photos gives no points. Your points are collected in your profile. Each clean-up also counts for one Veedel of your choice in the ranking. Cleaning up a spot you reported yourself gives no points. If two other accounts report with a photo that a spot is not clean after all, it becomes open again and the points for it are removed. There is no public ranking of people.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself.",
     about1: "Clean Veedel is a community map for Cologne. We don't wait for someone else to clean up the litter.",
@@ -1050,15 +1181,21 @@ addEventListener("resize", syncHead);
 
 const LOOK = {
   open:    { cls: "open",   mark: "!", color: "var(--red)" },
+  danger:  { cls: "danger", mark: "⚠", color: "var(--danger)" },
   marked:  { cls: "marked", mark: "?", color: "var(--gray)" },
   depot:   { cls: "depot",  mark: "D", color: "var(--depot)" },
   cleaned: { cls: "clean",  mark: "✓", color: "var(--green)" }
 };
-const look = (r) => LOOK[r.status] || LOOK.open;
+// Gefahr hat Vorrang vor „offen“ (gelb mit ⚠); markiert, Depot und sauber bleiben wie sie sind
+const isDanger = (r) => !!r.danger && r.status === "open";
+const look = (r) => (isDanger(r) ? LOOK.danger : LOOK[r.status] || LOOK.open);
+// Alle Kategorien einer Meldung als Text (ältere Daten: nur category)
+const catText = (r) => (r.categories && r.categories.length ? r.categories : [r.category]).map((c) => t("cat_" + c)).join(", ");
 const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const isOpen = (r) => r.status === "open";
 const canClean = (r) => r.status === "open" || r.status === "marked";
 const ORDER = { cleaned: 0, depot: 1, marked: 2, open: 3 };
+const order = (r) => (isDanger(r) ? 4 : ORDER[r.status] || 0);   // Gefahr liegt oben
 
 function draw() {
   // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
@@ -1069,7 +1206,7 @@ function draw() {
     if (r.status !== "open" && r.status !== "marked") continue;
     L.circleMarker([r.lat, r.lng], {
       radius: 6, weight: 2, color: "#fff", fillOpacity: 1,
-      fillColor: r.status === "open" ? "#C8102E" : "#6B7280"
+      fillColor: isDanger(r) ? "#FACC15" : r.status === "open" ? "#C8102E" : "#6B7280"
     }).on("click", () => onPinClick(r)).addTo(dots);
   }
   cleanDots.clearLayers();
@@ -1088,14 +1225,14 @@ function draw() {
   }
   if (reportsLoaded) $("nDepot").textContent = nDepot;   // bis dahin „–“ wie die anderen Zahlen
   pins.clearLayers();
-  for (const r of [...reports].sort((a, b) => (ORDER[a.status] || 0) - (ORDER[b.status] || 0))) {
+  for (const r of [...reports].sort((a, b) => order(a) - order(b))) {
     if (r.status === "depot" && !showDepot && r.id !== selId) continue;   // Depots nur mit Knopf (oder gerade geöffnet)
     const l = look(r);
     const cnt = r.mark_count >= 2 ? '<i class="cnt">×' + r.mark_count + "</i>" : "";
     const cam = r.photo_path && canClean(r) ? '<i class="pcam">' + CAM_SVG + "</i>" : "";
     const lock = canClean(r) && reservedOther(r) ? '<i class="plock">🔒</i>' : "";
     L.marker([r.lat, r.lng], {
-      title: t("cat_" + r.category) + ": " + t("st_" + r.status),
+      title: catText(r) + ": " + t(isDanger(r) ? "st_danger" : "st_" + r.status),
       icon: L.divIcon({
         className: "",
         html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + cnt + cam + lock + "</span>",
@@ -1424,10 +1561,20 @@ function focusOn(ll) {
   });
 }
 
+// Neue Stelle = leeres Formular: Kategorien, Text, Foto, Turnstile (renderTurnstile setzt zurück), Meldungen
+function resetNewForm() {
+  $("p-new").reset();          // Text und Datei-Felder; der reset-Handler leert das Foto
+  newCats.clear();
+  renderNewChips();
+  dupId = null;
+  $("dupBtn").hidden = true;
+  setMsg("msg", "");
+}
+
 function openNew(ll) {
   if (selId !== null) { selId = null; draw(); }
   if (!setDraft(ll)) return;
-  setMsg("msg", "");
+  resetNewForm();
   showPanel("p-new");
   if (!CV.user) renderTurnstile("report", "#ts");
   focusOn(ll);
@@ -1476,35 +1623,113 @@ function renderVeedel(r) {
   $("veedelRow").hidden = opts.length === 0;
 }
 
-async function renderPinPhotos(r) {
-  const box = $("pinPhotos");
-  box.innerHTML = "";
-  const paths = [];
-  if (r.photo_path) paths.push(r.photo_path);
-  if (r.status === "depot" || r.status === "cleaned") {
-    try {
-      const c = await CV.api("/rest/v1/cleanups?select=before_photo_path,after_photo_path&report_id=eq." + r.id);
-      // ohne Foto: keine Pfade; mit Meldefoto als Vorher-Foto: nicht doppelt zeigen
-      if (c[0]) for (const p of [c[0].before_photo_path, c[0].after_photo_path]) if (p && !paths.includes(p)) paths.push(p);
-    } catch (e) { /* ohne Fotos weiter */ }
-  }
-  if (selId !== r.id) return;
-  for (const p of paths) {
-    const img = document.createElement("img");
-    img.src = CV.photoUrl(p); img.alt = ""; img.loading = "lazy";
-    box.append(img);
-  }
+// Fotos, Ergänzungen und Verlauf im Pin-Fenster.
+// Fehler bis 05.12.2026: Die Box wurde vor dem Laden geleert und danach ergänzt. Zwei Aufrufe kurz
+// hintereinander (z. B. openPin nach dem Abhaken und gleich danach noch einmal über loadMe → renderAuth)
+// zeigten dann beide ihre Fotos (4 statt 2). Jetzt zählt nur der neueste Aufruf, und er ersetzt den Inhalt.
+let pinSeq = 0;
+const fmtDate = (d) => new Date(d).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
+function photoFig(path, label) {
+  const f = document.createElement("figure");
+  const img = document.createElement("img");
+  img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
+  const cap = document.createElement("figcaption");
+  cap.textContent = label;
+  f.append(img, cap);
+  return f;
 }
+async function renderPinPhotos(r) {
+  const seq = ++pinSeq;
+  const box = $("pinPhotos"), adds = $("pinAdds"), hist = $("pinHist");
+  if (box.dataset.rid !== r.id) {        // anderer Pin: alte Inhalte sofort weg
+    box.replaceChildren(); adds.replaceChildren(); hist.replaceChildren();
+    adds.hidden = true; $("pinReview").hidden = true;
+    box.dataset.rid = r.id;
+  }
+  const get = (path) => CV.api(path).catch(() => []);   // fehlt etwas, ohne diesen Teil weiter
+  const [cleanups, additions] = await Promise.all([
+    get("/rest/v1/cleanups?select=id,before_photo_path,after_photo_path,created_at,demoted_at&report_id=eq." + r.id + "&order=created_at.asc"),
+    get("/rest/v1/report_additions?select=id,categories,note,photo_path,created_at&report_id=eq." + r.id + "&order=created_at.asc")
+  ]);
+  const disputes = cleanups.length
+    ? await get("/rest/v1/cleanup_disputes?select=cleanup_id,photo_path,note,created_at&cleanup_id=in.(" +
+        cleanups.map((c) => c.id).join(",") + ")&order=created_at.asc")
+    : [];
+  if (seq !== pinSeq || selId !== r.id) return;   // inzwischen neuer Aufruf oder anderer Pin: verwerfen
+
+  // Fotos: Meldung (oder Vorher, wenn das Meldefoto als Vorher-Foto dient), Nachher, Ergänzungen
+  const active = cleanups.find((c) => !c.demoted_at) || null;
+  const figs = [];
+  if (r.photo_path) figs.push(photoFig(r.photo_path, t(active && active.before_photo_path === r.photo_path ? "lbBefore" : "lbReport")));
+  if (active) {
+    if (active.before_photo_path && active.before_photo_path !== r.photo_path) figs.push(photoFig(active.before_photo_path, t("lbBefore")));
+    if (active.after_photo_path) figs.push(photoFig(active.after_photo_path, t("lbAfter")));
+  }
+  for (const a of additions) if (a.photo_path) figs.push(photoFig(a.photo_path, t("lbAdd")));
+  box.replaceChildren(...figs);
+
+  // Ergänzungen (Text und Kategorien), angehängt unter der Meldung
+  adds.replaceChildren(...additions.filter((a) => a.note || (a.categories && a.categories.length)).map((a) => {
+    const li = document.createElement("li");
+    const when = document.createElement("span");
+    when.className = "when"; when.textContent = t("addedOn") + " " + fmtDate(a.created_at);
+    li.append(when);
+    if (a.categories && a.categories.length) {
+      const c = document.createElement("strong"); c.textContent = a.categories.map((x) => t("cat_" + x)).join(", ");
+      li.append(c);
+    }
+    if (a.note) { if (li.childNodes.length > 1) li.append(document.createTextNode(" · ")); li.append(document.createTextNode(a.note)); }
+    return li;
+  }));
+  adds.hidden = adds.childElementCount === 0;
+
+  // „Wird geprüft“: die gültige Beseitigung hat schon eine „Nicht sauber“-Meldung
+  $("pinReview").hidden = !(r.status === "cleaned" && active && disputes.some((d) => d.cleanup_id === active.id));
+
+  // Zurückgestufte Beseitigungen bleiben mit ihren Fotos sichtbar
+  hist.replaceChildren(...cleanups.filter((c) => c.demoted_at).map((c) => {
+    const wrap = document.createElement("div");
+    const p = document.createElement("p");
+    p.textContent = t("demotedT").replace("{d}", fmtDate(c.demoted_at));
+    const th = document.createElement("div"); th.className = "thumbs";
+    if (c.before_photo_path && c.before_photo_path !== r.photo_path) th.append(photoFig(c.before_photo_path, t("lbBefore")));
+    if (c.after_photo_path) th.append(photoFig(c.after_photo_path, t("lbAfter")));
+    const mine = disputes.filter((d) => d.cleanup_id === c.id);
+    for (const d of mine) th.append(photoFig(d.photo_path, t("lbNotClean")));
+    wrap.append(p, th);
+    for (const d of mine) if (d.note) { const n = document.createElement("p"); n.className = "note"; n.textContent = t("lbNotClean") + ": " + d.note; wrap.append(n); }
+    return wrap;
+  }));
+}
+
+// „Hier liegt noch mehr“ und „Hier ist nicht sauber“ auf- und zuklappen
+function setMore(open) {
+  $("moreBox").hidden = !open;
+  $("moreBtn").setAttribute("aria-expanded", String(open));
+  if (open) setMsg("addMsg", "");
+}
+function setDispute(open) {
+  $("disputeBox").hidden = !open;
+  $("notCleanBtn").setAttribute("aria-expanded", String(open));
+  if (open) setMsg("dspMsg", "");
+}
+$("moreBtn").addEventListener("click", () => setMore($("moreBox").hidden));
+$("notCleanBtn").addEventListener("click", () => setDispute($("disputeBox").hidden));
 
 function openPin(r) {
   clearDraft();
-  if (selId !== r.id) { disposal = null; clearCleanPhotos(); }
+  if (selId !== r.id) {
+    disposal = null; clearCleanPhotos();
+    addCats.clear(); renderAddChips(); addPhoto.clear(); $("addText").value = ""; setMore(false);
+    dspPhoto.clear(); $("dspText").value = ""; setDispute(false);
+  }
   selId = r.id;
   draw();
   const l = look(r);
-  $("pinBadge").textContent = t("st_" + r.status);
+  $("pinBadge").textContent = t(isDanger(r) ? "st_danger" : "st_" + r.status);
   $("pinBadge").style.background = l.color;
-  $("pinTitle").textContent = t("cat_" + r.category) + (r.stadtteil ? " · " + r.stadtteil : "");
+  $("pinBadge").style.color = isDanger(r) ? "#111" : "";
+  $("pinTitle").textContent = catText(r) + (r.stadtteil ? " · " + r.stadtteil : "");
   $("pinMeta").textContent = t("reported") + " " +
     new Date(r.created_at).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
   $("pinDesc").textContent = r.description || "";
@@ -1528,6 +1753,15 @@ function openPin(r) {
   $("afterHint").hidden = !hasPhoto;
   $("camOnly").textContent = t(hasPhoto ? "camOne" : "camOnly");
   $("noPhotoBox").hidden = !on || hasPhoto || taken;
+  // Fake bei allen offenen Meldungen (mit Konto); mit Foto braucht es ein zweites Konto
+  $("fakeBox").hidden = !on || taken;
+  $("fakeNote").textContent = t(hasPhoto ? "fakeNotePhoto" : "fakeNoteNo");
+  // Meldung erweitern: jedes Konto, offene und markierte Meldungen (auch Gefahr)
+  $("moreBtn").hidden = !on || !canClean(r);
+  if (!on || !canClean(r)) setMore(false);
+  // Beseitigung zurückstufen: nur bei grünen Stellen, mit Konto
+  $("notCleanBtn").hidden = !on || r.status !== "cleaned";
+  if (!on || r.status !== "cleaned") setDispute(false);
   $("confirmBtn").textContent = t(r.status === "marked" ? "checkAcc" : "confirmAcc");
   $("loginNote").hidden = on;
   $("guestBox").hidden = on || r.status !== "open";
@@ -1571,22 +1805,66 @@ $("locate").addEventListener("click", () => {
   );
 });
 
-// Melden mit Konto: Foto direkt mit der Kamera oder eine Datei aus der Galerie
-let newPhotoFile = null;
-function pickNewPhoto(e) {
-  newPhotoFile = e.target.files[0] || null;
-  for (const id of ["newPhotoCam", "newPhoto"]) {
-    $(id).closest(".pb").classList.toggle("on", id === e.target.id && !!newPhotoFile);
-    if (id !== e.target.id) $(id).value = "";
-  }
-  $("newPhotoName").textContent = newPhotoFile ? "✓ " + newPhotoFile.name : "";
+// Foto direkt mit der Kamera oder als Datei aus der Galerie, mit Knopf „Foto entfernen“.
+// Gebraucht beim Melden (mit Konto), beim Ergänzen und bei „Hier ist nicht sauber“.
+function photoPicker(camId, fileId, nameId, xId) {
+  const p = { file: null };
+  const ids = [camId, fileId];
+  p.clear = () => {
+    p.file = null;
+    for (const id of ids) { $(id).value = ""; $(id).closest(".pb").classList.remove("on"); }
+    $(nameId).textContent = "";
+  };
+  const pick = (e) => {
+    p.file = e.target.files[0] || null;
+    for (const id of ids) {
+      $(id).closest(".pb").classList.toggle("on", id === e.target.id && !!p.file);
+      if (id !== e.target.id) $(id).value = "";
+    }
+    $(nameId).textContent = p.file ? "✓ " + p.file.name : "";
+  };
+  for (const id of ids) $(id).addEventListener("change", pick);
+  $(xId).addEventListener("click", () => { p.clear(); $(camId).focus(); });
+  return p;
 }
-$("newPhotoCam").addEventListener("change", pickNewPhoto);
-$("newPhoto").addEventListener("change", pickNewPhoto);
-$("p-new").addEventListener("reset", () => {
-  newPhotoFile = null; $("newPhotoName").textContent = "";
-  document.querySelectorAll(".photobtns .pb").forEach((b) => b.classList.remove("on"));
-});
+const newPhoto = photoPicker("newPhotoCam", "newPhoto", "newPhotoName", "newPhotoX");
+const addPhoto = photoPicker("addPhotoCam", "addPhotoFile", "addPhotoName", "addPhotoX");
+const dspPhoto = photoPicker("dspPhotoCam", "dspPhotoFile", "dspPhotoName", "dspPhotoX");
+$("p-new").addEventListener("reset", () => newPhoto.clear());
+
+// Kategorien als Schnellknöpfe: mehrere gleichzeitig, Zustand über aria-pressed
+const newCats = new Set(), addCats = new Set();
+const pickCats = (set) => ALL_CATS.filter((c) => set.has(c));
+function renderToggles(boxId, values, set) {
+  $(boxId).replaceChildren(...values.map((v) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = t("cat_" + v);
+    b.setAttribute("aria-pressed", String(set.has(v)));
+    b.addEventListener("click", () => {
+      if (set.has(v)) set.delete(v); else set.add(v);
+      b.setAttribute("aria-pressed", String(set.has(v)));
+    });
+    return b;
+  }));
+}
+function renderNewChips() { renderToggles("cats", CATEGORIES, newCats); renderToggles("dangers", DANGERS, newCats); }
+function renderAddChips() { renderToggles("addCats", CATEGORIES, addCats); renderToggles("addDangers", DANGERS, addCats); }
+
+// Doppelte Meldung (unter 10 m, 24 h): „Meldung erweitern“ öffnet die vorhandene Meldung
+let dupId = null;
+function showDuplicate(id) {
+  setMsg("msg", t("duplicate"), "err");
+  dupId = typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+  $("dupBtn").hidden = !dupId;
+}
+async function openExisting(id) {
+  let r = reports.find((x) => x.id === id);
+  if (!r) { await loadReports(); r = reports.find((x) => x.id === id); }
+  if (!r) { setMsg("msg", t("notOpen"), "err"); $("dupBtn").hidden = true; return; }
+  openPin(r);
+  if (CV.user && canClean(r)) { setMore(true); $("moreBox").scrollIntoView({ block: "nearest" }); }
+}
+$("dupBtn").addEventListener("click", () => { if (dupId) openExisting(dupId); });
 
 $("hereBtn").addEventListener("click", () => { if (hereLL) openNew(hereLL); });
 
@@ -1650,9 +1928,10 @@ function errText(status, code) {
 // Melden: ohne Konto über die Edge Function (Turnstile), mit Konto direkt (optional mit Foto)
 $("p-new").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const category = $("cats").querySelector("input:checked")?.value;
+  const categories = pickCats(newCats);
   if (!draft) return;
-  if (!category) { setMsg("msg", t("noCat"), "err"); return; }
+  $("dupBtn").hidden = true;
+  if (!categories.length) { setMsg("msg", t("noCat"), "err"); return; }
   if (!CV.user && !tsToken.report) { setMsg("msg", t("noCaptcha"), "err"); return; }
 
   const send = $("send");
@@ -1663,27 +1942,29 @@ $("p-new").addEventListener("submit", async (e) => {
     let r = null;
     if (CV.user) {
       let photo_path = null;
-      const file = newPhotoFile;
+      const file = newPhoto.file;
       if (file && me) photo_path = await CV.uploadPhoto(file, me.photo_key);
       try {
         const rows = await CV.api("/rest/v1/reports?select=" + REPORT_COLS, {
           method: "POST",
           headers: { Prefer: "return=representation" },
-          body: JSON.stringify({ lat: draft.lat, lng: draft.lng, category, description, photo_path, reporter_id: CV.user.id })
+          body: JSON.stringify({ lat: draft.lat, lng: draft.lng, categories, description, photo_path, reporter_id: CV.user.id })
         });
         r = rows[0];
       } catch (err) {
-        const code = /duplicate/.test(err.message) ? "duplicate" : /outside/.test(err.message) ? "outside" : /limit/.test(err.message) ? "limit" : /wording/.test(err.message) ? "wording" : "";
-        setMsg("msg", errText(code === "duplicate" ? 409 : 400, code), "err");
+        if (/duplicate/.test(err.message)) { showDuplicate(err.details); return; }
+        const code = /outside/.test(err.message) ? "outside" : /limit/.test(err.message) ? "limit" : /wording/.test(err.message) ? "wording" : "";
+        setMsg("msg", errText(400, code), "err");
         return;
       }
     } else {
-      const { status, data } = await callFunction({ lat: draft.lat, lng: draft.lng, category, description, token: tsToken.report });
+      const { status, data } = await callFunction({ lat: draft.lat, lng: draft.lng, categories, description, token: tsToken.report });
+      if (status === 409 && data.error === "duplicate") { showDuplicate(data.report_id); return; }
       if (status !== 201 || !data.report) { setMsg("msg", errText(status, data.error), "err"); return; }
       r = data.report;
     }
     reports.unshift(r);
-    $("p-new").reset();
+    resetNewForm();
     toast(t("thanks"));
     openPin(r);
     loadStats();
@@ -1751,6 +2032,7 @@ function cleanupError(err) {
 function cleanupErrorText(err) {
   const m = err.message || "";
   return (
+    /demoted_wait/.test(m) ? t("demotedWait") :
     /reserved/.test(m) ? t("rtTakenOne") :
     /limit_nofoto/.test(m) ? t("limitNoPhoto") :
     /needs_photo/.test(m) ? t("needsPhoto") :
@@ -1779,7 +2061,105 @@ async function cleanWithoutPhoto(kind) {
   }
 }
 $("noPhotoBtn").addEventListener("click", () => cleanWithoutPhoto("ohne_foto"));
-$("fakeBtn").addEventListener("click", () => cleanWithoutPhoto("fake"));
+
+// Fake bei Meldung mit Foto: Hinweis über flag_fake. Ausgeblendet wird erst beim zweiten Konto (prüft die Datenbank).
+async function flagFake(r) {
+  if (!confirm(t("fakeConfirmPhoto"))) return;
+  const btn = $("fakeBtn");
+  btn.disabled = true;
+  setMsg("pinMsg", t("sending"));
+  try {
+    const res = await CV.rpc("flag_fake", { p_report: r.id });
+    if (res === "hidden") {
+      reports = reports.filter((x) => x.id !== r.id);
+      selId = null;
+      draw();
+      closePanel();
+      toast(t("doneFake"));
+      loadStats();
+    } else {
+      setMsg("pinMsg", t("fakeNoted"), "ok");
+    }
+  } catch (err) {
+    const m = err.message || "";
+    if (m === "login" || err.status === 401) { openAuth(); setMsg("pinMsg", ""); return; }
+    setMsg("pinMsg", m === "own" ? t("fakeOwn") : m === "already" ? t("fakeAlready") : cleanupErrorText(err), "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+$("fakeBtn").addEventListener("click", () => {
+  const r = reports.find((x) => x.id === selId);
+  if (!r) return;
+  if (!CV.user) { openAuth(); return; }
+  if (r.photo_path) flagFake(r); else cleanWithoutPhoto("fake");
+});
+
+// „Hier liegt noch mehr“: Ergänzung anhängen (Kategorien, Text, Foto). Nichts wird überschrieben.
+$("addSend").addEventListener("click", async () => {
+  const r = reports.find((x) => x.id === selId);
+  if (!r) return;
+  if (!CV.user) { openAuth(); return; }
+  const cats = pickCats(addCats), note = $("addText").value.trim();
+  if (!cats.length && !note && !addPhoto.file) { setMsg("addMsg", t("addEmpty"), "err"); return; }
+  const btn = $("addSend");
+  btn.disabled = true;
+  setMsg("addMsg", t(addPhoto.file ? "uploading" : "sending"));
+  try {
+    if (!me) await loadMe();
+    const photo = addPhoto.file ? await CV.uploadPhoto(addPhoto.file, me.photo_key) : null;
+    const a = await CV.rpc("add_to_report", { p_report: r.id, p_categories: cats, p_note: note || null, p_photo: photo });
+    if (a && a.danger) r.danger = true;
+    addCats.clear(); renderAddChips(); addPhoto.clear(); $("addText").value = "";
+    setMore(false);
+    toast(t("addThanks"));
+    openPin(r);
+  } catch (err) {
+    const m = err.message || "";
+    if (m === "login" || err.status === 401) { openAuth(); setMsg("addMsg", ""); return; }
+    setMsg("addMsg",
+      m === "not_open" ? t("notOpen") : m === "wording" ? t("wording") : m === "limit" ? t("addLimit") :
+      m === "empty" ? t("addEmpty") : /photo|upload/.test(m) ? t("photoErr") : t("error"), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// „Hier ist nicht sauber“: Foto der Stelle jetzt (Pflicht), Text optional. Zurückgestuft wird erst beim
+// zweiten Konto; wer abgehakt oder gemeldet hat (bei Team-Routen alle Teilnehmenden), zählt nicht (Datenbank).
+$("dspSend").addEventListener("click", async () => {
+  const r = reports.find((x) => x.id === selId);
+  if (!r) return;
+  if (!CV.user) { openAuth(); return; }
+  if (!dspPhoto.file) { setMsg("dspMsg", t("disputeNeedPhoto"), "err"); return; }
+  const btn = $("dspSend");
+  btn.disabled = true;
+  setMsg("dspMsg", t("uploading"));
+  try {
+    if (!me) await loadMe();
+    const photo = await CV.uploadPhoto(dspPhoto.file, me.photo_key);
+    const res = await CV.rpc("dispute_cleanup", { p_report: r.id, p_photo: photo, p_note: $("dspText").value.trim() || null });
+    dspPhoto.clear(); $("dspText").value = "";
+    setDispute(false);
+    if (res === "demoted") {
+      r.status = "open"; r.cleaned_at = null;
+      toast(t("disputeDone"));
+      loadStats(); loadRanking();
+    } else {
+      toast(t("disputePending"));
+    }
+    openPin(r);
+  } catch (err) {
+    const m = err.message || "";
+    if (m === "login" || err.status === 401) { openAuth(); setMsg("dspMsg", ""); return; }
+    if (m === "not_clean") { await loadReports(); }
+    setMsg("dspMsg",
+      m === "own" ? t("disputeOwn") : m === "already" ? t("disputeAlready") : m === "limit" ? t("disputeLimit") :
+      m === "not_clean" ? t("notClean") : m === "wording" ? t("wording") : /photo|upload/.test(m) ? t("photoErr") : t("error"), "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 // Mit Konto bestätigen: Fotos hochladen, Beseitigung eintragen
 $("confirmBtn").addEventListener("click", async () => {
@@ -1874,7 +2254,10 @@ function applyLang() {
   $("lang").innerHTML = lang === "de" ? "<b>DE</b> · EN" : "DE · <b>EN</b>";
   setMenu(menuOpen);
   setAttribution();
-  renderChips("cats", "cat", CATEGORIES, "cat_");
+  renderNewChips();
+  renderAddChips();
+  $("addText").placeholder = t("desc");
+  $("dspText").placeholder = t("desc");
   renderChips("topics", "topic", TOPICS, "t_", true);
   renderTips();
   renderGoal();
