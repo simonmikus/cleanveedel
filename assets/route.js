@@ -1,9 +1,10 @@
-// Clean Veedel – Routen, Stufe 1 (Plan: docs/plan-route.md)
+// Clean Veedel – Routen mit Team-Link (Plan: docs/plan-route.md)
 // Baut auf der Startseite auf (globale Namen aus index.html: map, reports, T, t, $, draw, CV, me, loadMe,
 // toast, showPanel, canClean, CAM_SVG, DISPOSALS, reservedUntil, routeMode, routeLang, cleanupErrorText,
 // routeOnClose, showDepot, setDepots).
-// Weg, Standort und Fotos bleiben im Browser (IndexedDB). In die Datenbank kommen nur Reservierungen
-// und am Ende die Beseitigungen.
+// Weg, Standort und Fotos bleiben im Browser (IndexedDB). In die Datenbank kommen Reservierungen, die Stellen
+// der Route mit Einladungslink (nur Hash des Tokens) und am Ende die Beseitigungen. Punkte verteilt die Datenbank.
+// Der Token steht nur im Link hinter „#“ (geht nie an einen Server), im Speicher und beim Host in IndexedDB.
 "use strict";
 
 Object.assign(T.de, {
@@ -32,7 +33,19 @@ Object.assign(T.de, {
   rtSending: "Wird abgehakt … {i} von {n}", rtResultT: "Route abgeschlossen",
   rtPoints: "Neue Punkte: {p}", rtOk: "✓ abgehakt", rtRetry: "Nicht alles hat geklappt (Netz?). Die Route bleibt gespeichert.",
   rtRetryBtn: "Erneut versuchen", rtClose: "Fertig", rtRestored: "Deine Route ist wieder da.",
-  rtLogin: "Für eine Route brauchst du ein Konto."
+  rtLogin: "Für eine Route brauchst du ein Konto.",
+  tmLinkT: "Gemeinsam sammeln", tmLinkP: "Mit diesem Link können andere mitmachen, solange die Route läuft (bis {time} Uhr). Wer den Link hat, sieht die Route.",
+  tmCopy: "Link kopieren", tmShare: "Link teilen", tmCopied: "Link kopiert.", tmCopyErr: "Kopieren ging nicht. Bitte den Link markieren und kopieren.",
+  tmMembers: "Dabei mit Konto: {n}", tmRefresh: "Aktualisieren", tmLinkLabel: "Einladungslink",
+  tmIntro: "Gemeinsam sammeln: Der Routenhost macht die Fotos und hakt die Stellen ab. Punkte gibt es für alle Teilnehmenden mit Konto.",
+  tmT: "Team-Route", tmJoin: "Mitmachen", tmLoginJoin: "Anmelden und mitmachen", tmReopen: "Neu registriert? Öffne den Link nach der Bestätigung per E-Mail noch einmal.", tmView: "Nur ansehen (ohne Konto)",
+  tmNoAcc: "Ohne Konto wird nichts gespeichert. Du siehst nur die Route.",
+  tmYouHost: "Das ist deine Route. Abhaken kannst du im Routenfenster.",
+  tmYouIn: "Du bist dabei. Punkte gibt es, wenn der Host die Route abschließt.",
+  tmViewOnly: "Du siehst die Route ohne Konto. Für Punkte melde dich an und mach mit.",
+  tmUntil: "läuft bis {time} Uhr", tmSpotDone: "✓ erledigt", tmSpotOpen: "offen",
+  tmBad: "Dieser Link ist ungültig oder abgelaufen.", tmFull: "Diese Route ist voll (höchstens 20 Personen).",
+  tmPointsNote: "Bei mehreren Personen teilt die Datenbank die Punkte beim Abschluss auf alle mit Konto auf."
 });
 Object.assign(T.en, {
   rtBtn: "Route", rtPlanT: "Plan a route", rtWalkT: "Route",
@@ -60,7 +73,19 @@ Object.assign(T.en, {
   rtSending: "Checking off … {i} of {n}", rtResultT: "Route finished",
   rtPoints: "New points: {p}", rtOk: "✓ checked off", rtRetry: "Not everything worked (network?). The route stays saved.",
   rtRetryBtn: "Try again", rtClose: "Done", rtRestored: "Your route is back.",
-  rtLogin: "You need an account for a route."
+  rtLogin: "You need an account for a route.",
+  tmLinkT: "Collect together", tmLinkP: "With this link others can join while the route is running (until {time}). Anyone with the link can see the route.",
+  tmCopy: "Copy link", tmShare: "Share link", tmCopied: "Link copied.", tmCopyErr: "Copying did not work. Please select the link and copy it.",
+  tmMembers: "Taking part with an account: {n}", tmRefresh: "Refresh", tmLinkLabel: "Invitation link",
+  tmIntro: "Collecting together: The route host takes the photos and checks off the spots. Everyone taking part with an account gets points.",
+  tmT: "Team route", tmJoin: "Join", tmLoginJoin: "Sign in and join", tmReopen: "New account? Open the link again after confirming your email.", tmView: "Just look (without an account)",
+  tmNoAcc: "Without an account nothing is stored. You only see the route.",
+  tmYouHost: "This is your route. You can check off spots in the route window.",
+  tmYouIn: "You are in. Everyone gets points when the host finishes the route.",
+  tmViewOnly: "You are viewing the route without an account. Sign in and join to get points.",
+  tmUntil: "running until {time}", tmSpotDone: "✓ done", tmSpotOpen: "open",
+  tmBad: "This link is invalid or has expired.", tmFull: "This route is full (20 people at most).",
+  tmPointsNote: "With several people, the database splits the points among everyone with an account when the route is finished."
 });
 
 const ROUTE_MAX = 20, NOPHOTO_MAX = 10;
@@ -94,7 +119,13 @@ const routeDb = {
       tx.onerror = () => fail(tx.error);
     });
   },
-  get() { return this.run("readonly", (s) => s.get("current")).catch(() => null); },
+  // Lesen legt keine Datenbank an (ohne Konto wird im Browser nichts gespeichert)
+  async exists() {
+    if (this.p) return true;
+    if (typeof indexedDB.databases !== "function") return !!CV.user;   // ältere Browser: ohne Konto nie öffnen
+    try { return (await indexedDB.databases()).some((d) => d.name === "cleanveedel"); } catch (e) { return !!CV.user; }
+  },
+  async get() { return (await this.exists()) ? this.run("readonly", (s) => s.get("current")).catch(() => null) : null; },
   put(v) { return this.run("readwrite", (s) => s.put(v, "current")).catch(() => null); },
   del() { return this.run("readwrite", (s) => s.delete("current")).catch(() => null); }
 };
@@ -384,9 +415,11 @@ async function saveRoute(btn) {
   const start = { lat: plan.center.lat, lng: plan.center.lng };
   const ordered = orderRoute(start, objs);
   btn.disabled = true;
-  let rows;
+  let rows, team;
   try {
-    rows = await CV.rpc("reserve_reports", { p_ids: ordered.map((r) => r.id) });
+    // Reserviert wie bisher und legt die Route mit Einladungslink an (in der Datenbank nur der Hash des Tokens)
+    team = await CV.rpc("create_team_route", { p_ids: ordered.map((r) => r.id) });
+    rows = team.ids || [];
   } catch (e) {
     btn.disabled = false;
     setMsg("rtMsg", /too_many_day/.test(e.message) ? t("rtTooManyDay") : /too_many/.test(e.message) ? t("rtTooMany") : t("error"), "err");
@@ -398,6 +431,7 @@ async function saveRoute(btn) {
   if (keep.length < ordered.length) toast(tr("rtTaken", { n: ordered.length - keep.length }));
   route = {
     v: 1, user: CV.user.id, start, cur: 0, lastDisp: null,
+    teamId: team.route_id || null, token: team.token || null, members: 1,
     until: [...got.values()].sort().pop(),
     ids: keep.map((r) => r.id),
     spots: Object.fromEntries(keep.map((r) => [r.id, {
@@ -415,7 +449,10 @@ async function saveRoute(btn) {
 }
 function persist() { return route ? routeDb.put(route) : Promise.resolve(); }
 async function endRoute(release) {
-  if (release) { try { await CV.rpc("release_reservations"); } catch (e) { /* läuft ohnehin ab */ } }
+  if (release) {
+    if (route && route.teamId) { try { await CV.rpc("finish_team_route", { p_route: route.teamId }); } catch (e) { /* der Zeitplan schließt sie ab */ } }
+    try { await CV.rpc("release_reservations"); } catch (e) { /* läuft ohnehin ab */ }
+  }
   await routeDb.del();
   route = null; plan = null; routeMode = null;
   stopWatch();
@@ -504,10 +541,15 @@ async function finishSteps() {
     }
     await persist();
   }
+  // Alles abgehakt (kein neuer Versuch nötig): Route abschließen, erst dann verteilt die Datenbank die Punkte
+  if (!retry && rt.teamId) {
+    try { await CV.rpc("finish_team_route", { p_route: rt.teamId }); rt.finished = true; await persist(); }
+    catch (e) { if (!FINAL.includes(e.status)) retry = true; }
+  }
   await loadMe();
   loadStats(); loadRanking();
   // Neue Depots gleich sichtbar machen (Depot-Ebene ist sonst aus)
-  if (!showDepot && todo.some((id) => rt.spots[id].res === "ok" && rt.spots[id].st === "done" && rt.spots[id].disp === "depot")) setDepots(true, false);
+  if (!showDepot && todo.some((id) => rt.spots[id].res === "ok" && rt.spots[id].st === "done" && rt.spots[id].disp === "depot")) setDepots(true);
   results = { points: Math.round(((me ? Number(me.punkte) : before) - before) * 10) / 10, retry };
   if (!retry) {
     const keep = rt;
@@ -637,6 +679,7 @@ function renderRoute() {
         el("span", { className: p.st === "done" || p.st === "fake" ? "ok" : "", text: p.st === "todo" ? "" : t(p.st === "done" ? "rtStDone" : p.st === "fake" ? "rtStFake" : "rtStSkip") }));
     }))));
 
+  if (route.token && valid) kids.push(teamBox());
   const ready = route.ids.filter((x) => ["done", "fake"].includes(route.spots[x].st) && !route.spots[x].res).length;
   kids.push(el("button", { type: "button", className: "btn red", text: tr("rtFinish", { n: ready }), on: { click: finishRoute } }),
     el("div", { className: "row" },
@@ -644,6 +687,136 @@ function renderRoute() {
       el("button", { type: "button", className: "linkbtn", text: t("rtCancel"), on: { click: cancelRoute } })));
   box.replaceChildren(...kids);
 }
+
+// ---------- Team: Einladungslink (Host) ----------
+const teamUrl = (token) => location.origin + location.pathname + "#team=" + token;
+function teamBox() {
+  const url = teamUrl(route.token);
+  const input = el("input", { type: "text", readOnly: true, value: url, className: "tmlink", "aria-label": t("tmLinkLabel"),
+    on: { focus: (e) => e.currentTarget.select() } });
+  const canShare = isMobile() && typeof navigator.share === "function";
+  return el("div", { className: "tmbox" },
+    el("p", { className: "strong", text: t("tmLinkT") }),
+    el("p", { className: "note", text: tr("tmLinkP", { time: fmtTime(route.until) }) }),
+    input,
+    el("div", { className: "row" },
+      el("button", { type: "button", className: "btn line", text: t("tmCopy"), on: { click: () => copyLink(url, input) } }),
+      canShare ? el("button", { type: "button", className: "btn line", text: t("tmShare"), on: { click: () => shareLink(url, input) } }) : null,
+      el("button", { type: "button", className: "linkbtn", text: t("tmRefresh"), on: { click: refreshMembers } })),
+    el("p", { className: "meta", id: "tmMembers", text: tr("tmMembers", { n: route.members || 1 }) }),
+    el("p", { className: "note", text: t("tmPointsNote") }));
+}
+async function shareLink(url, input) {
+  try { await navigator.share({ title: "Clean Veedel", text: t("tmIntro"), url }); return; }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  copyLink(url, input);   // Teilen nicht möglich: kopieren
+}
+async function copyLink(url, input) {
+  try { await navigator.clipboard.writeText(url); toast(t("tmCopied")); }
+  catch (e) { input.focus(); input.select(); toast(t("tmCopyErr")); }
+}
+async function refreshMembers() {
+  if (!route || !route.token) return;
+  try {
+    const info = await CV.rpc("team_route_info", { p_token: route.token });
+    route.members = Number(info.members) || 1;
+    await persist();
+    if ($("tmMembers")) $("tmMembers").textContent = tr("tmMembers", { n: route.members });
+  } catch (e) { /* abgelaufen: Anzeige bleibt */ }
+}
+
+// ---------- Team: Link öffnen (Teilnehmende, mit und ohne Konto) ----------
+// Token nur im Speicher: kein Cookie, kein localStorage, nichts in der Datenbank ohne Konto.
+let team = null;   // { token, info, err, joined }
+const teamLayer = L.layerGroup().addTo(map);
+function readTeamLink() {
+  if (!/^#team=/.test(location.hash)) return;
+  const m = /^#team=([0-9a-f]{64})$/.exec(location.hash);
+  // Token aus der Adresszeile entfernen (sonst landet er z. B. in Lesezeichen oder Bildschirmfotos).
+  // Aus dem Browserverlauf entfernt replaceState ihn nicht sicher.
+  history.replaceState(null, "", location.pathname + location.search);
+  team = { token: m ? m[1] : null, info: null, err: m ? null : "token", joined: false };
+  showPanel("p-team");
+  renderTeam();
+}
+function teamErr(e) {
+  const m = (e && e.message) || "";
+  return m === "full" ? "full" : m === "login" ? "login" : m === "token" || (e && [400, 404].includes(e.status)) ? "token" : "error";
+}
+async function teamLoad(join) {
+  const tm = team;
+  if (!tm || !tm.token) return;
+  let info = null, err = null;
+  try { info = await CV.rpc(join ? "join_team_route" : "team_route_info", { p_token: tm.token }); }
+  catch (e) { err = teamErr(e); }
+  if (team !== tm) return;   // Fenster inzwischen geschlossen: Antwort verwerfen
+  if (err === "login") { openAuth(); return; }
+  if (err) team.err = err;
+  else { team.info = info; team.err = null; if (join) team.joined = true; }
+  renderTeam(); drawTeam(true);
+}
+function drawTeam(fit) {
+  teamLayer.clearLayers();
+  if (!team || !team.info || $("p-team").hidden) return;
+  const sp = team.info.spots || [];
+  if (!sp.length) return;
+  teamLayer.addLayer(L.polyline(sp.map((x) => [x.lat, x.lng]), { color: "#1A1A1A", weight: 3, opacity: 0.6, dashArray: "6 6", interactive: false }));
+  sp.forEach((x, i) => teamLayer.addLayer(L.marker([x.lat, x.lng], {
+    keyboard: false, interactive: false, zIndexOffset: 900,
+    icon: L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13],
+      html: '<span class="rmk ' + (x.done ? "done" : "num") + '">' + (x.done ? "✓" : i + 1) + (x.photo ? '<i class="pcam">' + CAM_SVG + "</i>" : "") + "</span>" })
+  })));
+  if (fit) map.fitBounds(L.latLngBounds(sp.map((x) => [x.lat, x.lng])), { padding: [32, 32], maxZoom: 17 });
+}
+function renderTeam() {
+  const box = $("p-team");
+  if (!team) { box.replaceChildren(); return; }
+  const kids = [el("h2", { text: t("tmT") })];
+  if (team.err) {
+    kids.push(el("p", { className: "msg err", role: "alert", text: t(team.err === "full" ? "tmFull" : team.err === "token" ? "tmBad" : "error") }),
+      el("button", { type: "button", className: "linkbtn", text: t("close"), on: { click: closePanel } }));
+    box.replaceChildren(...kids);
+    return;
+  }
+  const info = team.info;
+  // Vor dem Beitritt: Kurzerklärung
+  if (!info || (CV.user && !info.is_member && !team.joined)) {
+    kids.push(el("p", { className: "strong", text: t("tmIntro") }));
+    if (CV.user) {
+      kids.push(el("button", { type: "button", className: "btn red", text: t("tmJoin"), on: { click: () => teamLoad(true) } }));
+    } else {
+      kids.push(el("button", { type: "button", className: "btn red", text: t("tmLoginJoin"), on: { click: openAuth } }),
+        el("button", { type: "button", className: "btn line", text: t("tmView"), on: { click: () => teamLoad(false) } }),
+        el("p", { className: "note", text: t("tmNoAcc") }),
+        el("p", { className: "note", text: t("tmReopen") }));
+    }
+    kids.push(el("button", { type: "button", className: "linkbtn", text: t("cancel"), on: { click: closePanel } }));
+    box.replaceChildren(...kids);
+    return;
+  }
+  const sp = info.spots || [];
+  const doneN = sp.filter((x) => x.done).length;
+  kids.push(el("p", { className: "meta rthead" },
+    el("b", { text: tr("rtStatus", { d: doneN, n: sp.length }) }), " · ", el("span", { text: tr("tmUntil", { time: fmtTime(info.expires_at) }) })),
+    el("p", { className: "note", text: t(info.is_host ? "tmYouHost" : info.is_member ? "tmYouIn" : "tmViewOnly") }),
+    el("p", { className: "meta", text: tr("tmMembers", { n: info.members }) }),
+    el("ol", { className: "rtlist" }, sp.map((x) => el("li", {},
+      el("span", { text: t("cat_" + x.category) + (x.stadtteil ? " · " + x.stadtteil : "") + (x.photo ? " · 📷" : "") }),
+      el("span", { className: x.done ? "ok" : "", text: " " + (x.done ? t("tmSpotDone") : "") })))));
+  if (!CV.user) kids.push(el("button", { type: "button", className: "btn red", text: t("tmLoginJoin"), on: { click: openAuth } }),
+    el("p", { className: "note", text: t("tmReopen") }));
+  kids.push(el("div", { className: "row" },
+    el("button", { type: "button", className: "linkbtn", text: t("tmRefresh"), on: { click: () => teamLoad(false) } }),
+    el("button", { type: "button", className: "linkbtn", text: t("close"), on: { click: closePanel } })));
+  box.replaceChildren(...kids);
+}
+teamOnClose = () => { team = null; teamLayer.clearLayers(); };
+// Nach der Anmeldung im Team-Fenster: direkt zur Beitrittsfrage bzw. Ansicht mit „dabei“
+window.addEventListener("cv-auth", () => {
+  if (!team || $("p-team").hidden) return;
+  if (CV.user && team.token && !team.err) { showPanel("p-team"); teamLoad(false); }
+  else renderTeam();
+});
 
 // ---------- Start, Anmeldung, Sprache ----------
 async function restoreRoute() {
@@ -657,7 +830,7 @@ async function restoreRoute() {
   routeMode = "walk";
   startWatch();
   drawRoute();
-  openRoute();
+  if (!team) openRoute();   // ein gerade geöffneter Team-Link bleibt vorne
   toast(t("rtRestored"));
 }
 window.addEventListener("cv-auth", (ev) => {
@@ -669,7 +842,7 @@ window.addEventListener("cv-auth", (ev) => {
     restoreRoute();
   }
 });
-routeLang = () => { if (!$("p-route").hidden) renderRoute(); drawRoute(); };
+routeLang = () => { if (!$("p-route").hidden) renderRoute(); if (!$("p-team").hidden) renderTeam(); drawRoute(); };
 // Fenster geschlossen (X, Wischen, Esc): Planung verwerfen, fertige Auswertung schließen. Eine laufende Route bleibt.
 routeOnClose = () => {
   if (plan) { plan = null; routeMode = null; drawRoute(); }
@@ -680,3 +853,5 @@ $("routeBtn").addEventListener("click", () => (route || results || plan ? openRo
 
 applyLang();
 loadReservations().then(restoreRoute);
+readTeamLink();
+addEventListener("hashchange", readTeamLink);
