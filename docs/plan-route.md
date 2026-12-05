@@ -101,3 +101,18 @@ Stufe 2 (Team), vor dem Bau klären:
 Etwa 500–700 Zeilen in `index.html`, eine neue Migration (Reservierungen) mit Tests, Datenschutz DE/EN.
 Danach Test im Browser und auf einem echten Handy draußen (GPS und Kamera lassen sich am Rechner nur teilweise
 testen).
+
+## Stufe 2: Team-Routen (gebaut 03.12.2026)
+
+Entscheidung Simon (03.12.2026) ersetzt „Stufe 2 nicht bauen“. Umsetzung: Migration
+`supabase/migrations/20261203_13_team_routen.sql`, Test `supabase/tests/team_routen_test.sql`,
+Oberfläche in `assets/route.js` (Host: `teamBox`, Teilnehmende: `readTeamLink`/`renderTeam`).
+
+* Jede gespeicherte Route hat einen Einladungslink `…/index.html#team=<Token>` (64 Hex-Zeichen, in der DB nur sha256).
+  Der Token steht nur hinter `#`, wird sofort aus der Adresszeile entfernt und geht nur im POST-Body an die DB.
+* Kurzerklärung vor dem Beitritt: „Gemeinsam sammeln: Der Routenhost macht die Fotos und hakt die Stellen ab.
+  Punkte gibt es für alle Teilnehmenden mit Konto.“
+* Ohne Konto: nur ansehen, nichts gespeichert. Mit Konto: beitreten (höchstens 20 Personen).
+* Abhaken nur der Host (Trigger `cleanup_team_route`), je Stelle so lange wie ihre Reservierung.
+* Punkte beim Abschluss (`finish_team_route`, Abbrechen, Freigeben oder Zeitplan nach Ablauf): pro Stelle 1 Punkt,
+  geteilt durch alle berechtigten Teilnehmenden, pro Person abgerundet, Rest an den Host.

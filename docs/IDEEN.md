@@ -12,6 +12,11 @@ Gesammelte Wünsche, die noch nicht gebaut sind. Platzhalter auf der Seite sind 
 | Gestalterische Aufwertung | Roter Profilkopf, Icons bei „Was du weggeräumt hast“ | Endgültiges Design zusammen mit dem Logo. |
 | Teilen | Fertig: Knopf „Teilen“ (Handy-Teilen-Menü, sonst Link kopieren) | – |
 
+## Punkte
+
+- Punkte nach Aufwand: Beim Melden angeben, wie aufwendig das Entfernen ist, und entsprechend mehr Punkte vergeben.
+  Erst einführen, wenn sich im Pilot zeigt, dass viele den Punkten hinterherlaufen. (Notiert 04.12.2026, nicht bauen.)
+
 ## Konten
 
 - Bestätigungs-Mail und „Passwort vergessen“: brauchen einen eigenen Mail-Versand (SMTP, z. B. Brevo) vor der Freigabe der Konten zu Weihnachten.

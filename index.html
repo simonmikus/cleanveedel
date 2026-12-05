@@ -110,7 +110,7 @@
   .hero > p { flex: 1 1 360px; margin: 0; font-size: 18px; color: var(--text); }
 
   /* ---------- Karte ---------- */
-  #karte { padding-top: 24px; padding-bottom: 56px; }
+  #karte { padding-top: 24px; padding-bottom: 80px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
   .chipbtn { height: 40px; padding: 0 16px; border-radius: 20px; font-weight: 600; font-size: 14px; }
   .chipbtn.on { border: 0; background: var(--red); color: #fff; }
@@ -191,7 +191,9 @@
 
   /* ---------- Abschnitte ---------- */
   .sand { background: var(--sand); }
-  .block { padding-top: 56px; padding-bottom: 56px; }
+  .block { padding-top: 80px; padding-bottom: 80px; }
+  /* Bereiche deutlich trennen: mehr Abstand und eine feine rote Linie (nicht über der Karte, der Kopfbereich hat schon eine) */
+  main > section + section:not(#karte) { border-top: 1px solid var(--red); }
   .block h2 { margin: 0 0 24px; font-weight: 700; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; }
   .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .step { background: #fff; border-radius: 16px; overflow: hidden; }
@@ -211,6 +213,14 @@
   .rank { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
   .rank .empty { flex: 2 1 420px; max-width: 720px; margin: 0; padding: 24px; border-radius: 12px; background: var(--sand); color: var(--text); }
   .lead { margin: -12px 0 24px; color: var(--text); }
+  .goal { margin: 0 0 28px; max-width: 720px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .goal .goaln { margin: 0 0 8px; font-size: 17px; }
+  .goalbar { height: 10px; border-radius: 5px; background: var(--line2); overflow: hidden; }
+  .goalbar > div { height: 100%; width: 0; background: #6B3FA0; border-radius: 5px; transition: width .4s; }
+  .goal .note { margin: 10px 0 0; }
+  #rankHead:focus { outline: none; }
+  #rankHead:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .goalbar > div { transition: none; } }
   .honor { flex: 1 1 300px; border-radius: 16px; padding: 24px; background: var(--ink); color: #fff; display: flex; flex-direction: column; gap: 12px; }
   .honor .k { margin: 0; font-weight: 600; color: #7EE2A8; letter-spacing: .06em; font-size: 13px; }
   .honor h3 { margin: 0; font-size: 24px; line-height: 1.2; }
@@ -229,7 +239,7 @@
   .ask { margin-top: 24px; background: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
   .ask .btn { align-self: flex-start; background: var(--ink); color: #fff; height: 44px; font-weight: 600; }
 
-  .about { display: flex; flex-wrap: wrap; gap: 48px; padding-top: 64px; padding-bottom: 64px; }
+  .about { display: flex; flex-wrap: wrap; gap: 48px; padding-top: 80px; padding-bottom: 80px; }
   .about > div:first-child { flex: 1 1 480px; }
   .about > div:first-child p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: var(--text); }
   .about .kicker { margin-bottom: 8px; color: var(--red) !important; font-size: 15px !important; }
@@ -303,6 +313,11 @@
   #p-route .rtradii { gap: 6px; }
   #p-route .rtnav .btn { flex: 1; height: 40px; }
   #p-route .warn { color: var(--depot); font-weight: 600; }
+  #p-team .btn { flex: none; width: 100%; }
+  .tmbox { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .tmbox p { margin: 0 0 8px; }
+  .tmlink { width: 100%; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
+  .tmbox .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
   .rtall summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   .rtlist { margin: 8px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
   .rtlist li.cur { font-weight: 700; }
@@ -365,6 +380,7 @@
 
     .hero, .toolbar { display: none; }
     .hero-c { display: none; }
+    .block, .about { padding-top: 72px; padding-bottom: 72px; }
     /* liegt hinter Schrift und Knöpfen; der Dom steht dort, wo „Testversion“ steht */
     .sky-head { display: block; left: 0; top: 0; width: 100%; height: 100%; opacity: .22; }
     .head, .pills { position: relative; z-index: 1; }
@@ -514,6 +530,7 @@
         </form>
 
         <div id="p-route" hidden></div>
+        <div id="p-team" hidden></div>
 
         <div id="p-pin" hidden>
           <span class="badge" id="pinBadge"></span>
@@ -588,8 +605,13 @@
 </section>
 
 <section id="rangliste" class="wrap block">
-  <h2 data-i18n="rankTitle"></h2>
+  <h2 data-i18n="rankTitle" id="rankHead" tabindex="-1"></h2>
   <p class="lead" data-i18n="rankLead"></p>
+  <div class="goal" id="rankGoal">
+    <p class="goaln"><strong id="goalN">–</strong></p>
+    <div class="goalbar" role="progressbar" aria-labelledby="goalN" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0"><div id="goalBar"></div></div>
+    <p class="note" data-i18n="activeExpl"></p>
+  </div>
   <div class="rank">
     <div style="flex:2 1 420px;max-width:720px">
       <ol class="ranklist" id="rankList"></ol>
@@ -717,6 +739,8 @@ const T = {
     pClean: "Ecken diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
     pActive: "Aufräumer aktiv", pActiveS: "aktiv",
+    goalText: "{n} von {goal} aktiven Aufräumern",
+    activeExpl: "Aktiv ist, wer in den letzten 30 Tagen mindestens eine Stelle mit Vorher-Nachher-Foto beseitigt hat, allein oder in einer Team-Route. Unser Ziel für den Pilot: 200 Aktive.",
     pDepot: "Depots warten auf Abholung", pDepotS: "Depots",
     depotBoxT: "Depots richtig anlegen",
     depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
@@ -836,6 +860,8 @@ const T = {
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
     pActive: "active cleaners", pActiveS: "active",
+    goalText: "{n} of {goal} active cleaners",
+    activeExpl: "Active means you cleaned up at least one spot with a before and after photo in the last 30 days, alone or on a team route. Our goal for the pilot: 200 active cleaners.",
     pDepot: "depots awaiting pick-up", pDepotS: "depots",
     depotBoxT: "Setting up depots properly",
     depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
@@ -998,7 +1024,6 @@ const cleanDots = L.layerGroup();   // „sauber“-Knopf: beseitigte Stellen al
 let showClean = false;
 const depotDots = L.layerGroup();   // „Depots“-Knopf: herausgezoomt orange Punkte, hineingezoomt „D“-Pins
 let showDepot = false;              // Grundzustand: Depots ausgeblendet, auch hineingezoomt
-let depotBoxShown = false;          // Kasten „Depots richtig anlegen“ einmal pro Seitenaufruf (nur Variable)
 let reports = [];
 let reportsLoaded = false;
 let selId = null;
@@ -1122,17 +1147,24 @@ function setPill(id, on) {
 }
 $("pillOpen").addEventListener("click", () => { showDots = !showDots; setPill("pillOpen", showDots); });
 $("pillClean").addEventListener("click", () => { showClean = !showClean; setPill("pillClean", showClean); });
-$("pillActive").addEventListener("click", toMap);
+// „Aufräumer aktiv“: springt immer zur Rangliste (früher: toMap, das bei sichtbarer Karte nichts tat)
+function toRanking() {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (isMobile()) setMenu(false);
+  const y = $("rangliste").getBoundingClientRect().top + scrollY - header.offsetHeight;
+  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+  $("rankHead").focus({ preventScroll: true });
+}
+$("pillActive").addEventListener("click", toRanking);
 
-// „Depots“: Ebene schalten; beim ersten Einschalten pro Seitenaufruf den Kasten mit Hinweisen zeigen
-function setDepots(on, withBox) {
+// „Depots“: Ebene schalten; bei jedem Einschalten den Kasten mit Hinweisen zeigen (auch nach Schließen, ohne Neuladen)
+function setDepots(on) {
   showDepot = on;
   draw();
   setPill("pillDepot", on);
-  if (on && withBox && !depotBoxShown) { depotBoxShown = true; $("depotBox").hidden = false; }
-  if (!on) $("depotBox").hidden = true;
+  $("depotBox").hidden = !on;
 }
-$("pillDepot").addEventListener("click", () => setDepots(!showDepot, true));
+$("pillDepot").addEventListener("click", () => setDepots(!showDepot));
 $("depotBoxX").addEventListener("click", () => { $("depotBox").hidden = true; });
 // „Mehr dazu“ / „Was ist ein Depot?“: zu „Fragen“ springen und q2 aufklappen
 function openDepotFaq() {
@@ -1176,7 +1208,20 @@ async function loadStats() {
     $("nOpen").textContent = s.open;
     $("nClean").textContent = s.clean_week;
     $("nActive").textContent = s.active;
+    renderGoal(s.active);
   } catch (e) { /* Zahlen bleiben „–“ */ }
+}
+
+// Fortschritt zum Pilotziel (Zahl der Aktiven aus get_stats; kein Datum)
+const PILOT_GOAL = 200;
+let lastActive = null;
+function renderGoal(n) {
+  if (n != null) lastActive = Number(n);
+  if (lastActive == null) return;
+  $("goalN").textContent = t("goalText").replace("{n}", lastActive).replace("{goal}", PILOT_GOAL);
+  const bar = document.querySelector("#rankGoal .goalbar");
+  bar.setAttribute("aria-valuenow", String(Math.min(lastActive, PILOT_GOAL)));
+  $("goalBar").style.width = Math.min(100, lastActive / PILOT_GOAL * 100) + "%";
 }
 
 // Rangliste: die ersten 3 Veedel, der Rest per Knopf aufklappbar
@@ -1302,8 +1347,11 @@ function inKoeln(p) {
   return p.lat >= KOELN.minLat && p.lat <= KOELN.maxLat && p.lng >= KOELN.minLng && p.lng <= KOELN.maxLng;
 }
 
+let teamOnClose = null;    // route.js: Team-Ansicht (Token nur im Speicher) verwerfen
 function showPanel(id) {
-  for (const p of ["p-intro", "p-new", "p-pin", "p-route"]) $(p).hidden = p !== id;
+  // Team-Fenster verlassen: Token und Team-Karte verwerfen (nur so lange im Speicher, wie das Fenster offen ist)
+  if (id !== "p-team" && !$("p-team").hidden && teamOnClose) teamOnClose();
+  for (const p of ["p-intro", "p-new", "p-pin", "p-route", "p-team"]) $(p).hidden = p !== id;
   document.body.classList.toggle("sheet-open", id !== "p-intro");
   document.body.classList.toggle("new-open", id === "p-new");
 }
@@ -1318,6 +1366,7 @@ function closePanel() {
   clearDraft();
   if (selId !== null) { selId = null; draw(); }
   if (!$("p-route").hidden && routeOnClose) routeOnClose();
+  if (!$("p-team").hidden && teamOnClose) teamOnClose();
   showPanel("p-intro");
 }
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closePanel));
@@ -1693,7 +1742,7 @@ async function saveCleanup(r, body) {
     return;
   }
   r.status = body.disposal === "depot" ? "depot" : "cleaned";
-  if (body.disposal === "depot" && !showDepot) setDepots(true, false);   // neues „D“ gleich sichtbar
+  if (body.disposal === "depot" && !showDepot) setDepots(true);   // neues „D“ gleich sichtbar
   toast(t(body.disposal === "depot" ? "doneDepot" : body.kind === "ohne_foto" ? "doneNoPhoto" : "doneClean"));
   openPin(r);
 }
@@ -1829,6 +1878,7 @@ function applyLang() {
   renderChips("cats", "cat", CATEGORIES, "cat_");
   renderChips("topics", "topic", TOPICS, "t_", true);
   renderTips();
+  renderGoal();
   setAuthMode(authMode);
   renderAuth();
   loadRanking();

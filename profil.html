@@ -48,8 +48,9 @@
   .avatar .cam svg { width: 14px; height: 14px; }
   h1 { margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; }
   .sub { margin: 2px 0 0; font-size: 14px; opacity: .9; }
-  .stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-  .stat { background: rgba(255,255,255,.14); border-radius: 14px; padding: 10px 12px; }
+  .stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .stat { background: rgba(255,255,255,.14); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+  .stat span { hyphens: auto; overflow-wrap: break-word; }
   .stat b { display: block; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1; }
   .stat span { font-size: 13px; opacity: .9; }
 
@@ -125,6 +126,7 @@
     <div class="stats">
       <div class="stat"><b id="ecken">–</b><span>Ecken sauber gemacht</span></div>
       <div class="stat"><b id="punkte">–</b><span>Punkte</span></div>
+      <div class="stat"><b id="teamRouten">–</b><span id="teamRoutenL">Team-Routen</span></div>
     </div>
   </section>
 
@@ -218,6 +220,10 @@ function render() {
   $("home").textContent = me.stadtteil ? "Dein Veedel: " + me.stadtteil : "Dein Veedel ist noch nicht gewählt";
   $("ecken").textContent = me.ecken;
   $("punkte").textContent = me.punkte;
+  // „an X Team-Routen teilgenommen“ (abgeschlossene Routen mit mindestens zwei Personen)
+  const tr = Number(me.team_routen || 0);
+  $("teamRouten").textContent = tr;
+  $("teamRoutenL").textContent = "an " + (tr === 1 ? "Team-Route" : "Team-Routen") + " teilgenommen";
   $("honor").checked = !!me.honor;
   $("eName").value = me.display_name;
   $("eHome").value = me.stadtteil || "";
@@ -226,7 +232,8 @@ function render() {
   for (const [k, [label, path]] of Object.entries(KINDS)) kl.append(line(label, (me.disposal[k] || 0) + " ×", path));
 
   const vl = $("veedelList"); vl.innerHTML = "";
-  if (!me.veedel.length) {
+  const tp = Number(me.team_punkte || 0);
+  if (!me.veedel.length && !tp) {
     const p = document.createElement("p"); p.className = "empty";
     p.textContent = "Noch keine Punkte. Hake eine Meldung mit Vorher-Nachher-Foto ab.";
     vl.append(p);
@@ -238,6 +245,8 @@ function render() {
     const bar = document.createElement("div"); bar.style.width = Math.round(v.punkte / max * 100) + "%";
     bg.append(bar); vl.append(bg);
   }
+  // Team-Punkte gehören zu keinem Veedel: eigene Zeile, damit die Summe zu „Punkte“ passt
+  if (tp) vl.append(line("aus Team-Routen", tp + " Punkte"));
 }
 
 async function load() {

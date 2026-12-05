@@ -14,6 +14,10 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 
 ## Feste Entscheidungen (nicht neu diskutieren ohne neuen Grund)
 
+* Grundsatz (Entscheidung Simon, 04.12.2026): Es geht darum, wirklich Müll zu entfernen, nicht um die meisten Punkte.
+  Punkte sind Motivation, keine Währung. Wer physisch mitgesammelt hat, zählt als aktiv, auch mit 0 Punkten
+  (z. B. Teilnehmende einer Team-Route). Bei jeder neuen Regel prüfen: Hilft sie, mehr Müll zu entfernen, oder nur,
+  mehr Punkte zu sammeln?
 * Hosting: GitHub Pages (kostenlos), Repo öffentlich, Lizenz AGPL.
 * Backend: Supabase (Free). Spamschutz: Cloudflare Turnstile. Laufende Kosten unter 5 € im Monat.
 * Kein Framework-Zwang: statische Seite, Bibliotheken nur per CDN mit fester Version.
@@ -34,7 +38,20 @@ Im Pilot keine Fotos bei Meldungen ohne Konto.
   Umkreis-Vorschlag + Antippen, max. 20, Reihenfolge im Browser (Luftlinie, nur eigene Karte, kein Google-Maps-Link).
   Gespeicherte Route reserviert die Stellen bis Tagesende, max. 12 h (andere Konten können nicht abhaken/reservieren,
   grau markieren ohne Konto bleibt erlaubt). Unterwegs bleibt alles im Browser (IndexedDB), am Ende wird alles abgehakt.
-  Stufe 2 (Team-Routen, Punkte teilen, Hostpunkte) ist offen, nicht bauen ohne Klärung.
+  Stufe 2 Team-Routen (Entscheidung 03./04.12.2026, ersetzt „nicht bauen“, Migration `20261203_13`): jede gespeicherte
+  Route hat einen Einladungslink `#team=<Token>` (nie als `?`-Parameter; in der DB nur sha256, gilt solange die Route
+  läuft). Mitmachen mit Konto, ansehen auch ohne (dann nichts speichern). Abhaken nur der Host (Trigger).
+  Punkte nur beim Abschluss durch die DB: pro Stelle 1 Punkt geteilt durch alle Teilnehmenden mit Konto außer
+  Melder und bestehendem Paar, pro Person abrunden, Rest an den Host (Beispiel: 7 Punkte, 3 Personen →
+  Host 3, die anderen je 2). Profil zeigt „an X Team-Routen teilgenommen“. Bekanntes Risiko (bewusst so belassen,
+  Prüfung 03.12.2026): Host + Zweitkonten erzeugen Restpunkte für den Host; Beitritt kurz vor Abschluss teilt mit;
+  hakt der Host erst mehr als 2 h nach Ablauf ab (Zeitplan hat abgeschlossen), punktet er allein.
+  Weitere Risiken (Prüfung 04.12.2026, Regeln unverändert, offen für Simon): Über den Rest bekommt der Host auch
+  bei eigenen Meldungen oder gesperrten Paaren Punkte (bis Teilnehmende − 1 pro Route); die Paar-Sperre greift auch
+  bei 0 ganzen Punkten, Austreten/Entfernen gibt es nicht (öffentlich geteilter Link: Fremde verwässern Anteile);
+  eine Foto-Beseitigung macht bis zu 20 Konten 30 Tage „aktiv“ (Pilotziel, Veedel-Aktive).
+  Teilnehmende abgeschlossener Routen mit Foto-Beseitigung zählen 30 Tage als aktiv. Route/Teilnahme/Anteile nach
+  31 Tagen gelöscht, dauerhaft nur `team_totals` (Punkte, Zahl Routen) und `team_pairs`.
 * Punkte rechnet nur die Datenbank, nie der Browser.
 * Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
@@ -67,6 +84,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   sind ausgeführt (03.12.2026), Tests `speicherfristen_test.sql` und `rangliste_test.sql` bestanden.
   `20261203_12_abholen_limit` (höchstens 10 Depots pro Konto und Tag als abgeholt, `cleanups.picked_up_by` wird
   nachts von `purge_old_data()` wieder gelöscht) ist ausgeführt (03.12.2026), Test `abholen_test.sql` bestanden.
+  `20261203_13_team_routen` (Team-Routen, s. o.; `reserve_reports` nur noch über `create_team_route`,
+  Zeitplan `team-routes` alle 15 Minuten) ist ausgeführt (04.12.2026), Test `team_routen_test.sql` bestanden.
   Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern). Neue Änderungen immer als neue Datei.
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
@@ -116,7 +135,8 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
 7. (Erledigt 03.12.2026) Status-Knöpfe oben springen zur Karte (Wunsch Simon, 03.12.2026), auf Handy und Desktop:
    Ist man weiter unten auf der Seite, scrollt jeder der drei Knöpfe zurück zur Karte.
    „sauber“ und „offen“ schalten danach zusätzlich ihre Ebene um (Punkt 6 und `#pillOpen`), sodass man das Ergebnis sieht.
-   „aktiv“ springt nur zur Karte (nicht mehr zur Rangliste, `data-go="rangliste"` entfällt) und schaltet nichts.
+   „aktiv“ springt zur Rangliste (geändert 03.12.2026: weich scrollen, ohne Animation bei `prefers-reduced-motion`,
+   Fokus auf `#rankHead`; darüber Erklärung „aktiv“ und Fortschritt „X von 200 aktiven Aufräumern“, ohne Datum).
    Ist die Karte schon sichtbar, wird nur umgeschaltet, ohne zu springen. Testen: von „Fragen“ und „Kontakt“ aus jeden Knopf.
 8. (Erledigt 03.12.2026) Veedel-Rangliste (Wunsch Simon, 03.12.2026): Neben jedem Veedel steht zusätzlich, wie viele aktive Aufräumer dieses
    Veedel dauerhaft als eigenes gewählt haben (`profiles.stadtteil`). Aktiv = mindestens eine bestätigte Beseitigung
@@ -137,7 +157,7 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      Punkte, hineingezoomt „D“-Pins), `aria-pressed`, Rahmen in Orange wenn an. Wer gerade selbst ein Depot angelegt hat
      (`doneDepot`), bekommt die Ebene automatisch eingeschaltet, damit das neue „D“ sichtbar ist.
    * Erklärung: Beim Einschalten erscheint über der Karte ein kleiner Kasten „Depots richtig anlegen“ mit X (44 × 44 px),
-     einmal pro Seitenaufruf (nur Variable, kein localStorage). Inhalt kurz, darunter „Mehr dazu“ → springt zu „Fragen“
+     bei jedem Einschalten (geändert 03.12.2026, vorher einmal pro Seitenaufruf). Inhalt kurz, darunter „Mehr dazu“ → springt zu „Fragen“
      und klappt q2/a2 auf. Dieselben Hinweise erscheinen beim Abhaken, sobald „Depot zum Abholen“ gewählt ist, und
      werden in a2 ergänzt. Im Fenster eines Depot-Pins Link „Was ist ein Depot?“ zu q2/a2. Alles DE/EN.
      Textvorschlag (von Simon freigeben lassen):
