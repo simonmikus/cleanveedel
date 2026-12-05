@@ -40,7 +40,7 @@
 
 <main>
   <h2>Privacy policy</h2>
-  <p class="stand">As of: 2 December 2026</p>
+  <p class="stand">As of: 3 December 2026</p>
   <p class="binding">This is a translation for your convenience. Only the
   <a href="datenschutz.html" lang="de">German version (Datenschutzerklärung)</a> is legally binding.</p>
 
@@ -97,8 +97,8 @@
   can mark at most 10 depots per day as picked up (protection against misuse). We delete the link
   to your account after the end of the day, at the latest after two days. Legal basis:
   Art. 6(1)(f) GDPR.</p>
-  <p>If you have stated a Veedel and checked off at least one spot with photos in the last 30 days,
-  you are counted as an active person for this Veedel in the public ranking, provided the Veedel is
+  <p>If you have stated a Veedel and checked off at least one spot with photos in the last 30 days
+  (alone or as a participant of a team route, see below), you are counted as an active person for this Veedel in the public ranking, provided the Veedel is
   listed there. Only the number of active people per Veedel is published, never your name or your
   account. We calculate this number once a day. If only one person in your Veedel is active, people
   who know you may conclude that it is you. Legal basis: Art. 6(1)(f) GDPR (motivation through
@@ -110,8 +110,32 @@
   only that a spot is reserved and until when, not by whom. The reservation ends when you finish
   or cancel the route, otherwise automatically; we usually delete expired reservations within
   15 minutes. So that nobody can block spots permanently, we also store when your account first
-  reserved a spot and delete this after 36 hours. We do not store the path of the route or your
-  location.</p>
+  reserved a spot and delete this after 36 hours. We store the spots of the route in the planned
+  order until the route is finished (see team routes). We do not store your location or the path you
+  actually walked.</p>
+  <p><strong>Team routes.</strong> Every saved route gets an invitation link. The link contains a
+  random key after the “#” character; this part is not sent to any server when the page is opened.
+  To view and join, the site sends the key encrypted (HTTPS) to our database, which compares it with
+  the check value and does not store it. If you share the link via a messenger or email, its provider
+  also receives the link.
+  We do not store the key itself, only a check value (hash) calculated from it, as well as the
+  account that created the route (host), the spots of the route in the planned order and until when
+  the route runs.
+  Anyone with the link sees the spots of the route in the planned order, until when it runs and how
+  many people with an account are taking part, but no names. If you open a link without an account, we store nothing about you in our database (technical logs see above). If you join
+  with an account, we store that and when your account took part. Only the host can check off spots;
+  we assign the host's cleanups to the route. When the route is finished (at the latest about two and a half hours after it expires) we distribute the points: for each participant we store the shares per spot together with
+  the account that reported the spot, and the points. We then delete the link's check value and the
+  spots of the route; the link no longer works after that. We delete the route, participation and
+  shares 31 days after it was finished (until then they count towards “active”). Permanently, until
+  your account is deleted, we keep only the total of your team points, the number of your team routes
+  and from which reporting accounts you have already received a point or a share of a point (without route and time; this prevents
+  the same two accounts from generating points again and again). Legal basis: Art. 6(1)(b) GDPR (the
+  function you use), and for the permanent block against misuse of points Art. 6(1)(f) GDPR. If you
+  reported a spot that is cleaned up on a team route, this also concerns you: we then permanently store
+  which accounts scored with your report (without route and time; legal basis Art. 6(1)(f) GDPR). If
+  the host deletes their account, we first finish a running route; the points of the others are kept; the host's cleanups are deleted
+  with the account and then no longer count for anyone towards “active”, “corners” or the ranking.</p>
   <p>Photos are reduced in size in your browser before uploading. In the process,
   all embedded data such as the location where the photo was taken (GPS) and the device
   are removed. Photos are visible to everyone. Please do not photograph faces or number
@@ -149,9 +173,11 @@
   so that nothing is lost until you check everything off at the end. This includes the starting
   point of the route (your location when planning, if you shared it). The site deletes this data
   as soon as you finish or cancel the route or sign out, and a forgotten route at the latest the
-  next time you open the site from one day after the reservation ended. This, too, is technically
-  necessary for the function you requested (Section 25(2) no. 2 TDDDG). Apart from this, the site
-  stores nothing in your browser.</p>
+  next time you open the site from one day after the reservation ended. The saved route also
+  includes its invitation link. This, too, is technically necessary for the function you requested
+  (Section 25(2) no. 2 TDDDG). If you open an invitation link, the site immediately removes the key
+  from the address bar and keeps it only while the team route window is open; without an account it
+  stores nothing in your browser. Apart from this, the site stores nothing in your browser.</p>
   <p>If you show your location on the map or use the route, the site asks for your location
   (only with your permission in the browser, Section 25(2) no. 2 TDDDG). It is only used in your
   browser to centre the map, suggest spots nearby and show you your way. It is not sent to us.</p>

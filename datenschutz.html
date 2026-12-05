@@ -38,7 +38,7 @@
 
 <main>
   <h2>Datenschutzerklärung</h2>
-  <p class="stand">Stand: 02.12.2026</p>
+  <p class="stand">Stand: 03.12.2026</p>
   <p class="stand" lang="en"><a href="privacy.html">English version</a></p>
 
   <h3>1. Verantwortlicher</h3>
@@ -96,7 +96,7 @@
   deinem Konto löschen wir nach Ablauf des Tages, spätestens nach zwei Tagen. Rechtsgrundlage:
   Art. 6 Abs. 1 lit. f DSGVO.</p>
   <p>Hast du ein Veedel angegeben und in den letzten 30 Tagen mindestens eine Stelle mit Fotos
-  abgehakt, zählst du in der öffentlichen Rangliste bei diesem Veedel als aktive Person mit, sofern
+  abgehakt (allein oder als Teilnehmende einer Team-Route, siehe unten), zählst du in der öffentlichen Rangliste bei diesem Veedel als aktive Person mit, sofern
   das Veedel dort steht. Veröffentlicht wird nur die Anzahl der Aktiven je Veedel, nie dein Name oder
   dein Konto. Die Zahl berechnen wir einmal täglich. Ist in deinem Veedel nur eine Person aktiv, können
   Menschen, die dich kennen, daraus schließen, dass du es bist. Rechtsgrundlage: Art. 6 Abs. 1 lit. f
@@ -109,7 +109,32 @@
   die Route abschließt oder abbrichst, sonst automatisch; abgelaufene Reservierungen löschen wir
   in der Regel innerhalb von 15 Minuten. Damit niemand Stellen dauerhaft blockiert, speichern wir
   außerdem, wann dein Konto eine Stelle zum ersten Mal reserviert hat, und löschen das nach
-  36 Stunden. Den Weg der Route und deinen Standort speichern wir nicht.</p>
+  36 Stunden. Die Stellen der Route speichern wir bis zum Abschluss in der geplanten Reihenfolge
+  (siehe Team-Routen). Deinen Standort und den tatsächlich gegangenen Weg speichern wir nicht.</p>
+  <p><strong>Team-Routen.</strong> Jede gespeicherte Route bekommt einen Einladungslink. Der Link
+  enthält einen zufälligen Schlüssel hinter dem Zeichen „#“; dieser Teil wird beim Aufruf der Seite
+  nicht an einen Server übertragen. Zum Ansehen und Beitreten schickt die Seite den Schlüssel
+  verschlüsselt (HTTPS) an unsere Datenbank, die ihn mit dem Prüfwert vergleicht und nicht speichert.
+  Teilst du den Link über einen Messenger oder per E-Mail, erhält auch dessen Anbieter den Link.
+  Wir speichern den Schlüssel nicht selbst, sondern nur einen daraus
+  berechneten Prüfwert (Hash), außerdem das Konto, das die Route angelegt hat (Host), die Stellen der
+  Route in der geplanten Reihenfolge und bis wann die Route läuft. Wer den Link hat, sieht die Stellen der Route in der geplanten Reihenfolge, bis wann sie läuft und
+  wie viele Personen mit Konto dabei sind, aber keine Namen. Öffnest du einen Link ohne Konto, speichern wir
+  in unserer Datenbank nichts über dich (technische Protokolle siehe oben). Trittst du mit Konto bei, speichern wir, dass und wann dein Konto teilgenommen hat.
+  Abhaken kann nur der Host; seine Beseitigungen ordnen wir der Route zu. Beim Abschluss der Route
+  (spätestens etwa zweieinhalb Stunden nach ihrem Ablauf) verteilen wir die Punkte: Wir speichern je Teilnehmenden die Anteile
+  pro Stelle mit dem Konto, das die Stelle gemeldet hat, und die Punkte. Dann löschen wir den Prüfwert
+  des Links und die Stellen der Route; der Link funktioniert danach nicht mehr. Route, Teilnahme und
+  Anteile löschen wir 31 Tage nach dem Abschluss (so lange zählen sie für „aktiv“). Dauerhaft, bis
+  zur Löschung deines Kontos, behalten wir nur die Summe deiner Team-Punkte, die Zahl deiner
+  Team-Routen und, bei welchen meldenden Konten du schon einen Punkt oder Punkteanteil bekommen hast (ohne Route und Zeit; das
+  verhindert, dass dieselben zwei Konten immer wieder Punkte erzeugen). Rechtsgrundlage: Art. 6
+  Abs. 1 lit. b DSGVO (die von dir genutzte Funktion), für die dauerhafte Sperre gegen Punkte-Missbrauch
+  Art. 6 Abs. 1 lit. f DSGVO. Hast du eine Stelle gemeldet, die in einer Team-Route beseitigt wird,
+  betrifft das auch dich: Wir speichern dann dauerhaft, welche Konten mit deiner Meldung gepunktet haben
+  (ohne Route und Zeit, Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO). Löscht der Host sein Konto, schließen wir
+  eine laufende Route vorher ab; die Punkte der anderen bleiben erhalten; seine Beseitigungen werden mit dem Konto gelöscht und zählen dann
+  für niemanden mehr bei „aktiv“, „Ecken“ und in der Rangliste.</p>
   <p>Fotos werden vor dem Hochladen in deinem Browser verkleinert. Dabei werden alle
   eingebetteten Daten wie Aufnahmeort (GPS) und Gerät entfernt. Fotos sind für alle
   sichtbar. Bitte fotografiere keine Gesichter oder Kennzeichen. Öffentlich sichtbar ist
@@ -147,8 +172,11 @@
   alles abhakst. Dazu gehört auch der Startpunkt der Route (dein Standort beim Planen, falls du
   ihn freigegeben hast). Die Seite löscht diese Daten, sobald du die Route abschließt oder
   abbrichst oder dich abmeldest, eine vergessene Route spätestens beim nächsten Öffnen der Seite
-  ab einem Tag nach Ende der Reservierung. Auch das ist für die von dir gewünschte Funktion
-  technisch notwendig (§ 25 Abs. 2 Nr. 2 TDDDG). Sonst speichert die Seite nichts in deinem Browser.</p>
+  ab einem Tag nach Ende der Reservierung. Zur gespeicherten Route gehört auch ihr Einladungslink.
+  Auch das ist für die von dir gewünschte Funktion technisch notwendig (§ 25 Abs. 2 Nr. 2 TDDDG).
+  Öffnest du einen Einladungslink, entfernt die Seite den Schlüssel sofort aus der Adresszeile und
+  behält ihn nur, solange das Fenster der Team-Route offen ist; ohne Konto legt sie dabei nichts in
+  deinem Browser ab. Sonst speichert die Seite nichts in deinem Browser.</p>
   <p>Wenn du dir deinen Standort auf der Karte zeigen lässt oder die Route nutzt, fragt die Seite
   nach deinem Standort (nur mit deiner Freigabe im Browser, § 25 Abs. 2 Nr. 2 TDDDG). Er wird nur
   in deinem Browser verwendet, um die Karte zu zentrieren, Stellen in der Nähe vorzuschlagen und
