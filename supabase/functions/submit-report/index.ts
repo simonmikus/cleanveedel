@@ -2,12 +2,15 @@
 // Alles, was ohne Konto passiert, läuft hier durch und braucht Cloudflare Turnstile:
 //   type "report"  (Standard) – Müll melden: Stadtgrenze, Duplikate und Wortfilter prüft die Datenbank
 //   type "mark"              – als weggeräumt markieren (grau, Kontrolle mit Konto nötig)
-//   type "message"           – Kontaktnachricht (landet in der Tabelle messages)
+//   type "message"           – Kontaktnachricht (landet in der Tabelle messages,
+//                              danach Benachrichtigung per E-Mail, siehe mail.ts)
 //
 // Nötiges Secret (Edge Functions → Secrets): TURNSTILE_SECRET
+// Für die E-Mail zusätzlich: RESEND_API_KEY, CONTACT_TO, CONTACT_FROM (siehe mail.ts)
 // SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase selbst bereit.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { type ContactMessage, sendContactMail } from "./mail.ts";
 
 const ALLOWED_ORIGINS = [
   "https://cleanveedel.de",
@@ -19,6 +22,8 @@ const CATEGORIES = ["kleinmuell", "sperrmuell", "glas", "sonstiges"];
 const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
 // Grobes Rechteck als Vorfilter; die echte Stadtgrenze prüft die Datenbank
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
+// Höchstens so viele Kontakt-Mails pro Stunde, darüber wird nur gespeichert
+const MAIL_PER_HOUR = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function corsHeaders(origin: string) {
@@ -58,7 +63,7 @@ Deno.serve(async (req) => {
   // Eingaben prüfen, bevor Turnstile verbraucht wird
   let report: { lat: number; lng: number; category: string; description: string | null } | null = null;
   let reportId = "";
-  let message: { topics: string[] | null; name: string | null; email: string; body: string } | null = null;
+  let message: ContactMessage | null = null;
 
   if (type === "report") {
     const lat = Number(body.lat);
@@ -142,5 +147,20 @@ Deno.serve(async (req) => {
 
   const { error } = await db.from("messages").insert(message!);
   if (error) return reply(500, { error: "db" });
+  // Gespeichert ist die Nachricht schon; ein Fehler beim Mailversand ändert die Antwort nicht.
+  // Schutz vor Flut (Resend-Kontingent, Postfach): ab MAIL_PER_HOUR Nachrichten pro Stunde nur speichern.
+  const { count } = await db
+    .from("messages")
+    .select("id", { count: "exact", head: true })
+    .gt("created_at", new Date(Date.now() - 3600_000).toISOString());
+  if (count !== null && count <= MAIL_PER_HOUR) {
+    const job = sendContactMail(message!);
+    // Antwort nicht auf Resend warten lassen; ohne EdgeRuntime (lokal) normal abwarten
+    const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(job);
+    else await job;
+  } else {
+    console.warn("contact mail skipped: hourly limit or count error");
+  }
   return reply(201, { ok: true });
 });

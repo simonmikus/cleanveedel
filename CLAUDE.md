@@ -93,6 +93,9 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
 * `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus.
+  Kontaktnachrichten: speichern in `messages`, danach Mail über Resend (`mail.ts`, 06.12.2026, noch nicht deployt).
+  Secrets `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (Absender auf bei Resend bestätigter Domain). Fehlt eines,
+  wird nur gespeichert. Tests: `deno test supabase/functions/tests/mail_test.ts`.
 
 ## Stand (28.11.2026)
 
