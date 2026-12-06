@@ -54,6 +54,62 @@ const CV = (() => {
     saveSession(await authCall("token?grant_type=password", { email, password }));
   }
 
+  // Passwort vergessen: Supabase schickt eine Mail mit Link zurück auf diese Seite.
+  // Antwortet immer gleich, egal ob es ein Konto gibt (verrät keine Adressen).
+  async function recover(email) {
+    const back = location.origin + location.pathname;
+    const res = await fetch(CFG.url + "/auth/v1/recover?redirect_to=" + encodeURIComponent(back), {
+      method: "POST",
+      headers: { apikey: CFG.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(data.msg || data.message || "recover");
+      err.code = String(data.error_code || data.code || res.status);
+      throw err;
+    }
+  }
+
+  // Link aus der Mail: #access_token=…&type=recovery (oder #error=…, z. B. Link abgelaufen).
+  // Liefert "recovery", "error" oder null. Jeder Anmelde-Schlüssel verschwindet sofort aus der Adresszeile.
+  // Die Sitzung aus dem Link bleibt nur im Arbeitsspeicher, bis das neue Passwort gespeichert ist:
+  // Ein untergeschobener Link (fremdes Konto) meldet niemanden still um.
+  let pending = null;
+  async function consumeAuthLink() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has("access_token") && !h.has("refresh_token") && !h.has("error") && !h.has("error_code")) return null;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (h.has("error") || h.has("error_code")) return "error";
+    if (h.get("type") !== "recovery" || !h.get("refresh_token")) return null;
+    try {
+      // Sofort erneuern: Der Schlüssel aus dem Link (bleibt im Browserverlauf) wird damit wertlos
+      pending = await authCall("token?grant_type=refresh_token", { refresh_token: h.get("refresh_token") });
+      return pending.access_token && pending.user ? "recovery" : (pending = null, "error");
+    } catch (e) {
+      pending = null;
+      return "error";
+    }
+  }
+  function discardRecovery() { pending = null; }
+
+  // Neues Passwort festlegen: nach dem Link aus der Mail (pending) oder für das angemeldete Konto
+  async function setPassword(password) {
+    const tok = pending ? pending.access_token : await token();
+    const res = await fetch(CFG.url + "/auth/v1/user", {
+      method: "PUT",
+      headers: { apikey: CFG.key, Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(data.msg || data.message || "password");
+      err.code = String(data.error_code || data.code || res.status);
+      throw err;
+    }
+    if (pending) { saveSession(pending); pending = null; }
+  }
+
   async function signOut() {
     const tok = session && session.access_token;
     // Zwischengespeicherte Route samt Fotos auf diesem Gerät löschen (assets/route.js)
@@ -131,7 +187,8 @@ const CV = (() => {
   const photoUrl = (path) => CFG.url + "/storage/v1/object/public/photos/" + path;
 
   return {
-    CFG, signUp, signIn, signOut, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
-    get user() { return session ? session.user : null; }
+    CFG, signUp, signIn, signOut, recover, consumeAuthLink, discardRecovery, setPassword, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
+    get user() { return session ? session.user : null; },
+    get recoveryEmail() { return pending ? pending.user.email : null; }
   };
 })();

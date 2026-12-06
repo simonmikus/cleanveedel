@@ -83,6 +83,10 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   eine Foto-Beseitigung macht bis zu 20 Konten 30 Tage „aktiv“ (Pilotziel, Veedel-Aktive).
   Teilnehmende abgeschlossener Routen mit Foto-Beseitigung zählen 30 Tage als aktiv. Route/Teilnahme/Anteile nach
   31 Tagen gelöscht, dauerhaft nur `team_totals` (Punkte, Zahl Routen) und `team_pairs`.
+* Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
+  (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
+  erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links). Offen für Simon:
+  Turnstile-Captcha für Supabase Auth (heute kann jemand massenhaft Links für fremde Adressen anfordern).
 * Punkte rechnet nur die Datenbank, nie der Browser.
 * Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
