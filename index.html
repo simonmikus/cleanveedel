@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clean Veedel – Müll in Köln melden und wegräumen</title>
-<link rel="icon" type="image/svg+xml" href="assets/logo/cleanveedel-logo-positiv.svg">
+<link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-gefuellt-rot-transparent.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png">
 <meta name="description" content="Mitmach-Karte für Köln: Müll melden, wegräumen und sehen, welches Veedel am meisten aufräumt.">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -13,6 +15,7 @@
   /* Schriften: Montserrat und Inter liegen in assets/fonts (nie von Google laden). */
   :root {
     --red: #C8102E; --red-dark: #8F0B21;
+    --logo-light: #FF6B7F; --logo-dark: #8F0B21; --logo-shadow: #1A1A1A;
     --ink: #1A1A1A; --text: #3D3935; --muted: #5A5550; --soft: #6B6560;
     --line: #E5E1DC; --line2: #EFEBE6; --input: #D6D1CB; --sand: #F6F3EF;
     --green: #1E7F4F; --gray: #6B7280; --depot: #B45309; --danger: #FACC15;
@@ -94,6 +97,7 @@
   /* ---------- Logo und Startbereich (Stil C, 30.11.2026) ---------- */
   .brand { display: inline-flex; align-items: center; }
   .brand .mark { flex: none; margin-right: 10px; }
+  .brand .w1, .brand .w2 { text-shadow: .5px 1px 1.1px rgba(26,26,26,.30); }
   .hero-c { position: relative; background: #E9E8E6; border-bottom: 1px solid var(--red); overflow: hidden; }
   .hero-c .hero { position: relative; z-index: 1; padding-bottom: 8px; }
   /* Skyline als Hintergrund: Desktop halb so hoch hinter dem Text, Smartphone hinter den Knöpfen */
@@ -124,13 +128,12 @@
   #map { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
   .locate { position: absolute; z-index: 500; right: 10px; top: 112px; width: 44px; height: 44px; border-radius: 10px;
     border: 1px solid var(--input); background: #fff; font-size: 20px; }
-  .locate { display: flex; align-items: center; justify-content: center; padding: 0; background: var(--red) !important;
-    border: 2px solid #E5E1DC !important; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .locate { display: flex; align-items: center; justify-content: center; padding: 0; background: #fff !important;
+    border: 0 !important; box-shadow: inset 0 0 0 1.5px var(--red), 0 2px 6px rgba(0,0,0,.2); } /* Linie als Schatten: Chrome rundet border 1.5px auf 1px ab */
   .herebtn { position: absolute; z-index: 550; left: 50%; bottom: 26px; transform: translateX(-50%); flex: none;
     padding: 0 24px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
   body.sheet-open .herebtn { display: none; }
   body.here-on .intro { display: none !important; }
-  .here svg { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
   .intro { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 26px; margin: 0; padding: 12px 14px;
     border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; }
   .toast { position: absolute; z-index: 600; left: 50%; top: 16px; transform: translateX(-50%); background: var(--ink); color: #fff;
@@ -279,7 +282,7 @@
 
   footer { background: var(--ink); color: #fff; }
   footer .wrap { padding-top: 32px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
-  footer .brand { font-size: 18px; } footer .brand .w1 { color: #fff; } footer .brand .w2 { color: #FF6B7F; }
+  footer .brand { font-size: 18px; } footer .brand .w1 { color: #fff; } footer .brand .w2 { color: var(--logo-light); }
   footer .sp { flex: 1; }
   footer a { color: #fff; } footer a:hover { color: #FF6B7F; }
   footer .test { color: #bbb; }
@@ -470,7 +473,7 @@
 <header class="site" id="top">
   <svg class="skyline sky-head" viewBox="-190 16 1370 344" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#sky"/></svg>
   <div class="wrap head">
-    <a class="brand" href="#start" aria-label="Clean Veedel"><svg class="mark" width="27.0" height="38" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#C8102E" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#C8102E"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#C8102E"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
+    <a class="brand" href="#start" aria-label="Clean Veedel"><svg class="mark" width="27" height="38" viewBox="0 0 50 70" overflow="visible" style="overflow:visible" aria-hidden="true" focusable="false"><defs><clipPath id="cvh-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvh-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvh-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath><linearGradient id="cvh-g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="46" y2="68"><stop offset="0" style="stop-color:var(--logo-light)"/><stop offset=".5" style="stop-color:var(--red)"/><stop offset="1" style="stop-color:var(--logo-dark)"/></linearGradient><filter id="cvh-sh" x="-25%" y="-25%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><g transform="translate(1.8 3)" opacity=".38" filter="url(#cvh-sh)"><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-shadow)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></g><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-dark)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
     <nav class="nav" id="nav" aria-label="Hauptmenü">
       <div class="links">
         <a href="#karte"><span data-i18n="nMap"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></a>
@@ -529,7 +532,7 @@
     <div class="maprow">
       <div class="mapwrap">
         <div id="map" role="application" aria-label="Karte"></div>
-        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#FFFFFF"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#FFFFFF"/></svg></button>
+        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="0 0 50 70" aria-hidden="true" focusable="false"><defs><clipPath id="cvl-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvl-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvl-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath></defs><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" style="fill:var(--red)"/><g clip-path="url(#cvl-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:#fff" stroke-width="7" clip-path="url(#cvl-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:#fff" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvl-pin)"/><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--red)" stroke-width="1" stroke-linejoin="miter"/></svg></button>
         <button type="button" class="routebtn" id="routeBtn" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <p class="intro" data-i18n="introMobile"></p>
@@ -781,7 +784,7 @@
 
 <footer>
   <div class="wrap">
-    <span class="brand"><svg class="mark" width="19.9" height="28" viewBox="4.5 1 98 138" aria-hidden="true"><path d="M91.76 72.18 L53.50 134.00 L15.24 72.18 A45.0 45.0 0 1 1 91.76 72.18 Z" fill="none" stroke="#C8102E" stroke-width="3.0" stroke-linejoin="miter" stroke-miterlimit="10"/><path d="M42.25 3.38 A46.50 46.50 0 0 0 16.86 77.13 A30.84 30.84 0 0 0 52.80 86.70 L48.03 77.49 A29.50 29.50 0 0 1 50.42 19.16 Z" fill="#C8102E"/><path d="M62.43 37.60 L68.44 47.49 L91.82 24.91 A45.00 45.00 0 0 1 97.70 40.08 L65.36 71.31 L46.57 40.40 Z" fill="#C8102E"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></span>
+    <span class="brand"><svg class="mark" width="19.9" height="28" viewBox="0 0 50 70" aria-hidden="true" focusable="false"><defs><clipPath id="cvf-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvf-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvf-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath></defs><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" style="fill:var(--red)"/><g clip-path="url(#cvf-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:#fff" stroke-width="7" clip-path="url(#cvf-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:#fff" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvf-pin)"/><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:#fff" stroke-width="1" stroke-linejoin="miter"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></span>
     <span class="sp"></span>
     <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>
     <a href="impressum.html" data-i18n="imprint"></a>
@@ -1810,8 +1813,8 @@ map.on("click", (e) => {
 });
 
 let hereMarker = null, hereLL = null;
-const LOGO_PIN = document.querySelector("header .mark").outerHTML
-  .replace('class="mark" ', "").replace(/width="[^"]*" height="[^"]*"/, 'width="30" height="42"');
+// Standort-Punkt: roter gestrichelter Kreis wie beim Melden (.draft), nicht das Logo
+const HERE_DOT = '<span class="draft"></span>';
 $("locate").addEventListener("click", () => {
   if (!navigator.geolocation) { toast(t("geoErr")); return; }
   navigator.geolocation.getCurrentPosition(
@@ -1821,7 +1824,7 @@ $("locate").addEventListener("click", () => {
       hereLL = ll;
       if (hereMarker) hereMarker.setLatLng(ll);
       else hereMarker = L.marker(ll, { interactive: false, keyboard: false, zIndexOffset: 1000,
-        icon: L.divIcon({ className: "here", html: LOGO_PIN, iconSize: [30, 42], iconAnchor: [15, 41] }) }).addTo(map);
+        icon: L.divIcon({ className: "here", html: HERE_DOT, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(map);
       map.setView(ll, 17);
       $("hereBtn").hidden = false;
       document.body.classList.add("here-on");
