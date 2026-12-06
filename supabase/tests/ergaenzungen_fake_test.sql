@@ -12,7 +12,7 @@ declare
   c uuid := gen_random_uuid();   -- Tagesgrenzen
   km text; ka text; kb text; kc text;
   rep_r uuid; rep_p uuid; rep_q uuid; rep_cl uuid; rep_n uuid; x uuid;
-  res json; t text;
+  res json; t text; expect text;
   photos uuid[] := '{}';
   bad text := '';
   i int;
@@ -118,7 +118,9 @@ begin
       end case;
       bad := bad || E'\n  3: angenommen: ' || t;
     exception when others then
-      if sqlerrm <> case when t like 'photo%' then 'photo' else t end then bad := bad || E'\n  3: ' || t || ' falscher Fehler ' || sqlerrm; end if;
+      -- erwarteter Fehler vorab: ein CASE … THEN direkt in der IF-Bedingung beendet die Bedingung zu früh
+      expect := case when t like 'photo%' then 'photo' else t end;
+      if sqlerrm <> expect then bad := bad || E'\n  3: ' || t || ' falscher Fehler ' || sqlerrm; end if;
     end;
   end loop;
 
