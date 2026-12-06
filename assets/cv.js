@@ -92,6 +92,7 @@ const CV = (() => {
     if (!res.ok) {
       const err = new Error((data && (data.message || data.error)) || ("HTTP " + res.status));
       err.status = res.status;
+      err.details = data && typeof data === "object" ? data.details || null : null;   // z. B. ID bei 'duplicate'
       throw err;
     }
     return data;

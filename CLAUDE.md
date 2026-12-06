@@ -26,14 +26,42 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
   + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf und Favicon gefüllt rot. Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
 * Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
+  Gefahr rot-gelb gestreift mit „!“ im weißen Kreis, Lebensgefahr (Giftköder, Sturmschäden u. Ä.) zusätzlich mit
+  schwarzem Totenkopf (SVG, kein Emoji) (Entscheidung 06.12.2026, ersetzt „gelb mit ⚠“): Vorrang vor „offen“
+  (markiert bleibt grau), zählt in Legende, Heatmap und Knopf „offen“ wie offene Stellen.
 * Rangliste nur für Veedel, nie für Personen. Jahres-Ehrung nur mit Haken im Profil (Standard aus).
-* Melden ohne Konto, nur über die Edge Function `submit-report` (prüft Turnstile, Köln-Grenzen, Duplikate in 25 m / 24 h).
-Im Pilot keine Fotos bei Meldungen ohne Konto.
+* Melden ohne Konto, nur über die Edge Function `submit-report` (prüft Turnstile, Köln-Grenzen, Duplikate in 10 m / 24 h,
+  geändert 04.12.2026, damit beide Straßenseiten gemeldet werden können; echter Abstand, Fehler nennt die vorhandene
+  Meldung → Knopf „Meldung erweitern“). Im Pilot keine Fotos bei Meldungen ohne Konto.
+* Kategorien (Entscheidung 04.12.2026, Migration `20261205_14`): mehrere pro Meldung als Schnellknöpfe (`reports.categories`,
+  feste Liste `cv_categories()`), Text bleibt optional. Kippen, Plastik, Papier/Pappe, Flaschen/Dosen, Glas, Sperrmüll,
+  Sonstiges, Scherben, Gefahr (Scherben und Gefahr: Entscheidung 06.12.2026), dazu eigener Knopf „Giftköder /
+  Lebensgefahr“ (Wert `lebensgefahr`, Totenkopf). `reports.danger` (Scherben, Gefahr, Lebensgefahr) und `reports.deadly`
+  (Lebensgefahr) setzt nur die DB. Alte Meldungen: `categories = {category}`; `kleinmuell` bleibt nur für alte
+  Meldungen. `category` bleibt als Hauptkategorie (erster Eintrag) für Team-Routen und ältere Seitenstände.
+* Meldung erweitern (Entscheidung 04.12.2026, Migration `_15`): „Hier liegt noch mehr“ bei offenen/markierten Meldungen, nur mit
+  Konto, nur über `add_to_report()`. Kategorien/Gefahren, Text, ein Foto; nichts wird überschrieben (Tabelle `report_additions`),
+  einzig `danger`/`deadly` werden gesetzt. Wortfilter, max. 20/Tag pro Konto, keine Punkte. Konto nach 2 Tagen gelöscht.
+  Ergänzung mit Foto bei Meldung ohne Foto (Entscheidung 06.12.2026): das Foto wird `reports.photo_path`, die Stelle
+  gilt als „mit Foto“ (Abhaken nur mit Nachher-Foto, Fake braucht zwei Konten, Kamera-Symbol). Nicht, solange ein
+  anderes Konto die Stelle für eine Route reserviert hat. Bekanntes Risiko (belassen): Ein Konto kann eine Fake-Meldung
+  ohne Foto durch ein eigenes Ergänzungsfoto „schützen“, Ausblenden braucht dann zwei Konten.
+* Zurückstufen (Entscheidung 04.12.2026, Migration `_16`): „Hier ist nicht sauber“ bei grünen Stellen, mit Konto, Pflicht-Foto,
+  Text optional, nur über `dispute_cleanup()`, max. 10/Tag. Erst das zweite Konto stuft zurück; wer abgehakt hat (Team-Route:
+  alle Teilnehmenden) und wer gemeldet hat, zählt nicht. Dann `cleanups.demoted_at`, Meldung wieder offen, Punkte abgezogen
+  (Team: `team_route_recount`), zählt nicht mehr für Rangliste, Ecken, aktiv; nichts wird gelöscht. Pro Meldung höchstens eine
+  gültige Beseitigung. Zurückgestufte Person: 24 h Sperre an dieser Stelle. Paar-Regel bleibt (gibt das Paar nicht frei).
+  Wiederherstellen nur mit `select public.restore_demotion('<report-id>');`.
+  Bekannte Randfälle (Prüfung 05.12.2026, belassen): Wird eine Team-Beseitigung erst nach Löschung der Route (31 Tage,
+  z. B. spät abgeholtes Depot) zurückgestuft, bleiben die Team-Punkte stehen. Wird sie während der laufenden Route
+  zurückgestuft und nach dem Abschluss wiederhergestellt, gibt es dafür keine Team-Punkte.
 * Abhaken nur mit Konto (Entscheidung 02.12.2026, Migration `20261202_8`):
   Meldung mit Foto → nur Nachher-Foto (Meldefoto = Vorher), Punkte.
   Meldung ohne Foto → eigenes Vorher-Nachher-Foto (Punkte) oder ohne Foto als „beseitigt“ bzw. „Fake“ (keine Punkte,
-  zusammen max. 10/Tag). Ohne Foto zählt nur bei „Ecken sauber“, nicht in der Veedel-Rangliste. Fake: eine Person reicht
-  (Pilot), Meldung wird ausgeblendet (`hidden`). Kartenpunkte mit Foto zeigen ein Kamera-Symbol.
+  zusammen max. 10/Tag). Ohne Foto zählt nur bei „Ecken sauber“, nicht in der Veedel-Rangliste. Fake ohne Foto: eine Person
+  reicht (Pilot), Meldung wird ausgeblendet (`hidden`). Fake mit Foto (Entscheidung 04.12.2026, Migration `_15`): über
+  `flag_fake()`, erst das zweite, andere Konto blendet aus, der Melder zählt nicht; Hinweise in `flags` (direktes Schreiben
+  entzogen), zählen zur Grenze 10/Tag. Fake-Knopf bei allen offenen Meldungen (mit Konto). Kartenpunkte mit Foto zeigen ein Kamera-Symbol.
 * Route Stufe 1 (Entscheidung 02.12.2026, `assets/route.js`, Plan `docs/plan-route.md`): nur mit Konto, Stellen per
   Umkreis-Vorschlag + Antippen, max. 20, Reihenfolge im Browser (Luftlinie, nur eigene Karte, kein Google-Maps-Link).
   Gespeicherte Route reserviert die Stellen bis Tagesende, max. 12 h (andere Konten können nicht abhaken/reservieren,
@@ -70,6 +98,7 @@ Aktiv = mindestens eine bestätigte Beseitigung im Monat.
 
 service\_role/secret key von Supabase, Turnstile Secret Key, `.env`-Dateien.
 Der Turnstile Secret Key liegt nur als Edge-Function-Secret `TURNSTILE\_SECRET` in Supabase.
+Ebenso der Resend-Schlüssel für Kontaktmails: nur als Secret `RESEND\_API\_KEY` in Supabase.
 Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu erzeugen.
 
 ## Dateien
@@ -89,10 +118,15 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   nachts von `purge_old_data()` wieder gelöscht) ist ausgeführt (03.12.2026), Test `abholen_test.sql` bestanden.
   `20261203_13_team_routen` (Team-Routen, s. o.; `reserve_reports` nur noch über `create_team_route`,
   Zeitplan `team-routes` alle 15 Minuten) ist ausgeführt (04.12.2026), Test `team_routen_test.sql` bestanden.
-  Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern). Neue Änderungen immer als neue Datei.
+  Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern; löscht auch Fake-Hinweise). Neue Änderungen immer als neue Datei.
+  `20261205_14_kategorien_abstand`, `_15_ergaenzungen_fake`, `_16_zurueckstufen` (Branch `verbesserungen-melden`) sind
+  NOCH NICHT ausgeführt. Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` (nach allen drei).
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
-* `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus.
+* `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus. Verschickt bei Kontaktnachrichten
+  Mails über Resend (Benachrichtigung an kontakt@, Bestätigung an Absender, max. 1/Adresse/Stunde). Das Repo ist
+  maßgeblich: Vor jedem Deploy die live laufende Fassung mit dem Repo vergleichen (06.12.2026 fehlte der Mailversand
+  im Repo, war nur im Dashboard). Änderungen im Dashboard immer ins Repo nachziehen.
 
 ## Stand (28.11.2026)
 
@@ -109,7 +143,8 @@ Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migr
    * Dieselbe Kombination aus Melder und Beseitiger bringt nach dem ersten Mal keine weiteren Punkte,
 bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Die Prüfung läuft automatisch, ohne KI (Entscheidung 28.11.2026). Vorschlag mit Simon abstimmen, bevor gebaut wird.
-   * Beseitigte Meldungen werden sofort grün, 7 Tage sichtbar, dann archiviert (geändert 03.12.2026, siehe Punkt 6). Gezählte Punkte verschwinden nie wieder.
+   * Beseitigte Meldungen werden sofort grün, 7 Tage sichtbar, dann archiviert (geändert 03.12.2026, siehe Punkt 6). Gezählte Punkte verschwinden nie wieder,
+     außer die Beseitigung wird zurückgestuft (Entscheidung 04.12.2026, siehe „Zurückstufen“).
    * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
 4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.

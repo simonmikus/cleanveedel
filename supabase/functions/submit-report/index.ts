@@ -1,6 +1,7 @@
 // Clean Veedel – Supabase Edge Function "submit-report"
 // Alles, was ohne Konto passiert, läuft hier durch und braucht Cloudflare Turnstile:
-//   type "report"  (Standard) – Müll melden: Stadtgrenze, Duplikate und Wortfilter prüft die Datenbank
+//   type "report"  (Standard) – Müll melden: Stadtgrenze, Duplikate (10 m / 24 h) und Wortfilter prüft die Datenbank.
+//                              Mehrere Kategorien als Liste "categories"; "category" (eine) bleibt für ältere Seitenstände.
 //   type "mark"              – als weggeräumt markieren (grau, Kontrolle mit Konto nötig)
 //   type "message"           – Kontaktnachricht (landet in der Tabelle messages)
 //
@@ -17,7 +18,13 @@ const ALLOWED_ORIGINS = [
   "https://simonmikus.github.io",
 ];
 const ALLOWED_HOSTS = ["cleanveedel.de", "www.cleanveedel.de", "simonmikus.github.io"];
-const CATEGORIES = ["kleinmuell", "sperrmuell", "glas", "sonstiges"];
+// Feste Liste wie public.cv_categories() (Migration 20261205_14). Müll, dann Gefahr.
+const CATEGORIES = [
+  "kippen", "plastik", "papier", "flaschen", "glas", "sperrmuell", "sonstiges",
+  "scherben", "gefahr", "lebensgefahr",
+];
+// Nur für ältere Seitenstände, die noch eine einzelne alte Kategorie schicken
+const LEGACY = ["kleinmuell"];
 const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
 // Grobes Rechteck als Vorfilter; die echte Stadtgrenze prüft die Datenbank
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
@@ -90,7 +97,7 @@ Deno.serve(async (req) => {
   if (!token) return reply(422, { error: "invalid" });
 
   // Eingaben prüfen, bevor Turnstile verbraucht wird
-  let report: { lat: number; lng: number; category: string; description: string | null } | null = null;
+  let report: { lat: number; lng: number; categories: string[]; description: string | null } | null = null;
   let reportId = "";
   let message: { topics: string[] | null; name: string | null; email: string; body: string } | null = null;
   let lang = "de";
@@ -98,14 +105,24 @@ Deno.serve(async (req) => {
   if (type === "report") {
     const lat = Number(body.lat);
     const lng = Number(body.lng);
-    const category = String(body.category ?? "");
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !CATEGORIES.includes(category)) {
+    // Liste: jeder Wert muss erlaubt sein (sonst ablehnen, nicht still weglassen), ohne doppelte
+    let categories: string[] = [];
+    if (Array.isArray(body.categories)) {
+      if (body.categories.length > CATEGORIES.length) return reply(422, { error: "invalid" });
+      if (!body.categories.every((c) => typeof c === "string" && CATEGORIES.includes(c))) {
+        return reply(422, { error: "invalid" });
+      }
+      categories = CATEGORIES.filter((c) => (body.categories as string[]).includes(c));
+    } else if (typeof body.category === "string" && [...CATEGORIES, ...LEGACY].includes(body.category)) {
+      categories = [body.category];
+    }
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || categories.length === 0) {
       return reply(422, { error: "invalid" });
     }
     if (lat < KOELN.minLat || lat > KOELN.maxLat || lng < KOELN.minLng || lng > KOELN.maxLng) {
       return reply(422, { error: "outside" });
     }
-    report = { lat, lng, category, description: str(body.description, 500) };
+    report = { lat, lng, categories, description: str(body.description, 500) };
   } else if (type === "mark") {
     reportId = String(body.report_id ?? "");
     if (!UUID.test(reportId)) return reply(422, { error: "invalid" });
@@ -154,14 +171,22 @@ Deno.serve(async (req) => {
   );
 
   if (report) {
-    // Stadtgrenze, Duplikate (25 m / 24 h) und Stadtteil prüft der Trigger on_report_insert
+    // Stadtgrenze, Duplikate (10 m / 24 h), Kategorien und Stadtteil prüft der Trigger on_report_insert.
+    // Ältere Seitenstände (nur "category"): der Trigger macht daraus die Liste.
+    const row = report.categories.length === 1 && LEGACY.includes(report.categories[0])
+      ? { lat: report.lat, lng: report.lng, category: report.categories[0], description: report.description }
+      : report;
     const { data, error } = await db
       .from("reports")
-      .insert(report)
-      .select("id, lat, lng, category, description, status, mark_count, stadtteil, created_at")
+      .insert(row)
+      .select("id, lat, lng, category, categories, danger, deadly, description, photo_path, status, mark_count, stadtteil, created_at, cleaned_at")
       .single();
     if (error) {
-      if (error.message.includes("duplicate")) return reply(409, { error: "duplicate" });
+      if (error.message.includes("duplicate")) {
+        // Die vorhandene Meldung (öffentlich sichtbar), damit die Seite „Meldung erweitern“ anbieten kann
+        const id = typeof error.details === "string" && UUID.test(error.details) ? error.details : null;
+        return reply(409, { error: "duplicate", report_id: id });
+      }
       if (error.message.includes("outside")) return reply(422, { error: "outside" });
       if (error.message.includes("wording")) return reply(422, { error: "wording" });
       return reply(500, { error: "db" });
