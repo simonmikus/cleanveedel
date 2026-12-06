@@ -5,6 +5,8 @@
 //   type "message"           – Kontaktnachricht (landet in der Tabelle messages)
 //
 // Nötiges Secret (Edge Functions → Secrets): TURNSTILE_SECRET
+// Optional für Kontaktmails: RESEND_API_KEY (nur Versandrecht, Domain cleanveedel.de). Fehlt es, wird nur gespeichert.
+// Optional: CONTACT_NOTIFY_TO (Standard: kontakt@cleanveedel.de, leitet Cloudflare an Simon weiter)
 // SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase selbst bereit.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -20,6 +22,38 @@ const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
 // Grobes Rechteck als Vorfilter; die echte Stadtgrenze prüft die Datenbank
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Einfache Prüfung der Adresse (keine Leerzeichen, Zeilenumbrüche oder zweites @)
+const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/;
+const FROM = "Clean Veedel <noreply@cleanveedel.de>";
+const REPLY_TO = "kontakt@cleanveedel.de";
+// Schutz der Absenderdomain: höchstens 1 Bestätigung je Adresse und Stunde, insgesamt höchstens 30 je Stunde
+const CONFIRM_PER_ADDRESS_PER_HOUR = 1;
+const CONFIRM_TOTAL_PER_HOUR = 30;
+
+// Links im Text der Besuchenden entfernen, damit die Bestätigung nicht als Spam-/Phishing-Träger taugt
+const stripLinks = (s: string) =>
+  s.replace(/(https?:\/\/|www\.)\S+/gi, "[Link entfernt]").replace(/\S+@\S+\.\S+/g, "[E-Mail entfernt]");
+
+async function sendMail(payload: Record<string, unknown>, key: string, idempotencyKey: string) {
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) console.error("resend status", res.status);
+    return res.ok;
+  } catch {
+    console.error("resend unreachable");
+    return false;
+  }
+}
 
 function corsHeaders(origin: string) {
   return {
@@ -59,6 +93,7 @@ Deno.serve(async (req) => {
   let report: { lat: number; lng: number; category: string; description: string | null } | null = null;
   let reportId = "";
   let message: { topics: string[] | null; name: string | null; email: string; body: string } | null = null;
+  let lang = "de";
 
   if (type === "report") {
     const lat = Number(body.lat);
@@ -75,12 +110,13 @@ Deno.serve(async (req) => {
     reportId = String(body.report_id ?? "");
     if (!UUID.test(reportId)) return reply(422, { error: "invalid" });
   } else if (type === "message") {
-    const email = str(body.email, 200);
+    const email = str(body.email, 200)?.toLowerCase() ?? null;
     const text = str(body.body, 3000);
+    lang = body.lang === "en" ? "en" : "de";
     // Mehrere Themen möglich; "topic" (ein Thema) bleibt für ältere Seitenstände erlaubt
     const raw = Array.isArray(body.topics) ? body.topics : [body.topic];
     const topics = TOPICS.filter((t) => raw.includes(t));
-    if (!email || email.length < 3 || !text) return reply(422, { error: "invalid" });
+    if (!email || !EMAIL.test(email) || !text) return reply(422, { error: "invalid" });
     message = { topics: topics.length ? topics : null, name: str(body.name, 80), email, body: text };
   } else {
     return reply(422, { error: "invalid" });
@@ -140,7 +176,48 @@ Deno.serve(async (req) => {
     return reply(200, { ok: true });
   }
 
-  const { error } = await db.from("messages").insert(message!);
+  // Bestätigung nur, wenn die Grenzen nicht erreicht sind (vor dem Speichern prüfen, sonst zählt die neue Nachricht mit)
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  let confirm = false;
+  if (resendKey) {
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const [{ count: sameAddress }, { count: total }] = await Promise.all([
+      db.from("messages").select("id", { count: "exact", head: true }).eq("email", message!.email).gte("created_at", since),
+      db.from("messages").select("id", { count: "exact", head: true }).gte("created_at", since),
+    ]);
+    confirm = (sameAddress ?? 1) < CONFIRM_PER_ADDRESS_PER_HOUR && (total ?? CONFIRM_TOTAL_PER_HOUR) < CONFIRM_TOTAL_PER_HOUR;
+  }
+
+  const { data: saved, error } = await db.from("messages").insert(message!).select("id").single();
   if (error) return reply(500, { error: "db" });
+
+  // Mails sind Zugabe: Fehler hier verhindern das Speichern nie
+  if (resendKey && saved) {
+    const m = message!;
+    const notifyTo = Deno.env.get("CONTACT_NOTIFY_TO") ?? REPLY_TO;
+    const topics = m.topics?.join(", ") ?? "–";
+    const jobs = [
+      sendMail({
+        from: FROM, to: [notifyTo], reply_to: m.email,
+        subject: "Neue Kontaktnachricht über cleanveedel.de",
+        text: `Von: ${m.name ?? "–"} <${m.email}>\nThemen: ${topics}\n\n${m.body}\n`,
+      }, resendKey, `notify-${saved.id}`),
+    ];
+    if (confirm) {
+      const quote = stripLinks(m.body).slice(0, 1000);
+      const greetName = m.name ? " " + stripLinks(m.name) : "";
+      const de = {
+        subject: "Deine Nachricht an Clean Veedel ist angekommen",
+        text: `Hallo${greetName},\n\ndanke für deine Nachricht. Wir haben sie erhalten und melden uns, so bald wir können.\n\nDas hast du uns geschrieben:\n\n${quote}\n\n--\nClean Veedel · Zusammen für saubere Veedel.\nDu bekommst diese Mail, weil jemand das Kontaktformular auf cleanveedel.de mit dieser Adresse ausgefüllt hat. Warst du das nicht, kannst du sie ignorieren. Wir schicken dir keine weiteren Mails.\nAntworten gehen an ${REPLY_TO}.\n`,
+      };
+      const en = {
+        subject: "We received your message to Clean Veedel",
+        text: `Hello${greetName},\n\nthanks for your message. We have received it and will get back to you as soon as we can.\n\nThis is what you wrote:\n\n${quote}\n\n--\nClean Veedel · Together for clean neighbourhoods.\nYou are receiving this because someone filled in the contact form on cleanveedel.de with this address. If that was not you, you can ignore it. We will not send you further e-mails.\nReplies go to ${REPLY_TO}.\n`,
+      };
+      const c = lang === "en" ? en : de;
+      jobs.push(sendMail({ from: FROM, to: [m.email], reply_to: REPLY_TO, subject: c.subject, text: c.text }, resendKey, `confirm-${saved.id}`));
+    }
+    await Promise.allSettled(jobs);
+  }
   return reply(201, { ok: true });
 });
