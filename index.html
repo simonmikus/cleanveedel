@@ -148,7 +148,12 @@
     border: 3px solid #fff; color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
   .pin.open { background: var(--red); } .pin.clean { background: var(--green); }
   .pin.marked { background: var(--gray); } .pin.depot { background: var(--depot); border-radius: 6px; }
-  .pin.danger { background: var(--danger); color: #111; font-size: 15px; }
+  /* Gefahr: rot-gelb gestreift, Zeichen in weißem Kreis (⚠-Ersatz „!“, Lebensgefahr: schwarzer Totenkopf) */
+  .pin.danger { background: repeating-linear-gradient(45deg, var(--red) 0 4px, var(--danger) 4px 8px); }
+  .pin .pg, .legend i.ldanger b { display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: #fff; color: #111; font-weight: 800; line-height: 1; font-style: normal; }
+  .pin .pg { width: 14px; height: 14px; font-size: 11px; }
+  .pin .pg .skl { width: 11px; height: 11px; vertical-align: 0; }
   .pin.sel { border-color: var(--ink); }
   .draft { display: block; width: 26px; height: 26px; border-radius: 50%; border: 3px dashed var(--red); background: rgba(200,16,46,.2); }
 
@@ -176,8 +181,15 @@
   /* Schnellknöpfe (mehrere wählbar, aria-pressed) */
   button.chip { background: #fff; color: var(--ink); font-family: inherit; min-height: 44px; }
   button.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
-  .cats.dangers button.chip[aria-pressed="true"] { border-color: #111; background: var(--danger); color: #111; }
-  .cats.dangers button.chip::before { content: "⚠"; margin-right: 6px; }
+  /* Scherben/Gefahr: ⚠ davor, gewählt hell rot-gelb gestreift; Lebensgefahr: Totenkopf, gewählt schwarz */
+  button.chip.dz::before { content: "⚠"; margin-right: 6px; }
+  button.chip.dz[aria-pressed="true"] { border-color: var(--red); color: #111;
+    background: repeating-linear-gradient(45deg, #FECACA 0 8px, #FDE68A 8px 16px); }
+  .skl { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
+  button.chip .skl { margin-right: 6px; }
+  .badge .skl { margin-right: 4px; }
+  button.chip.skull[aria-pressed="true"] { border-color: #111; background: #111; color: #fff; }
+  .badge.bdanger { background: var(--red) !important; color: #fff; box-shadow: inset 0 0 0 2px var(--danger); }
   .catq { margin: 0; font-weight: 600; font-size: 14px; }
   textarea, input[type=text] { width: 100%; border: 1px solid var(--input); border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 15px; }
   textarea { resize: vertical; }
@@ -332,8 +344,10 @@
   .rtlist .linkbtn { padding: 4px 0; text-align: left; }
   .rtlist .ok { color: var(--green); margin-left: 6px; } .rtlist .err { color: var(--red); margin-left: 6px; }
   .legend i.lcam { background: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
-  .legend i.ldanger { background: var(--danger); color: #111; font-style: normal; font-size: 10px; font-weight: 700;
+  .legend i.ldanger { background: repeating-linear-gradient(45deg, var(--red) 0 3px, var(--danger) 3px 6px);
     display: inline-flex; align-items: center; justify-content: center; }
+  .legend i.ldanger b { width: 8px; height: 8px; font-size: 7px; }
+  .legend i.ldanger b .skl { width: 7px; height: 7px; vertical-align: 0; }
   .photobtns .pb { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; cursor: pointer; font-size: 14px; }
   .photobtns .pb input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .photobtns .pb:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -504,7 +518,8 @@
       <button type="button" class="chipbtn off" disabled data-i18n="fDanger"></button>
       <div class="legend">
         <span><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
-        <span><i class="ldanger" aria-hidden="true">⚠</i><span data-i18n="lDanger"></span></span>
+        <span><i class="ldanger" aria-hidden="true"><b>!</b></i><span data-i18n="lDanger"></span></span>
+        <span><i class="ldanger" aria-hidden="true"><b><svg class="skl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2C7.1 2.2 3.6 5.6 3.6 10c0 2.5 1.1 4.5 2.9 5.7v3.1c0 .7.5 1.2 1.2 1.2h1.6v-2.2h1.8V20h1.8v-2.2h1.8V20h1.6c.7 0 1.2-.5 1.2-1.2v-3.1c1.8-1.2 2.9-3.2 2.9-5.7 0-4.4-3.5-7.8-8.4-7.8ZM6.4 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM13.2 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM12 13.3l1.3 2.3h-2.6Z"/></svg></b></i><span data-i18n="lDeadly"></span></span>
         <span><i style="background:var(--gray)"></i><span data-i18n="lMarked"></span></span>
         <span><i style="background:var(--depot);border-radius:3px"></i><span data-i18n="lDepot"></span></span>
         <span><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
@@ -800,14 +815,15 @@
 const CFG = CV.CFG;
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
 // Kategorien als Schnellknöpfe, mehrere wählbar (Migration 20261205_14, public.cv_categories())
-const CATEGORIES = ["kippen", "plastik", "papier", "flaschen", "glas", "sperrmuell", "sonstiges"];
-const DANGERS = ["scherben", "metall", "spritzen", "gefahr"];
-const ALL_CATS = [...CATEGORIES, ...DANGERS];
+const CATEGORIES = ["kippen", "plastik", "papier", "flaschen", "glas", "sperrmuell", "sonstiges", "scherben", "gefahr"];
+const DEADLY = ["lebensgefahr"];
+const DANGERS = ["scherben", "gefahr", ...DEADLY];   // wie cv_danger() in der Datenbank
+const ALL_CATS = [...CATEGORIES, ...DEADLY];
 const DISPOSALS = ["tuete", "muellsack", "muelleimer", "depot"];
 const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
 const ZOOM_PINS = 15;    // ab hier einzelne Punkte statt Heatmap, Kopfzeile am Handy weg
 const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
-const REPORT_COLS = "id,lat,lng,category,categories,danger,description,photo_path,status,mark_count,stadtteil,created_at,cleaned_at";
+const REPORT_COLS = "id,lat,lng,category,categories,danger,deadly,description,photo_path,status,mark_count,stadtteil,created_at,cleaned_at";
 
 const T = {
   de: {
@@ -836,7 +852,7 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und bestätige, dass eine Ecke wieder sauber ist.",
     fTrash: "Müll", fDanger: "Gefahr · später",
-    lOpen: "offen", lDanger: "Gefahr", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
+    lOpen: "offen", lDanger: "Gefahr", lDeadly: "Lebensgefahr", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
@@ -869,7 +885,7 @@ const T = {
     pickupLimit: "Du hast heute schon 10 Depots als abgeholt markiert. Morgen geht es weiter. Danke!",
     notDepot: "Dieses Depot ist nicht mehr offen.",
     noCat: "Bitte wähle aus, was dort liegt.",
-    dangerL: "Gefahr, vor allem für Tiere?", removePhoto: "Foto entfernen",
+    dangerL: "Lebensgefahr für Tier oder Mensch? (z. B. Giftköder, Sturmschäden)", removePhoto: "Foto entfernen",
     moreBtn: "Hier liegt noch mehr", addSend: "Ergänzen", addThanks: "Danke! Deine Ergänzung steht jetzt bei der Meldung.",
     addEmpty: "Wähle etwas aus, schreib einen Text oder füge ein Foto hinzu.", addLimit: "Du hast heute schon 20 Ergänzungen geschrieben. Morgen geht es weiter.",
     addedOn: "Ergänzt am", lbReport: "Meldung", lbBefore: "Vorher", lbAfter: "Nachher", lbAdd: "Ergänzung", lbNotClean: "Nicht sauber",
@@ -914,8 +930,8 @@ const T = {
     cleanText: "Diese Ecke ist sauber. Der Punkt bleibt eine Woche grün und verschwindet dann.",
     cat_kippen: "Kippen", cat_plastik: "Plastik", cat_papier: "Papier/Pappe", cat_flaschen: "Flaschen/Dosen", cat_glas: "Glas",
     cat_sperrmuell: "Sperrmüll", cat_sonstiges: "Sonstiges", cat_kleinmuell: "Kleinmüll",
-    cat_scherben: "Scherben", cat_metall: "Metallsplitter", cat_spritzen: "Spritzen", cat_gefahr: "Sonstige Gefahr",
-    st_danger: "Offen · Gefahr",
+    cat_scherben: "Scherben", cat_gefahr: "Gefahr", cat_lebensgefahr: "Giftköder / Lebensgefahr",
+    st_danger: "Offen · Gefahr", st_deadly: "Offen · Lebensgefahr",
     s1t: "Melden", s1: "Zoome heran und tippe auf die Stelle in der Karte. Ohne Konto.",
     s2t: "Wegräumen", s2: "In die Tüte, den Müllsack, den öffentlichen Mülleimer oder als Depot zum Abholen.",
     s3t: "Bestätigen", s3: "Mit Konto bestätigst du mit Vorher-Nachher-Foto und sammelst Punkte. Die Ecke wird grün.",
@@ -983,7 +999,7 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and confirm that a spot is clean again.",
     fTrash: "Litter", fDanger: "Hazard · later",
-    lOpen: "open", lDanger: "hazard", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
+    lOpen: "open", lDanger: "hazard", lDeadly: "danger to life", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
@@ -1016,7 +1032,7 @@ const T = {
     pickupLimit: "You have already marked 10 depots as picked up today. You can continue tomorrow. Thanks!",
     notDepot: "This depot is no longer open.",
     noCat: "Please choose what is there.",
-    dangerL: "Hazard, especially for animals?", removePhoto: "Remove photo",
+    dangerL: "Danger to life for animals or people? (e.g. poison bait, storm damage)", removePhoto: "Remove photo",
     moreBtn: "There is more here", addSend: "Add", addThanks: "Thanks! Your addition is now shown with the report.",
     addEmpty: "Choose something, write a text or add a photo.", addLimit: "You have already written 20 additions today. You can continue tomorrow.",
     addedOn: "Added on", lbReport: "Report", lbBefore: "Before", lbAfter: "After", lbAdd: "Addition", lbNotClean: "Not clean",
@@ -1061,8 +1077,8 @@ const T = {
     cleanText: "This spot is clean. The dot stays green for one week and then disappears.",
     cat_kippen: "Cigarette butts", cat_plastik: "Plastic", cat_papier: "Paper/cardboard", cat_flaschen: "Bottles/cans", cat_glas: "Glass",
     cat_sperrmuell: "Bulky waste", cat_sonstiges: "Other", cat_kleinmuell: "Small litter",
-    cat_scherben: "Broken glass", cat_metall: "Metal shards", cat_spritzen: "Syringes", cat_gefahr: "Other hazard",
-    st_danger: "Open · hazard",
+    cat_scherben: "Broken glass", cat_gefahr: "Hazard", cat_lebensgefahr: "Poison bait / danger to life",
+    st_danger: "Open · hazard", st_deadly: "Open · danger to life",
     s1t: "Report", s1: "Zoom in and tap the spot on the map. No account needed.",
     s2t: "Clean up", s2: "Into a bag, a bin bag, a public bin or as a depot for pick-up.",
     s3t: "Confirm", s3: "With an account you confirm with a before-and-after photo and collect points. The spot turns green.",
@@ -1181,13 +1197,19 @@ addEventListener("resize", syncHead);
 
 const LOOK = {
   open:    { cls: "open",   mark: "!", color: "var(--red)" },
-  danger:  { cls: "danger", mark: "⚠", color: "var(--danger)" },
+  danger:  { cls: "danger", mark: "!", color: "var(--red)" },
   marked:  { cls: "marked", mark: "?", color: "var(--gray)" },
   depot:   { cls: "depot",  mark: "D", color: "var(--depot)" },
   cleaned: { cls: "clean",  mark: "✓", color: "var(--green)" }
 };
-// Gefahr hat Vorrang vor „offen“ (gelb mit ⚠); markiert, Depot und sauber bleiben wie sie sind
+// Gefahr hat Vorrang vor „offen“ (rot-gelb gestreift); markiert, Depot und sauber bleiben wie sie sind
 const isDanger = (r) => !!r.danger && r.status === "open";
+const stKey = (r) => (isDanger(r) ? (r.deadly ? "st_deadly" : "st_danger") : "st_" + r.status);
+// Zeichen im Pin: bei Gefahr „!“ bzw. Totenkopf (Text-Darstellung, kein buntes Emoji) in weißem Kreis
+const SKULL_SVG = '<svg class="skl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2C7.1 2.2 3.6 5.6 3.6 10c0 2.5 1.1 4.5 2.9 5.7v3.1c0 .7.5 1.2 1.2 1.2h1.6v-2.2h1.8V20h1.8v-2.2h1.8V20h1.6c.7 0 1.2-.5 1.2-1.2v-3.1c1.8-1.2 2.9-3.2 2.9-5.7 0-4.4-3.5-7.8-8.4-7.8ZM6.4 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM13.2 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM12 13.3l1.3 2.3h-2.6Z"/></svg>';
+const pinMark = (r) => (isDanger(r)
+  ? (r.deadly ? '<b class="pg skull">' + SKULL_SVG + "</b>" : '<b class="pg">!</b>')
+  : look(r).mark);
 const look = (r) => (isDanger(r) ? LOOK.danger : LOOK[r.status] || LOOK.open);
 // Alle Kategorien einer Meldung als Text (ältere Daten: nur category)
 const catText = (r) => (r.categories && r.categories.length ? r.categories : [r.category]).map((c) => t("cat_" + c)).join(", ");
@@ -1205,8 +1227,8 @@ function draw() {
   for (const r of reports) {
     if (r.status !== "open" && r.status !== "marked") continue;
     L.circleMarker([r.lat, r.lng], {
-      radius: 6, weight: 2, color: "#fff", fillOpacity: 1,
-      fillColor: isDanger(r) ? "#FACC15" : r.status === "open" ? "#C8102E" : "#6B7280"
+      radius: 6, weight: isDanger(r) ? 3 : 2, color: isDanger(r) ? "#C8102E" : "#fff", fillOpacity: 1,
+      fillColor: isDanger(r) ? (r.deadly ? "#111" : "#FACC15") : r.status === "open" ? "#C8102E" : "#6B7280"
     }).on("click", () => onPinClick(r)).addTo(dots);
   }
   cleanDots.clearLayers();
@@ -1232,10 +1254,10 @@ function draw() {
     const cam = r.photo_path && canClean(r) ? '<i class="pcam">' + CAM_SVG + "</i>" : "";
     const lock = canClean(r) && reservedOther(r) ? '<i class="plock">🔒</i>' : "";
     L.marker([r.lat, r.lng], {
-      title: catText(r) + ": " + t(isDanger(r) ? "st_danger" : "st_" + r.status),
+      title: catText(r) + ": " + t(stKey(r)),
       icon: L.divIcon({
         className: "",
-        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + l.mark + cnt + cam + lock + "</span>",
+        html: '<span class="pin ' + l.cls + (r.id === selId ? " sel" : "") + '">' + pinMark(r) + cnt + cam + lock + "</span>",
         iconSize: [30, 30], iconAnchor: [15, 15]
       })
     }).on("click", () => onPinClick(r)).addTo(pins);
@@ -1660,12 +1682,15 @@ async function renderPinPhotos(r) {
   // Fotos: Meldung (oder Vorher, wenn das Meldefoto als Vorher-Foto dient), Nachher, Ergänzungen
   const active = cleanups.find((c) => !c.demoted_at) || null;
   const figs = [];
-  if (r.photo_path) figs.push(photoFig(r.photo_path, t(active && active.before_photo_path === r.photo_path ? "lbBefore" : "lbReport")));
+  // Kam das Foto der Meldung aus einer Ergänzung, heißt es „Ergänzung“ (bzw. „Vorher“) und erscheint nur einmal
+  const fromAdd = additions.some((a) => a.photo_path && a.photo_path === r.photo_path);
+  if (r.photo_path) figs.push(photoFig(r.photo_path,
+    t(active && active.before_photo_path === r.photo_path ? "lbBefore" : fromAdd ? "lbAdd" : "lbReport")));
   if (active) {
     if (active.before_photo_path && active.before_photo_path !== r.photo_path) figs.push(photoFig(active.before_photo_path, t("lbBefore")));
     if (active.after_photo_path) figs.push(photoFig(active.after_photo_path, t("lbAfter")));
   }
-  for (const a of additions) if (a.photo_path) figs.push(photoFig(a.photo_path, t("lbAdd")));
+  for (const a of additions) if (a.photo_path && a.photo_path !== r.photo_path) figs.push(photoFig(a.photo_path, t("lbAdd")));
   box.replaceChildren(...figs);
 
   // Ergänzungen (Text und Kategorien), angehängt unter der Meldung
@@ -1726,9 +1751,10 @@ function openPin(r) {
   selId = r.id;
   draw();
   const l = look(r);
-  $("pinBadge").textContent = t(isDanger(r) ? "st_danger" : "st_" + r.status);
+  $("pinBadge").textContent = (isDanger(r) && !r.deadly ? "⚠ " : "") + t(stKey(r));
+  if (isDanger(r) && r.deadly) $("pinBadge").insertAdjacentHTML("afterbegin", SKULL_SVG);
   $("pinBadge").style.background = l.color;
-  $("pinBadge").style.color = isDanger(r) ? "#111" : "";
+  $("pinBadge").classList.toggle("bdanger", isDanger(r));
   $("pinTitle").textContent = catText(r) + (r.stadtteil ? " · " + r.stadtteil : "");
   $("pinMeta").textContent = t("reported") + " " +
     new Date(r.created_at).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
@@ -1838,7 +1864,9 @@ const pickCats = (set) => ALL_CATS.filter((c) => set.has(c));
 function renderToggles(boxId, values, set) {
   $(boxId).replaceChildren(...values.map((v) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = t("cat_" + v);
+    b.type = "button"; b.className = "chip" + (DEADLY.includes(v) ? " skull" : DANGERS.includes(v) ? " dz" : "");
+    b.textContent = t("cat_" + v);
+    if (DEADLY.includes(v)) b.insertAdjacentHTML("afterbegin", SKULL_SVG);
     b.setAttribute("aria-pressed", String(set.has(v)));
     b.addEventListener("click", () => {
       if (set.has(v)) set.delete(v); else set.add(v);
@@ -1847,8 +1875,8 @@ function renderToggles(boxId, values, set) {
     return b;
   }));
 }
-function renderNewChips() { renderToggles("cats", CATEGORIES, newCats); renderToggles("dangers", DANGERS, newCats); }
-function renderAddChips() { renderToggles("addCats", CATEGORIES, addCats); renderToggles("addDangers", DANGERS, addCats); }
+function renderNewChips() { renderToggles("cats", CATEGORIES, newCats); renderToggles("dangers", DEADLY, newCats); }
+function renderAddChips() { renderToggles("addCats", CATEGORIES, addCats); renderToggles("addDangers", DEADLY, addCats); }
 
 // Doppelte Meldung (unter 10 m, 24 h): „Meldung erweitern“ öffnet die vorhandene Meldung
 let dupId = null;
@@ -2110,6 +2138,8 @@ $("addSend").addEventListener("click", async () => {
     const photo = addPhoto.file ? await CV.uploadPhoto(addPhoto.file, me.photo_key) : null;
     const a = await CV.rpc("add_to_report", { p_report: r.id, p_categories: cats, p_note: note || null, p_photo: photo });
     if (a && a.danger) r.danger = true;
+    if (a && a.deadly) r.deadly = true;
+    if (a && a.report_photo && !r.photo_path) r.photo_path = a.report_photo;   // Ergänzungsfoto gilt jetzt als Foto der Meldung
     addCats.clear(); renderAddChips(); addPhoto.clear(); $("addText").value = "";
     setMore(false);
     toast(t("addThanks"));
