@@ -54,6 +54,58 @@ const CV = (() => {
     saveSession(await authCall("token?grant_type=password", { email, password }));
   }
 
+  // Passwort vergessen: Supabase schickt eine Mail mit Link zurück auf diese Seite.
+  // Antwortet immer gleich, egal ob es ein Konto gibt (verrät keine Adressen).
+  async function recover(email) {
+    const back = location.origin + location.pathname;
+    const res = await fetch(CFG.url + "/auth/v1/recover?redirect_to=" + encodeURIComponent(back), {
+      method: "POST",
+      headers: { apikey: CFG.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(data.msg || data.message || "recover");
+      err.code = String(data.error_code || data.code || res.status);
+      throw err;
+    }
+  }
+
+  // Link aus der Mail: #access_token=…&type=recovery (oder #error=…, z. B. Link abgelaufen).
+  // Liefert "recovery", "error" oder null. Der Schlüssel verschwindet sofort aus der Adresszeile.
+  async function consumeAuthLink() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    const type = h.get("type"), at = h.get("access_token"), err = h.get("error") || h.get("error_code");
+    if (!(at && type === "recovery") && !err) return null;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (err) return "error";
+    try {
+      const res = await fetch(CFG.url + "/auth/v1/user", { headers: { apikey: CFG.key, Authorization: "Bearer " + at } });
+      if (!res.ok) return "error";
+      const user = await res.json();
+      saveSession({ access_token: at, refresh_token: h.get("refresh_token"), expires_in: Number(h.get("expires_in")) || 3600, user });
+      return "recovery";
+    } catch (e) {
+      return "error";
+    }
+  }
+
+  // Neues Passwort für das angemeldete Konto (nach dem Link aus der Mail)
+  async function setPassword(password) {
+    const tok = await token();
+    const res = await fetch(CFG.url + "/auth/v1/user", {
+      method: "PUT",
+      headers: { apikey: CFG.key, Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(data.msg || data.message || "password");
+      err.code = String(data.error_code || data.code || res.status);
+      throw err;
+    }
+  }
+
   async function signOut() {
     const tok = session && session.access_token;
     // Zwischengespeicherte Route samt Fotos auf diesem Gerät löschen (assets/route.js)
@@ -131,7 +183,7 @@ const CV = (() => {
   const photoUrl = (path) => CFG.url + "/storage/v1/object/public/photos/" + path;
 
   return {
-    CFG, signUp, signIn, signOut, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
+    CFG, signUp, signIn, signOut, recover, consumeAuthLink, setPassword, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
     get user() { return session ? session.user : null; }
   };
 })();
