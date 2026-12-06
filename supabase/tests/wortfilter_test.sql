@@ -45,3 +45,5 @@ begin
   raise notice 'wortfilter test ok';
 end;
 $$;
+
+select 'wortfilter test ok' as ergebnis;
