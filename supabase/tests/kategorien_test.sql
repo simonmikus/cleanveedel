@@ -20,14 +20,17 @@ begin
   values (u, 'test-kat-' || u || '@example.invalid', '{"display_name":"Testkat"}', 'authenticated', 'authenticated');
 
   -- ===== 1. Liste wird vereinheitlicht: feste Reihenfolge, ohne doppelte; Hauptkategorie und Gefahr =====
-  insert into reports (lat, lng, categories) values (lat0, lng0, array['spritzen', 'plastik', 'plastik', 'kippen'])
+  insert into reports (lat, lng, categories) values (lat0, lng0, array['lebensgefahr', 'plastik', 'plastik', 'kippen'])
   returning * into r;
-  if r.categories <> array['kippen', 'plastik', 'spritzen'] then bad := bad || E'\n  1: Liste ' || r.categories::text; end if;
+  if r.categories <> array['kippen', 'plastik', 'lebensgefahr'] then bad := bad || E'\n  1: Liste ' || r.categories::text; end if;
   if r.category <> 'kippen' then bad := bad || E'\n  1: Hauptkategorie ' || r.category; end if;
   if not r.danger then bad := bad || E'\n  1: Gefahr nicht erkannt'; end if;
+  if not r.deadly then bad := bad || E'\n  1: Lebensgefahr nicht erkannt'; end if;
 
   insert into reports (lat, lng, categories, danger) values (lat0 + 0.001, lng0, array['glas'], true) returning * into r;
   if r.danger then bad := bad || E'\n  1b: danger ließ sich ohne Gefahr setzen'; end if;
+  insert into reports (lat, lng, categories) values (lat0 + 0.0015, lng0, array['scherben', 'gefahr']) returning * into r;
+  if not r.danger or r.deadly then bad := bad || E'\n  1c: Scherben/Gefahr: danger ' || r.danger || ', deadly ' || r.deadly; end if;
 
   -- ===== 2. Ältere Seitenstände: nur category (auch kleinmuell) =====
   insert into reports (lat, lng, category) values (lat0 + 0.002, lng0, 'kleinmuell') returning * into r;
@@ -88,20 +91,26 @@ begin
   -- ===== 5. Mit den Rechten eines Kontos (wie über die API) =====
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  insert into reports (lat, lng, categories, reporter_id) values (lat0 + 0.009, lng0, array['papier', 'metall'], u);
+  insert into reports (lat, lng, categories, reporter_id) values (lat0 + 0.009, lng0, array['papier', 'scherben'], u);
   begin
     insert into reports (lat, lng, categories, reporter_id, danger) values (lat0 + 0.010, lng0, array['papier'], u, true);
     bad := bad || E'\n  5: danger durfte mitgeschickt werden';
   exception when insufficient_privilege then null;
     when others then bad := bad || E'\n  5: falscher Fehler ' || sqlerrm;
   end;
+  begin
+    insert into reports (lat, lng, categories, reporter_id, deadly) values (lat0 + 0.010, lng0, array['papier'], u, true);
+    bad := bad || E'\n  5: deadly durfte mitgeschickt werden';
+  exception when insufficient_privilege then null;
+    when others then bad := bad || E'\n  5: falscher Fehler (deadly) ' || sqlerrm;
+  end;
   reset role;
-  if not exists (select 1 from reports where reporter_id = u and categories = array['papier', 'metall'] and danger) then
+  if not exists (select 1 from reports where reporter_id = u and categories = array['papier', 'scherben'] and danger) then
     bad := bad || E'\n  5: Meldung mit Konto nicht richtig gespeichert';
   end if;
   set local role anon;
   begin
-    perform categories, danger from reports limit 1;
+    perform categories, danger, deadly from reports limit 1;
   exception when others then bad := bad || E'\n  5b: categories/danger nicht öffentlich lesbar: ' || sqlerrm;
   end;
   reset role;

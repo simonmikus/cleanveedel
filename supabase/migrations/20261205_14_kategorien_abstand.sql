@@ -1,11 +1,12 @@
 -- Clean Veedel – Mehrere Kategorien, Gefahr, Duplikat-Abstand 10 m (Entscheidung Simon, 04.12.2026)
 --
 --   * Eine Meldung hat jetzt eine Liste von Kategorien (reports.categories), mindestens eine.
---     Müll:   kippen, plastik, papier (Papier/Pappe), flaschen (Flaschen/Dosen), glas, sperrmuell, sonstiges
---     Gefahr: scherben, metall (Metallsplitter), spritzen, gefahr (Sonstige Gefahr)
---     Vorschlag, von Simon freizugeben. Die Seite zeigt sie als Schnellknöpfe.
---   * reports.danger = mindestens eine Gefahr gewählt (auch über eine spätere Ergänzung, Migration _15).
---     Setzt nur die Datenbank. Die Seite zeigt solche Stellen gelb mit „⚠“.
+--     kippen, plastik, papier (Papier/Pappe), flaschen (Flaschen/Dosen), glas, sperrmuell, sonstiges,
+--     scherben, gefahr, lebensgefahr (Giftköder oder andere Lebensgefahr für Tier/Mensch, z. B. nach Sturm).
+--     Scherben und Gefahr: Entscheidung Simon 06.12.2026. Die Seite zeigt sie als Schnellknöpfe.
+--   * reports.danger = scherben, gefahr oder lebensgefahr gewählt (auch über eine spätere Ergänzung, Migration _15).
+--     reports.deadly = lebensgefahr gewählt. Beides setzt nur die Datenbank. Die Seite zeigt Gefahr-Stellen
+--     rot-gelb gestreift, bei Lebensgefahr zusätzlich mit schwarzem Totenkopf (Entscheidung Simon 06.12.2026).
 --   * Alte Meldungen werden übernommen: categories = {category}.
 --       sperrmuell → sperrmuell, glas → glas, sonstiges → sonstiges (gleiche Bedeutung).
 --       kleinmuell → bleibt kleinmuell. Keine neue Kategorie passt genau (Kippen, Plastik, Papier …
@@ -31,7 +32,7 @@ immutable
 set search_path = public
 as $$
   select array['kippen', 'plastik', 'papier', 'flaschen', 'glas', 'sperrmuell', 'sonstiges',
-               'scherben', 'metall', 'spritzen', 'gefahr']::text[];
+               'scherben', 'gefahr', 'lebensgefahr']::text[];
 $$;
 
 create function public.cv_danger()
@@ -40,7 +41,16 @@ language sql
 immutable
 set search_path = public
 as $$
-  select array['scherben', 'metall', 'spritzen', 'gefahr']::text[];
+  select array['scherben', 'gefahr', 'lebensgefahr']::text[];
+$$;
+
+create function public.cv_deadly()
+returns text[]
+language sql
+immutable
+set search_path = public
+as $$
+  select array['lebensgefahr']::text[];
 $$;
 
 -- Liste vereinheitlichen: nur erlaubte Werte (p_legacy: zusätzlich kleinmuell), ohne doppelte,
@@ -67,7 +77,8 @@ $$;
 -- ---------------------------------------------------------------------
 alter table public.reports
   add column categories text[],
-  add column danger boolean not null default false;
+  add column danger boolean not null default false,
+  add column deadly boolean not null default false;
 
 update public.reports set categories = array[category] where categories is null;
 
@@ -111,6 +122,7 @@ begin
   end if;
   new.category := new.categories[1];
   new.danger := new.categories && public.cv_danger();
+  new.deadly := new.categories && public.cv_deadly();
 
   -- Doppelt: offene oder markierte Meldung im Umkreis von 10 m in den letzten 24 h.
   -- Vorfilter als Rechteck (etwas größer), dann echter Abstand (1° Breite ≈ 111,32 km).
@@ -156,10 +168,10 @@ $$;
 --    category bleibt beim Eintragen erlaubt (ältere Seitenstände), wird aber vom Trigger überschrieben.
 --    danger darf niemand setzen (keine Spaltenrechte; der Trigger setzt es ohnehin).
 -- ---------------------------------------------------------------------
-grant select (categories, danger) on public.reports to anon, authenticated;
+grant select (categories, danger, deadly) on public.reports to anon, authenticated;
 grant insert (categories) on public.reports to authenticated;
 
 revoke execute on function public.on_report_insert(), public.cv_norm_categories(text[], boolean)
   from public, anon, authenticated;
 -- cv_categories()/cv_danger() verraten nur die feste Liste; dürfen alle (die Prüfregel braucht sie)
-grant execute on function public.cv_categories(), public.cv_danger() to anon, authenticated;
+grant execute on function public.cv_categories(), public.cv_danger(), public.cv_deadly() to anon, authenticated;

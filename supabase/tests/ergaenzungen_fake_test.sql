@@ -11,7 +11,7 @@ declare
   b uuid := gen_random_uuid();   -- zweiter Fake-Hinweis
   c uuid := gen_random_uuid();   -- Tagesgrenzen
   km text; ka text; kb text; kc text;
-  rep_r uuid; rep_p uuid; rep_q uuid; rep_cl uuid; x uuid;
+  rep_r uuid; rep_p uuid; rep_q uuid; rep_cl uuid; rep_n uuid; x uuid;
   res json; t text;
   photos uuid[] := '{}';
   bad text := '';
@@ -34,7 +34,10 @@ begin
   insert into storage.objects (bucket_id, name, owner_id) values
     ('photos', km || '/meldung_p.jpg', m::text),
     ('photos', ka || '/ergaenzung_1.jpg', a::text),
-    ('photos', kb || '/fremd.jpg', b::text);
+    ('photos', kb || '/fremd.jpg', b::text),
+    ('photos', kb || '/zweit.jpg', b::text),
+    ('photos', kb || '/nachher.jpg', b::text),
+    ('photos', kb || '/reserviert.jpg', b::text);
   for i in 1..11 loop
     insert into storage.objects (bucket_id, name, owner_id) values ('photos', km || '/serie_' || i || '.jpg', m::text);
   end loop;
@@ -45,22 +48,23 @@ begin
     values (lat0 + 0.001, lng0, array['kippen'], km || '/meldung_p.jpg', m) returning id into rep_p;
   insert into reports (lat, lng, categories, reporter_id) values (lat0 + 0.002, lng0, array['glas'], m) returning id into rep_cl;
   update reports set status = 'cleaned', cleaned_at = now() where id = rep_cl;
+  insert into reports (lat, lng, categories, reporter_id) values (lat0 + 0.0025, lng0, array['glas'], m) returning id into rep_n;   -- bleibt ohne Foto
 
   -- ===== 1. Ergänzen nur mit Konto =====
   perform set_config('request.jwt.claims', '', true);
   begin
-    perform add_to_report(rep_r, array['spritzen']);
+    perform add_to_report(rep_r, array['lebensgefahr']);
     bad := bad || E'\n  1: ohne Konto ergänzt';
   exception when others then if sqlerrm <> 'login' then bad := bad || E'\n  1: falscher Fehler ' || sqlerrm; end if; end;
   set local role anon;
   begin
-    perform add_to_report(rep_r, array['spritzen']);
+    perform add_to_report(rep_r, array['lebensgefahr']);
     bad := bad || E'\n  1b: anon darf add_to_report aufrufen';
   exception when insufficient_privilege then null;
     when others then bad := bad || E'\n  1b: falscher Fehler ' || sqlerrm;
   end;
   begin
-    insert into report_additions (report_id, categories) values (rep_r, array['spritzen']);
+    insert into report_additions (report_id, categories) values (rep_r, array['lebensgefahr']);
     bad := bad || E'\n  1c: anon darf direkt eintragen';
   exception when insufficient_privilege then null;
     when others then bad := bad || E'\n  1c: falscher Fehler ' || sqlerrm;
@@ -69,21 +73,32 @@ begin
   perform set_config('request.jwt.claims', jwt_a, true);
   set local role authenticated;
   begin
-    insert into report_additions (report_id, user_id, categories) values (rep_r, a, array['spritzen']);
+    insert into report_additions (report_id, user_id, categories) values (rep_r, a, array['lebensgefahr']);
     bad := bad || E'\n  1d: Konto darf direkt eintragen (ohne Prüfungen)';
   exception when insufficient_privilege then null;
     when others then bad := bad || E'\n  1d: falscher Fehler ' || sqlerrm;
   end;
 
-  -- ===== 2. Ergänzen mit Konto: Gefahr macht den Pin gelb, nichts wird überschrieben =====
-  res := add_to_report(rep_r, array['spritzen', 'plastik'], '  Liegt seit Minuten da  ', ka || '/ergaenzung_1.jpg');
+  -- ===== 2. Ergänzen mit Konto: Gefahr/Lebensgefahr übernommen, nichts wird überschrieben =====
+  res := add_to_report(rep_r, array['lebensgefahr', 'plastik'], '  Liegt seit Minuten da  ', ka || '/ergaenzung_1.jpg');
   reset role;
   if (res->>'danger')::boolean is not true or not (select danger from reports where id = rep_r) then
     bad := bad || E'\n  2: Gefahr aus Ergänzung nicht übernommen';
   end if;
   if (select categories from reports where id = rep_r) <> array['plastik'] then bad := bad || E'\n  2: Kategorien der Meldung überschrieben'; end if;
   if (select note from report_additions where id = (res->>'id')::uuid) <> 'Liegt seit Minuten da' then bad := bad || E'\n  2: Text nicht getrimmt/gespeichert'; end if;
-  if (select categories from report_additions where id = (res->>'id')::uuid) <> array['plastik', 'spritzen'] then bad := bad || E'\n  2: Kategorien der Ergänzung'; end if;
+  if (select categories from report_additions where id = (res->>'id')::uuid) <> array['plastik', 'lebensgefahr'] then bad := bad || E'\n  2: Kategorien der Ergänzung'; end if;
+  if (res->>'deadly')::boolean is not true or not (select deadly from reports where id = rep_r) then
+    bad := bad || E'\n  2: Lebensgefahr aus Ergänzung nicht übernommen';
+  end if;
+  -- Meldung ohne Foto: das Ergänzungsfoto wird ihr Foto; ein weiteres ersetzt es nicht
+  if (select photo_path from reports where id = rep_r) is distinct from ka || '/ergaenzung_1.jpg'
+     or res->>'report_photo' is distinct from ka || '/ergaenzung_1.jpg' then
+    bad := bad || E'\n  2b: Ergänzungsfoto nicht als Foto der Meldung übernommen';
+  end if;
+  perform set_config('request.jwt.claims', jwt_b, true);
+  perform add_to_report(rep_r, '{}', null, kb || '/zweit.jpg');
+  if (select photo_path from reports where id = rep_r) <> ka || '/ergaenzung_1.jpg' then bad := bad || E'\n  2c: Foto der Meldung überschrieben'; end if;
   if (select user_id from report_additions where id = (res->>'id')::uuid) <> a then bad := bad || E'\n  2: Konto nicht gespeichert'; end if;
 
   -- ===== 3. Ablehnungen =====
@@ -118,7 +133,7 @@ begin
   -- ===== 5. Lesen: ohne Konto sichtbar, aber nie das Konto =====
   perform set_config('request.jwt.claims', '', true);
   set local role anon;
-  if (select count(*) from report_additions where report_id = rep_r) <> 21 then bad := bad || E'\n  5: Ergänzungen nicht lesbar'; end if;
+  if (select count(*) from report_additions where report_id = rep_r) <> 22 then bad := bad || E'\n  5: Ergänzungen nicht lesbar'; end if;
   begin
     perform user_id from report_additions limit 1;
     bad := bad || E'\n  5: user_id öffentlich lesbar';
@@ -155,7 +170,7 @@ begin
     bad := bad || E'\n  7d: doppelter Hinweis angenommen';
   exception when others then if sqlerrm <> 'already' then bad := bad || E'\n  7d: falscher Fehler ' || sqlerrm; end if; end;
   begin
-    perform flag_fake(rep_r);
+    perform flag_fake(rep_n);
     bad := bad || E'\n  7e: Meldung ohne Foto über flag_fake';
   exception when others then if sqlerrm <> 'no_photo' then bad := bad || E'\n  7e: falscher Fehler ' || sqlerrm; end if; end;
   -- Nachher-Foto-Abhaken bleibt möglich, solange sie sichtbar ist; Fake über cleanups weiterhin nicht
@@ -197,10 +212,45 @@ begin
     bad := bad || E'\n  9: 11. Fake-Hinweis angenommen';
   exception when others then if sqlerrm <> 'limit_nofoto' then bad := bad || E'\n  9: falscher Fehler ' || sqlerrm; end if; end;
   begin
-    insert into cleanups (report_id, user_id, kind, disposal) values (rep_r, c, 'ohne_foto', 'tuete');
+    insert into cleanups (report_id, user_id, kind, disposal) values (rep_n, c, 'ohne_foto', 'tuete');
     bad := bad || E'\n  9b: ohne Foto trotz 10 Fake-Hinweisen';
   exception when others then if sqlerrm <> 'limit_nofoto' then bad := bad || E'\n  9b: falscher Fehler ' || sqlerrm; end if; end;
   perform set_config('request.jwt.claims', '', true);
+
+  -- ===== 9c. Für eine fremde Route reserviert: Ergänzung ja, aber ihr Foto wird nicht Meldefoto =====
+  insert into reservations (report_id, user_id, expires_at) values (rep_n, c, now() + interval '1 hour');
+  perform set_config('request.jwt.claims', jwt_b, true);
+  perform add_to_report(rep_n, '{}', null, kb || '/reserviert.jpg');
+  perform set_config('request.jwt.claims', '', true);
+  if (select photo_path from reports where id = rep_n) is not null then
+    bad := bad || E'\n  9c: Ergänzungsfoto wurde trotz fremder Reservierung Meldefoto';
+  end if;
+  if not exists (select 1 from report_additions where report_id = rep_n and photo_path = kb || '/reserviert.jpg') then
+    bad := bad || E'\n  9c: Ergänzung an reservierter Stelle fehlt';
+  end if;
+
+  -- ===== 10. Ergänzungsfoto zählt wie ein Meldefoto (Entscheidung Simon 06.12.2026) =====
+  -- Fake braucht jetzt zwei Konten, ohne Foto abhaken geht nicht mehr …
+  begin
+    insert into cleanups (report_id, user_id, kind) values (rep_r, b, 'fake');
+    bad := bad || E'\n  10: Fake über cleanups trotz Ergänzungsfoto';
+  exception when others then if sqlerrm <> 'needs_photo' then bad := bad || E'\n  10: falscher Fehler ' || sqlerrm; end if; end;
+  begin
+    insert into cleanups (report_id, user_id, kind, disposal) values (rep_r, b, 'ohne_foto', 'tuete');
+    bad := bad || E'\n  10b: ohne Foto abgehakt trotz Ergänzungsfoto';
+  exception when others then if sqlerrm <> 'needs_photo' then bad := bad || E'\n  10b: falscher Fehler ' || sqlerrm; end if; end;
+  perform set_config('request.jwt.claims', jwt_b, true);
+  if flag_fake(rep_r) <> 'noted' or (select status from reports where id = rep_r) <> 'open' then
+    bad := bad || E'\n  10c: ein Fake-Hinweis blendet Meldung mit Ergänzungsfoto aus';
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+  -- … und Abhaken geht mit nur einem Nachher-Foto (Ergänzungsfoto = Vorher)
+  insert into cleanups (report_id, user_id, kind, disposal, after_photo_path)
+  values (rep_r, b, 'nachher', 'tuete', kb || '/nachher.jpg') returning id into x;
+  if (select before_photo_path from cleanups where id = x) is distinct from ka || '/ergaenzung_1.jpg'
+     or (select status from reports where id = rep_r) <> 'cleaned' then
+    bad := bad || E'\n  10d: Abhaken mit Nachher-Foto nach Ergänzungsfoto';
+  end if;
 
   if bad <> '' then
     raise exception 'ergaenzungen_fake test failed:%', bad;

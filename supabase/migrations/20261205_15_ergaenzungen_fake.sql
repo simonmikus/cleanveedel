@@ -3,7 +3,11 @@
 -- A. Meldung erweitern („Hier liegt noch mehr“), nur mit Konto
 --   * Bei offenen und markierten Meldungen (auch Gefahr). Kategorien/Gefahren hinzufügen, Zusatztext,
 --     ein weiteres Foto. Nichts wird überschrieben: jede Ergänzung ist eine eigene Zeile in report_additions.
---     Einzige Änderung an der Meldung selbst: Wird eine Gefahr ergänzt, wird reports.danger = true (Pin gelb).
+--     Änderungen an der Meldung selbst: Wird eine Gefahr ergänzt, wird reports.danger = true (bei Lebensgefahr
+--     auch reports.deadly). Hat die Meldung noch kein Foto, wird das Foto der Ergänzung ihr Foto
+--     (reports.photo_path, Entscheidung Simon 06.12.2026): Die Stelle lässt sich dann mit nur einem Nachher-Foto
+--     abhaken (das Ergänzungsfoto ist das Vorher-Foto), und „Fake“ braucht zwei Konten. Das Foto bleibt auch
+--     in der Ergänzung eingetragen; die Seite zeigt es nur einmal.
 --   * Wortfilter gilt für den Text. Höchstens 20 Ergänzungen pro Konto in 24 Stunden. Keine Punkte.
 --   * Öffentlich lesbar: Kategorien, Text, Foto, Zeitpunkt – nie das Konto. Das Konto (user_id) wird nur für
 --     die Tagesgrenze gebraucht und nach 2 Tagen von purge_old_data() gelöscht (Migration _16).
@@ -121,7 +125,7 @@ declare
   cats text[];
   txt  text := nullif(trim(coalesce(p_note, '')), '');
   a    public.report_additions;
-  dng  boolean;
+  r    record;
 begin
   if uid is null then
     raise exception 'login';
@@ -156,13 +160,20 @@ begin
   values (p_report, uid, cats, txt, p_photo)
   returning * into a;
 
-  update public.reports set danger = true
-  where id = p_report and not danger and cats && public.cv_danger()
-  returning true into dng;
+  update public.reports
+  set danger     = danger or cats && public.cv_danger(),
+      deadly     = deadly or cats && public.cv_deadly(),
+      -- Nicht, solange ein anderes Konto die Stelle für eine Route reserviert hat: Die Route hat sie als
+      -- „ohne Foto“ geplant und könnte sie sonst nicht mehr abhaken (needs_photo). Die Ergänzung bleibt.
+      photo_path = case when exists (select 1 from public.reservations v
+                                     where v.report_id = p_report and v.user_id <> uid and v.expires_at > now())
+                        then photo_path else coalesce(photo_path, p_photo) end
+  where id = p_report
+  returning danger, deadly, photo_path into r;
 
   return json_build_object('id', a.id, 'report_id', a.report_id, 'categories', a.categories,
                            'note', a.note, 'photo_path', a.photo_path, 'created_at', a.created_at,
-                           'danger', coalesce(dng, (select danger from public.reports where id = p_report)));
+                           'danger', r.danger, 'deadly', r.deadly, 'report_photo', r.photo_path);
 end;
 $$;
 
