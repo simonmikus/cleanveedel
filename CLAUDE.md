@@ -26,20 +26,26 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
   + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen/Logo liefert Simon nach.
 * Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
-  Gefahr gelb mit schwarzem „⚠“ (Entscheidung 04.12.2026, Farbe Vorschlag): Vorrang vor „offen“ (markiert bleibt grau),
-  zählt in Legende, Heatmap und Knopf „offen“ wie offene Stellen.
+  Gefahr rot-gelb gestreift mit „!“ im weißen Kreis, Lebensgefahr (Giftköder, Sturmschäden u. Ä.) zusätzlich mit
+  schwarzem Totenkopf (SVG, kein Emoji) (Entscheidung 06.12.2026, ersetzt „gelb mit ⚠“): Vorrang vor „offen“
+  (markiert bleibt grau), zählt in Legende, Heatmap und Knopf „offen“ wie offene Stellen.
 * Rangliste nur für Veedel, nie für Personen. Jahres-Ehrung nur mit Haken im Profil (Standard aus).
 * Melden ohne Konto, nur über die Edge Function `submit-report` (prüft Turnstile, Köln-Grenzen, Duplikate in 10 m / 24 h,
   geändert 04.12.2026, damit beide Straßenseiten gemeldet werden können; echter Abstand, Fehler nennt die vorhandene
   Meldung → Knopf „Meldung erweitern“). Im Pilot keine Fotos bei Meldungen ohne Konto.
 * Kategorien (Entscheidung 04.12.2026, Migration `20261205_14`): mehrere pro Meldung als Schnellknöpfe (`reports.categories`,
-  feste Liste `cv_categories()`), Text bleibt optional. Müll: Kippen, Plastik, Papier/Pappe, Flaschen/Dosen, Glas, Sperrmüll,
-  Sonstiges; Gefahr (vor allem für Tiere): Scherben, Metallsplitter, Spritzen, Sonstige Gefahr (Liste noch von Simon
-  freizugeben). `reports.danger` setzt nur die DB. Alte Meldungen: `categories = {category}`; `kleinmuell` bleibt nur für alte
+  feste Liste `cv_categories()`), Text bleibt optional. Kippen, Plastik, Papier/Pappe, Flaschen/Dosen, Glas, Sperrmüll,
+  Sonstiges, Scherben, Gefahr (Scherben und Gefahr: Entscheidung 06.12.2026), dazu eigener Knopf „Giftköder /
+  Lebensgefahr“ (Wert `lebensgefahr`, Totenkopf). `reports.danger` (Scherben, Gefahr, Lebensgefahr) und `reports.deadly`
+  (Lebensgefahr) setzt nur die DB. Alte Meldungen: `categories = {category}`; `kleinmuell` bleibt nur für alte
   Meldungen. `category` bleibt als Hauptkategorie (erster Eintrag) für Team-Routen und ältere Seitenstände.
 * Meldung erweitern (Entscheidung 04.12.2026, Migration `_15`): „Hier liegt noch mehr“ bei offenen/markierten Meldungen, nur mit
   Konto, nur über `add_to_report()`. Kategorien/Gefahren, Text, ein Foto; nichts wird überschrieben (Tabelle `report_additions`),
-  einzig `danger` wird gesetzt. Wortfilter, max. 20/Tag pro Konto, keine Punkte. Konto nach 2 Tagen gelöscht.
+  einzig `danger`/`deadly` werden gesetzt. Wortfilter, max. 20/Tag pro Konto, keine Punkte. Konto nach 2 Tagen gelöscht.
+  Ergänzung mit Foto bei Meldung ohne Foto (Entscheidung 06.12.2026): das Foto wird `reports.photo_path`, die Stelle
+  gilt als „mit Foto“ (Abhaken nur mit Nachher-Foto, Fake braucht zwei Konten, Kamera-Symbol). Nicht, solange ein
+  anderes Konto die Stelle für eine Route reserviert hat. Bekanntes Risiko (belassen): Ein Konto kann eine Fake-Meldung
+  ohne Foto durch ein eigenes Ergänzungsfoto „schützen“, Ausblenden braucht dann zwei Konten.
 * Zurückstufen (Entscheidung 04.12.2026, Migration `_16`): „Hier ist nicht sauber“ bei grünen Stellen, mit Konto, Pflicht-Foto,
   Text optional, nur über `dispute_cleanup()`, max. 10/Tag. Erst das zweite Konto stuft zurück; wer abgehakt hat (Team-Route:
   alle Teilnehmenden) und wer gemeldet hat, zählt nicht. Dann `cleanups.demoted_at`, Meldung wieder offen, Punkte abgezogen
