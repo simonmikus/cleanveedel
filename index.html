@@ -1849,7 +1849,7 @@ $("contact").addEventListener("submit", async (e) => {
   btn.disabled = true;
   try {
     const { status, data } = await callFunction({
-      type: "message", token: tsToken.contact, email, body: text,
+      type: "message", token: tsToken.contact, email, body: text, lang,
       name: $("kName").value.trim() || null,
       topics: [...$("topics").querySelectorAll("input:checked")].map((i) => i.value)
     });
