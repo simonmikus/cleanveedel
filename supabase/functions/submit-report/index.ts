@@ -19,7 +19,7 @@ const ALLOWED_HOSTS = ["cleanveedel.de", "www.cleanveedel.de", "simonmikus.githu
 // Feste Liste wie public.cv_categories() (Migration 20261205_14). Müll, dann Gefahr.
 const CATEGORIES = [
   "kippen", "plastik", "papier", "flaschen", "glas", "sperrmuell", "sonstiges",
-  "scherben", "metall", "spritzen", "gefahr",
+  "scherben", "gefahr", "lebensgefahr",
 ];
 // Nur für ältere Seitenstände, die noch eine einzelne alte Kategorie schicken
 const LEGACY = ["kleinmuell"];
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
     const { data, error } = await db
       .from("reports")
       .insert(row)
-      .select("id, lat, lng, category, categories, danger, description, photo_path, status, mark_count, stadtteil, created_at, cleaned_at")
+      .select("id, lat, lng, category, categories, danger, deadly, description, photo_path, status, mark_count, stadtteil, created_at, cleaned_at")
       .single();
     if (error) {
       if (error.message.includes("duplicate")) {
