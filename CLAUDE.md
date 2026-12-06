@@ -98,6 +98,7 @@ Aktiv = mindestens eine bestätigte Beseitigung im Monat.
 
 service\_role/secret key von Supabase, Turnstile Secret Key, `.env`-Dateien.
 Der Turnstile Secret Key liegt nur als Edge-Function-Secret `TURNSTILE\_SECRET` in Supabase.
+Ebenso der Resend-Schlüssel für Kontaktmails: nur als Secret `RESEND\_API\_KEY` in Supabase.
 Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu erzeugen.
 
 ## Dateien
@@ -122,7 +123,10 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   NOCH NICHT ausgeführt. Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` (nach allen drei).
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
 Bereits in Supabase ausgeführt (27.11.2026). Änderungen ab jetzt als neue Migrationsdatei, nie das alte Skript erneut ausführen.
-* `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus.
+* `supabase/functions/submit-report/index.ts` – Edge Function, deployt, „Verify JWT“ aus. Verschickt bei Kontaktnachrichten
+  Mails über Resend (Benachrichtigung an kontakt@, Bestätigung an Absender, max. 1/Adresse/Stunde). Das Repo ist
+  maßgeblich: Vor jedem Deploy die live laufende Fassung mit dem Repo vergleichen (06.12.2026 fehlte der Mailversand
+  im Repo, war nur im Dashboard). Änderungen im Dashboard immer ins Repo nachziehen.
 
 ## Stand (28.11.2026)
 
