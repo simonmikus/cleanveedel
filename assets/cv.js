@@ -44,24 +44,28 @@ const CV = (() => {
     return data;
   }
 
-  async function signUp(email, password, name) {
-    const data = await authCall("signup", { email, password, data: { display_name: name } });
+  // Turnstile für Supabase Auth (Anmelden, Registrieren, Passwort vergessen): Supabase prüft das
+  // Token selbst bei Cloudflare. Jedes Token gilt nur einmal.
+  const captcha = (tok) => ({ gotrue_meta_security: { captcha_token: tok || "" } });
+
+  async function signUp(email, password, name, tsToken) {
+    const data = await authCall("signup", { email, password, data: { display_name: name }, ...captcha(tsToken) });
     if (!data.access_token) { const e = new Error("confirm"); e.code = "confirm"; throw e; }
     saveSession(data);
   }
 
-  async function signIn(email, password) {
-    saveSession(await authCall("token?grant_type=password", { email, password }));
+  async function signIn(email, password, tsToken) {
+    saveSession(await authCall("token?grant_type=password", { email, password, ...captcha(tsToken) }));
   }
 
   // Passwort vergessen: Supabase schickt eine Mail mit Link zurück auf diese Seite.
   // Antwortet immer gleich, egal ob es ein Konto gibt (verrät keine Adressen).
-  async function recover(email) {
+  async function recover(email, tsToken) {
     const back = location.origin + location.pathname;
     const res = await fetch(CFG.url + "/auth/v1/recover?redirect_to=" + encodeURIComponent(back), {
       method: "POST",
       headers: { apikey: CFG.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ email })
+      body: JSON.stringify({ email, ...captcha(tsToken) })
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
