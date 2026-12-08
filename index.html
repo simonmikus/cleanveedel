@@ -858,6 +858,7 @@
     <label class="field" id="aPassRow"><span id="aPassL" data-i18n="aPass"></span><input id="aPass" name="password" type="password" minlength="8" autocomplete="current-password" passwordrules="minlength: 8;" required></label>
     <p class="note" id="aPassHint" aria-live="polite" hidden></p>
     <button type="button" class="linkbtn" id="aForgot" data-i18n="aForgot"></button>
+    <div id="ts4" class="ts-box"></div>
     <p class="msg" id="aMsg" role="status"></p>
     <button type="submit" class="btn red" id="aSubmit"></button>
     <button type="button" class="linkbtn" id="aBack" data-i18n="aBack" hidden></button>
@@ -865,7 +866,7 @@
   </form>
 </dialog>
 
-<script src="assets/cv.js?v=20261206b"></script>
+<script src="assets/cv.js?v=20261206c"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -1548,6 +1549,7 @@ function setAuthMode(mode, keepMsg) {   // keepMsg: nur Sprache gewechselt, Hinw
   $("aPassL").textContent = t(mode === "newpass" ? "aNewPass" : "aPass");
   $("aSubmit").textContent = t({ login: "aGo", register: "aGoReg", forgot: "aSendLink", newpass: "aSetPass" }[mode]);
   $("aPass").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
+  $("ts4").hidden = mode === "newpass";   // neues Passwort setzen braucht kein Turnstile (Sitzung aus dem Link)
   if (!keepMsg) { $("aMsg").textContent = ""; $("aMsg").className = "msg"; }
   passHint();
 }
@@ -1559,10 +1561,13 @@ function passHint() {
   h.style.color = n >= 8 ? "var(--green)" : "";
 }
 $("aPass").addEventListener("input", passHint);
-function openAuth() {
-  setAuthMode("login");
+// Anmelden, Registrieren und „Passwort vergessen“ prüft Supabase Auth mit Turnstile
+function showAuth(mode) {
+  setAuthMode(mode);
   $("authDlg").showModal();
+  if (mode !== "newpass") renderTurnstile("auth", "#ts4");
 }
+function openAuth() { showAuth("login"); }
 $("aTabLogin").addEventListener("click", () => setAuthMode("login"));
 $("aTabReg").addEventListener("click", () => setAuthMode("register"));
 $("aForgot").addEventListener("click", () => { setAuthMode("forgot"); $("aMail").focus(); });
@@ -1578,10 +1583,17 @@ $("authForm").addEventListener("submit", async (e) => {
   if (authMode === "register" && (name.length < 2 || name.length > 30)) { msg.textContent = t("aName2"); msg.className = "msg err"; return; }
   if ((authMode === "register" || authMode === "newpass") && pass.length < 8) { msg.textContent = t("aWeak"); msg.className = "msg err"; return; }
   if (authMode === "forgot" && !/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = t("aMailBad"); msg.className = "msg err"; return; }
+  const needTs = authMode !== "newpass";
+  const tsTok = tsToken.auth;
+  if (needTs && !tsTok) {
+    // Widget noch nicht da (Skript lädt langsam oder Fenster vor dem Laden geöffnet): jetzt zeigen
+    if (ts.auth === undefined) renderTurnstile("auth", "#ts4");
+    msg.textContent = t("noCaptcha"); msg.className = "msg err"; return;
+  }
   $("aSubmit").disabled = true;
   try {
     if (authMode === "forgot") {
-      await CV.recover(email);
+      await CV.recover(email, tsTok);
       msg.textContent = t("aLinkSent");
       msg.className = "msg ok";
       return;
@@ -1593,14 +1605,15 @@ $("authForm").addEventListener("submit", async (e) => {
       toast(t("aPassSaved"));
       return;
     }
-    if (authMode === "login") await CV.signIn(email, pass);
-    else await CV.signUp(email, pass, name);
+    if (authMode === "login") await CV.signIn(email, pass, tsTok);
+    else await CV.signUp(email, pass, name, tsTok);
     $("authDlg").close();
     $("authForm").reset();
     toast(t("aHello"));
   } catch (err) {
     const c = (err.code || "") + " " + err.message;
     msg.textContent = /rate_limit|429/i.test(c) ? t("aTooMany")
+      : /captcha/i.test(c) ? t("captcha")
       : authMode === "newpass" && /401|403|bad_jwt|session|expired/i.test(c) ? t("aLinkBad")
       : /same_password/i.test(c) ? t("aSamePass")
       : /invalid_credentials|Invalid login/i.test(c) ? t("aWrong")
@@ -1609,13 +1622,14 @@ $("authForm").addEventListener("submit", async (e) => {
     msg.className = "msg err";
   } finally {
     $("aSubmit").disabled = false;
+    if (needTs && $("authDlg").open) resetTurnstile("auth");   // Token gilt nur einmal, auch nach einem Fehler
   }
 });
 window.addEventListener("cv-auth", loadMe);
 // Link aus der Mail „Passwort zurücksetzen“: neues Passwort festlegen lassen
 CV.consumeAuthLink().then((kind) => {
-  if (kind === "recovery") { setAuthMode("newpass"); $("authDlg").showModal(); $("aPass").focus(); }
-  else if (kind === "error") { setAuthMode("forgot"); $("aMsg").textContent = t("aLinkBad"); $("aMsg").className = "msg err"; $("authDlg").showModal(); }
+  if (kind === "recovery") { showAuth("newpass"); $("aPass").focus(); }
+  else if (kind === "error") { showAuth("forgot"); $("aMsg").textContent = t("aLinkBad"); $("aMsg").className = "msg err"; }
 });
 
 // ---------- Seitenleiste / Fenster von unten ----------
