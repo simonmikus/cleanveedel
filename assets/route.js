@@ -46,7 +46,14 @@ Object.assign(T.de, {
   tmUntil: "läuft bis {time} Uhr", tmSpotDone: "✓ erledigt", tmSpotOpen: "offen",
   tmBad: "Dieser Link ist ungültig oder abgelaufen.", tmFull: "Diese Route ist voll (höchstens 20 Personen).",
   tmPointsNote: "Bei mehreren Personen teilt die Datenbank die Punkte beim Abschluss auf alle mit Konto auf.",
-  tmHide: "Route ausblenden", tmKept: "Die Team-Route bleibt auf der Karte. Mit dem Routensymbol öffnest du sie wieder."
+  tmHide: "Route ausblenden", tmKept: "Die Team-Route bleibt auf der Karte. Mit dem Routensymbol öffnest du sie wieder.",
+  rtPts: "Diese Route bringt bis zu {x} Punkte.", rtPts1: "Diese Route bringt bis zu 1 Punkt.",
+  rtPtsNote: "Rechnet die Datenbank. Stellen ohne Meldefoto zählen hier 0 (dort gibt es Punkte nur mit eigenem Vorher-Nachher-Foto), eigene Meldungen auch. Weniger kann es durch die Paar-Regel werden; bei Team-Routen wird geteilt.",
+  rtStart: "Start: {s}", rtStartLoc: "die Stelle am nächsten an deinem Standort", rtStartMid: "die Stelle am nächsten an der Kreismitte",
+  rtHereStart: "Hier starten", rtReordered: "Neuer Start. Die Reihenfolge ist neu berechnet.",
+  rtBarN: "{n} Stellen",
+  rtShown: "Route wieder auf der Karte.", rtHidden: "Route ausgeblendet. Mit dem Routensymbol blendest du sie wieder ein.",
+  tmOrderNote: "Teilnehmende sehen die Reihenfolge, mit der die Route gespeichert wurde."
 });
 Object.assign(T.en, {
   rtBtn: "Route", rtPlanT: "Plan a route", rtWalkT: "Route",
@@ -87,7 +94,14 @@ Object.assign(T.en, {
   tmUntil: "running until {time}", tmSpotDone: "✓ done", tmSpotOpen: "open",
   tmBad: "This link is invalid or has expired.", tmFull: "This route is full (20 people at most).",
   tmPointsNote: "With several people, the database splits the points among everyone with an account when the route is finished.",
-  tmHide: "Hide route", tmKept: "The team route stays on the map. Tap the route icon to open it again."
+  tmHide: "Hide route", tmKept: "The team route stays on the map. Tap the route icon to open it again.",
+  rtPts: "This route can bring up to {x} points.", rtPts1: "This route can bring up to 1 point.",
+  rtPtsNote: "Calculated by the database. Spots without a report photo count as 0 here (there you only get points with your own before and after photo), and so do your own reports. It can be fewer because of the pair rule; team routes are shared.",
+  rtStart: "Start: {s}", rtStartLoc: "the spot closest to your location", rtStartMid: "the spot closest to the centre of the circle",
+  rtHereStart: "Start here", rtReordered: "New start. The order has been recalculated.",
+  rtBarN: "{n} spots",
+  rtShown: "Route back on the map.", rtHidden: "Route hidden. Tap the route icon to show it again.",
+  tmOrderNote: "Participants see the order in which the route was saved."
 });
 
 const ROUTE_MAX = 20, NOPHOTO_MAX = 10;
@@ -141,6 +155,9 @@ let watchId = null, meLL = null;
 let rtUrls = [];     // Vorschaubilder (Object-URLs) zum Freigeben
 let myReserved = new Set();   // eigene Reservierungen (auch von einem anderen Gerät)
 let finishing = false;        // Abschluss läuft (gegen doppeltes Antippen)
+let routeShown = true;        // Routensymbol als Schalter: Route (auch Team-Route) auf der Karte an/aus
+let planMin = false;          // Handy: Planung als schmale Leiste unten, Karte frei
+let pts = { key: null, val: null, timer: null };   // „bis zu X Punkte“ (rechnet die Datenbank)
 
 // ---------- Rechnen ----------
 // Abstand in Metern (für ein paar Kilometer genau genug)
@@ -179,6 +196,20 @@ function pathLength(start, list) {
   let m = 0, cur = start;
   for (const p of list) { m += dist(cur, p); cur = p; }
   return m;
+}
+// Startpunkt: die Stelle am nächsten am eigenen Standort, ohne Standort die am nächsten an der Kreismitte
+function pickStart(list, ref) {
+  let best = null;
+  for (const r of list) if (!best || dist(ref, r) < dist(ref, best)) best = r;
+  return best;
+}
+// Reihenfolge ab einer Stelle: sie zuerst, dann wie bisher (Luftlinie, nächste Stelle, 2-opt)
+function orderFrom(start, list) {
+  return start ? [start, ...orderRoute(start, list.filter((r) => r !== start))] : [];
+}
+function planStart(sel) {
+  const loc = plan.loc || (meLL && inKoeln(meLL) ? meLL : null);
+  return { spot: pickStart(sel, loc || plan.center), byLoc: !!loc };
 }
 const km = (m) => (m / 1000).toLocaleString(lang === "de" ? "de-DE" : "en-GB", { maximumFractionDigits: 1 });
 const fmtM = (m) => (m < 1000 ? Math.round(m / 10) * 10 + " m" : km(m) + " km");
@@ -231,17 +262,19 @@ function objUrl(blob) { const u = URL.createObjectURL(blob); rtUrls.push(u); ret
 function drawRoute() {
   routeLayer.clearLayers();
   planCircle = null;
+  syncRouteUi();
   map.options.zoomSnap = plan ? 0 : 1;   // beim Planen stufenlos zoomen (genaue Meterstufen)
   if (plan) {
     planCircle = L.circle(plan.center, { radius: plan.radius, color: "#C8102E", weight: 1.5, fillOpacity: 0.04, interactive: false });
     routeLayer.addLayer(planCircle);
+    const st = planStart([...plan.sel].map((id) => reports.find((r) => r.id === id)).filter(Boolean)).spot;
     for (const r of reports) {
       if (!canClean(r) || dist(plan.center, r) > plan.radius * 1.6) continue;
-      const on = plan.sel.has(r.id), taken = reservedByOther(r.id);
+      const on = plan.sel.has(r.id), taken = reservedByOther(r.id), first = st && st.id === r.id;
       routeLayer.addLayer(L.marker([r.lat, r.lng], {
         keyboard: false, zIndexOffset: on ? 900 : 800,
         icon: L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12],
-          html: '<span class="rmk ' + (on ? "on" : taken ? "taken" : "off") + '">' + (on ? "✓" : taken ? "🔒" : "+") + "</span>" })
+          html: '<span class="rmk ' + (on ? "on" : taken ? "taken" : "off") + (first ? " cur" : "") + '">' + (first ? "1" : on ? "✓" : taken ? "🔒" : "+") + "</span>" })
       }).on("click", () => routePick(r)));
     }
   } else if (route) {
@@ -275,7 +308,7 @@ function routePick(r) {
     drawRoute(); renderRoute();
     return true;
   }
-  if (route && route.spots[r.id]) {
+  if (route && routeShown && route.spots[r.id]) {
     route.cur = route.ids.indexOf(r.id);
     persist(); drawRoute(); openRoute();
     return true;
@@ -313,6 +346,8 @@ async function startPlan() {
   results = null;
   plan = { center: map.getCenter(), loc: null, radius: RADIUS_START, sel: new Set(), removed: new Set() };
   routeMode = "plan";
+  routeShown = true;
+  planMin = isMobile();             // Handy: gleich als Leiste, die ganze Karte ist frei für den Umkreis
   openRoute();                      // erst das Fenster: am Handy bestimmt es den sichtbaren Kartenteil
   drawRoute();
   zoomToRadius(RADIUS_START);
@@ -414,8 +449,7 @@ function suggest() {
 async function saveRoute(btn) {
   const objs = [...plan.sel].map((id) => reports.find((r) => r.id === id)).filter(Boolean);
   if (!objs.length) { setMsg("rtMsg", t("rtEmpty"), "err"); return; }
-  const start = { lat: plan.center.lat, lng: plan.center.lng };
-  const ordered = orderRoute(start, objs);
+  const ordered = orderFrom(planStart(objs).spot, objs);
   btn.disabled = true;
   let rows, team;
   try {
@@ -431,6 +465,7 @@ async function saveRoute(btn) {
   const keep = ordered.filter((r) => got.has(r.id));
   if (!keep.length) { btn.disabled = false; await loadReservations(); suggest(); setMsg("rtMsg", t("rtNone"), "err"); return; }
   if (keep.length < ordered.length) toast(tr("rtTaken", { n: ordered.length - keep.length }));
+  const start = { lat: keep[0].lat, lng: keep[0].lng };   // Linie beginnt an Stelle 1
   route = {
     v: 1, user: CV.user.id, start, cur: 0, lastDisp: null,
     teamId: team.route_id || null, token: team.token || null, members: 1,
@@ -441,8 +476,9 @@ async function saveRoute(btn) {
       photo: r.photo_path || null, st: "todo", disp: null, before: null, after: null, res: null
     }]))
   };
-  plan = null;
+  plan = null; planMin = false;
   routeMode = "walk";
+  routeShown = true;
   await persist();
   await loadReservations();
   startWatch();
@@ -456,13 +492,14 @@ async function endRoute(release) {
     try { await CV.rpc("release_reservations"); } catch (e) { /* läuft ohnehin ab */ }
   }
   await routeDb.del();
-  route = null; plan = null; routeMode = null;
+  route = null; plan = null; planMin = false; routeMode = null;
+  routeShown = true;
   stopWatch();
   await loadReservations();
   drawRoute();
 }
 function cancelRoute() {
-  if (plan) { plan = null; routeMode = null; drawRoute(); closePanel(); return; }
+  if (plan) { plan = null; planMin = false; routeMode = null; drawRoute(); closePanel(); return; }
   if (!confirm(t("rtCancelQ"))) return;
   endRoute(true).then(closePanel);
 }
@@ -602,19 +639,28 @@ function renderRoute() {
   if (plan) {
     const sel = [...plan.sel].map((id) => reports.find((r) => r.id === id)).filter(Boolean);
     const withPhoto = sel.filter((r) => r.photo_path).length;
-    const len = pathLength(plan.center, orderRoute(plan.center, sel));
+    const ps = planStart(sel);
+    const ord = orderFrom(ps.spot, sel);
+    const len = ord.length ? pathLength(ord[0], ord.slice(1)) : 0;
     // Um den Standort, solange der Kreis noch dort liegt (10 m Spielraum); nach dem Verschieben um die Kartenmitte
     const atLoc = plan.loc && dist(plan.loc, plan.center) < 10;
-    kids.push(el("h2", { text: t("rtPlanT") }),
+    kids.push(el("button", { type: "button", className: "rtbar", "aria-expanded": "false",
+        on: { click: () => { planMin = false; drawRoute(); renderRoute(); } } },
+        el("span", { className: "rtbar-t" }, el("b", { text: t("rtPlanT") }),
+          el("span", { text: tr("rtRadius", { m: fmtM(plan.radius) }) + " · " + tr("rtBarN", { n: sel.length }) })),
+        el("span", { className: "rtbar-go", text: t("rtNext") })),
+      el("h2", { text: t("rtPlanT") }),
       el("p", { className: "dq", text: t(atLoc ? "rtAround" : plan.loc ? "rtAroundMoved" : "rtAroundMap") }),
       el("p", { className: "strong rtradius", text: tr("rtRadius", { m: fmtM(plan.radius) }) }),
       el("div", { className: "row rtradii" }, RADII.map((m) => {
         const on = Math.abs(plan.radius - m) <= m * 0.03;
         return el("button", { type: "button", className: "chipbtn " + (on ? "on" : "off"), text: fmtM(m), "aria-pressed": String(on),
-          on: { click: () => zoomToRadius(m) } });
+          on: { click: () => { zoomToRadius(m); collapsePlan(); } } });
       })),
       el("p", { className: "note", text: t("rtMoveHint") }),
       el("p", { className: "strong", text: tr("rtSum", { n: sel.length, k: withPhoto, km: km(len) }) }),
+      ps.spot ? el("p", { className: "rtstart", text: tr("rtStart", { s: spotName(ps.spot) }) + " (" + t(ps.byLoc ? "rtStartLoc" : "rtStartMid") + ")" }) : null,
+      ptsBox(sel.map((r) => r.id)),
       el("p", { className: "note", text: t("rtPick") }));
     if (sel.length - withPhoto > NOPHOTO_MAX) kids.push(el("p", { className: "note warn", text: t("rtNoPhotoWarn") }));
     kids.push(el("p", { className: "note", text: tr("rtUntil", { time: fmtTime(expectedUntil()) }) }), msg,
@@ -639,6 +685,7 @@ function renderRoute() {
   kids.push(el("p", { className: "note", text: tr("rtSpot", { i: route.cur + 1, n }) + (s.photo ? " · 📷 " + t("rtPhotoSpot") : "") }),
     el("h2", { text: title }));
   if (meLL) kids.push(el("p", { className: "meta", text: tr("rtDist", { m: fmtM(dist(meLL, s)) }) }));
+  if (route.cur !== 0) kids.push(el("button", { type: "button", className: "btn line", text: t("rtHereStart"), on: { click: () => setStartHere(route.cur) } }));
   if (s.description) kids.push(el("p", { text: s.description }));
   if (s.photo) kids.push(el("div", { className: "thumbs" }, el("img", { src: CV.photoUrl(s.photo), alt: "", loading: "lazy" })));
 
@@ -681,6 +728,7 @@ function renderRoute() {
         el("span", { className: p.st === "done" || p.st === "fake" ? "ok" : "", text: p.st === "todo" ? "" : t(p.st === "done" ? "rtStDone" : p.st === "fake" ? "rtStFake" : "rtStSkip") }));
     }))));
 
+  kids.push(ptsBox(route.ids.filter((x) => !route.spots[x].res && route.spots[x].st !== "fake")));
   if (route.token && valid) kids.push(teamBox());
   const ready = route.ids.filter((x) => ["done", "fake"].includes(route.spots[x].st) && !route.spots[x].res).length;
   kids.push(el("button", { type: "button", className: "btn red", text: tr("rtFinish", { n: ready }), on: { click: finishRoute } }),
@@ -688,6 +736,86 @@ function renderRoute() {
       el("button", { type: "button", className: "linkbtn", text: t("rtMap"), on: { click: () => showPanel("p-intro") } }),
       el("button", { type: "button", className: "linkbtn", text: t("rtCancel"), on: { click: cancelRoute } })));
   box.replaceChildren(...kids);
+}
+
+const spotName = (r) => t("cat_" + r.category) + (r.stadtteil ? " · " + r.stadtteil : "");
+
+// „Hier starten“: die gewählte Stelle wird Stelle 1, der Rest neu sortiert (Luftlinie, nur im Browser).
+// Erledigte Stellen behalten ihren Stand. Die Reservierungen ändern sich nicht.
+function setStartHere(i) {
+  const sid = route.ids[i];
+  const objs = route.ids.map((id) => Object.assign({ id }, route.spots[id]));
+  const first = objs.find((o) => o.id === sid);
+  route.ids = orderFrom(first, objs).map((o) => o.id);
+  route.start = { lat: first.lat, lng: first.lng };
+  route.cur = 0;
+  persist(); drawRoute(); renderRoute();
+  toast(t("rtReordered"));
+}
+
+// „Diese Route bringt bis zu X Punkte“: nur die Datenbank rechnet (route_points_preview, Migration _17).
+// Der Browser zeigt nur die Zahl an. Ohne Antwort (Netz, Migration fehlt) bleibt der Hinweis weg.
+function ptsBox(ids) {
+  const box = el("div", { id: "rtPts", hidden: true }, el("p", { className: "rtpts" }), el("p", { className: "note", text: t("rtPtsNote") }));
+  const key = [...ids].sort().join(",");
+  if (pts.key === key && pts.val != null) fillPts(box, pts.val);
+  else if (ids.length) {
+    clearTimeout(pts.timer);
+    pts.timer = setTimeout(() => loadPts(ids, key), 300);
+  }
+  return box;
+}
+function fillPts(box, x) {
+  box.hidden = false;
+  box.firstChild.textContent = x === 1 ? t("rtPts1") : tr("rtPts", { x });
+}
+async function loadPts(ids, key) {
+  try {
+    const x = Number(await CV.rpc("route_points_preview", { p_ids: ids }));
+    pts = { key, val: x, timer: null };
+    if ($("rtPts")) fillPts($("rtPts"), x);
+  } catch (e) { /* kein Hinweis */ }
+}
+
+// ---------- Routensymbol als Schalter ----------
+// an = volle Farbe, aus = blass (aria-pressed). Ohne Route: Tippen startet die Planung.
+function syncRouteUi() {
+  const has = !!(route || plan || results || (team && team.info));
+  const btn = $("routeBtn");
+  btn.classList.toggle("has", has);
+  btn.setAttribute("aria-pressed", String(has && routeShown));
+  for (const lay of [routeLayer, teamLayer]) {
+    if (routeShown && !map.hasLayer(lay)) map.addLayer(lay);
+    else if (!routeShown && map.hasLayer(lay)) map.removeLayer(lay);
+  }
+  document.body.classList.toggle("rt-min", !!plan && planMin && isMobile() && !$("p-route").hidden);
+}
+// Handy: Fenster der Planung zur Leiste machen, sobald die Karte berührt wird
+function collapsePlan() {
+  if (!plan || planMin || !isMobile()) return;
+  planMin = true;
+  syncRouteUi();
+}
+map.getContainer().addEventListener("pointerdown", collapsePlan);
+map.getContainer().addEventListener("wheel", collapsePlan, { passive: true });
+function toggleRoute() {
+  if (plan) { cancelRoute(); return; }                       // Planung: aus = verwerfen (noch nichts gespeichert)
+  if (route || (team && team.info)) {
+    routeShown = !routeShown;
+    if (!routeShown) {
+      if (!$("p-route").hidden || !$("p-team").hidden) closePanel();
+      syncRouteUi();
+      toast(t("rtHidden"));
+    } else {
+      syncRouteUi();
+      if (route) openRoute(); else openTeam();
+    }
+    draw();
+    return;
+  }
+  if (results) { openRoute(); return; }
+  if (team) { openTeam(); return; }
+  startPlan();
 }
 
 // ---------- Team: Einladungslink (Host) ----------
@@ -706,6 +834,7 @@ function teamBox() {
       canShare ? el("button", { type: "button", className: "btn line", text: t("tmShare"), on: { click: () => shareLink(url, input) } }) : null,
       el("button", { type: "button", className: "linkbtn", text: t("tmRefresh"), on: { click: refreshMembers } })),
     el("p", { className: "meta", id: "tmMembers", text: tr("tmMembers", { n: route.members || 1 }) }),
+    el("p", { className: "note", text: t("tmOrderNote") }),
     el("p", { className: "note", text: t("tmPointsNote") }));
 }
 async function shareLink(url, input) {
@@ -755,9 +884,10 @@ async function teamLoad(join, fit = true) {
   if (err === "login") { openAuth(); return; }
   if (err && $("p-team").hidden) { team = null; teamLayer.clearLayers(); return; }   // im Hintergrund ungültig: weg
   if (err) team.err = err;
-  else { team.info = info; team.err = null; if (join) team.joined = true; }
+  else { team.info = info; team.err = null; if (join) team.joined = true; if (fit) routeShown = true; }
   if (!$("p-team").hidden) renderTeam();
   drawTeam(fit);
+  syncRouteUi();
 }
 function drawTeam(fit) {
   teamLayer.clearLayers();
@@ -825,7 +955,7 @@ teamOnClose = (hint) => {
   if (team.err || !team.info || route || plan || results) { team = null; teamLayer.clearLayers(); return; }
   if (hint) toast(t("tmKept"));
 };
-function hideTeam() { team = null; teamLayer.clearLayers(); closePanel(); }
+function hideTeam() { team = null; teamLayer.clearLayers(); closePanel(); syncRouteUi(); }
 function openTeam() { showPanel("p-team"); renderTeam(); teamLoad(false, false); }
 // Nach der Anmeldung im Team-Fenster: direkt zur Beitrittsfrage bzw. Ansicht mit „dabei“
 window.addEventListener("cv-auth", () => {
@@ -845,6 +975,7 @@ async function restoreRoute() {
   if (saved.user !== CV.user.id || saved.v !== 1) { await routeDb.del(); return; }
   route = saved;
   routeMode = "walk";
+  routeShown = true;
   startWatch();
   drawRoute();
   if (!team) openRoute();   // ein gerade geöffneter Team-Link bleibt vorne
@@ -854,19 +985,25 @@ window.addEventListener("cv-auth", (ev) => {
   if (!CV.user && ev.detail && ev.detail.explicit && (route || plan || results)) {
     // Abgemeldet: cv.js löscht die Datenbank, hier nur die Anzeige leeren (Reservierungen laufen von selbst ab).
     // Läuft nur die Sitzung ab, bleibt die Route für die nächste Anmeldung erhalten.
-    route = null; plan = null; results = null; routeMode = null; stopWatch(); drawRoute(); closePanel();
+    route = null; plan = null; planMin = false; results = null; routeMode = null; routeShown = true; stopWatch(); drawRoute(); closePanel();
   } else if (CV.user && !route) {
     restoreRoute();
   }
 });
 routeLang = () => { if (!$("p-route").hidden) renderRoute(); if (!$("p-team").hidden) renderTeam(); drawRoute(); };
 // Fenster geschlossen (X, Wischen, Esc): Planung verwerfen, fertige Auswertung schließen. Eine laufende Route bleibt.
+// Handy: X oder Wischen während der Planung macht sie zur Leiste (verwerfen über „Abbrechen“ oder Routensymbol)
+routeKeepOpen = () => {
+  if (!plan || !isMobile()) return false;
+  collapsePlan();
+  return true;
+};
 routeOnClose = () => {
-  if (plan) { plan = null; routeMode = null; drawRoute(); }
+  if (plan) { plan = null; planMin = false; routeMode = null; drawRoute(); }
   else if (routeMode === "done" && results && !results.retry) { results = null; routeMode = null; }
 };
 // Läuft schon eine Planung, nur das Fenster zeigen (Kreis und Auswahl bleiben)
-$("routeBtn").addEventListener("click", () => (route || results || plan ? openRoute() : team ? openTeam() : startPlan()));
+$("routeBtn").addEventListener("click", toggleRoute);
 // Host: Zahl der Teilnehmenden, Teilnehmende: Zahl und erledigte Stellen alle 30 Sekunden neu laden (nur bei offenem Fenster,
 // sichtbarer Seite und laufender Route)
 setInterval(() => {
