@@ -26,3 +26,19 @@ Gesammelte Wünsche, die noch nicht gebaut sind. Platzhalter auf der Seite sind 
 
 - Automatische Löschung von Fotos (Vorschlag: 30 Tage nach Archivierung der Meldung). Bis dahin steht in der
   Datenschutzerklärung: Fotos bleiben, bis das Konto gelöscht wird. Nach dem Bau den Text anpassen.
+
+## Gemeinschaft und Statistik (notiert 12.12.2026, nicht bauen)
+
+- **„Liegt noch da“ statt Up-/Downvotes:** Wer an einer offenen Stelle vorbeikommt, bestätigt mit einem Tipp, dass
+  der Müll noch liegt. Ersetzt Abstimmungen, sagt mehr über den Zustand. Entscheidung offen (Simon). Zu klären:
+  mit oder ohne Konto (ohne Konto: Turnstile wie beim Markieren), Grenze pro Tag, ob es die Reihenfolge in der
+  Route oder die Heatmap beeinflusst, und ob es Fake-Meldungen schützt (dann wie Ergänzungsfoto behandeln).
+- **Persönliche Statistik im Profil** mit Aufklappmenüs: Routen, Gruppensammeln (Team-Routen), Markierungen,
+  Beseitigungen, aktive Tage, Events. Nur für die Person selbst, Zahlen aus der Datenbank (`my_profile` erweitern),
+  nie als Rangliste von Personen. Zu klären: welche Zahlen sich aus heute gespeicherten Daten ergeben (Routen und
+  Teilnahmen werden nach 31 Tagen gelöscht, dauerhaft nur `team_totals`), „aktive Tage“ braucht evtl. eine neue
+  Zählung ohne Bewegungsprofil.
+- **Events mit Teilnahme** (z. B. Aufräumtag im Veedel): Offene Fragen: Wer legt Events an (jedes Konto, nur
+  Vereine/Organisationen, Freigabe durch Simon)? Wie wird Teilnahme bestätigt (Code vor Ort, Bestätigung durch
+  Veranstalter, Team-Route als Grundlage)? Zählt Teilnahme als „aktiv“ (Grundsatz: wer physisch mitsammelt, zählt)?
+  Datenschutz: Teilnehmerlisten nur für Veranstalter, Löschfrist.
