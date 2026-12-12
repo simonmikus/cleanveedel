@@ -112,6 +112,8 @@
   .hero h1 { margin: 0; font-weight: 700; font-size: clamp(36px, 5vw, 60px); line-height: 1.05; letter-spacing: -.01em; }
   .hero > div { flex: 1 1 520px; }
   .hero > p { flex: 1 1 360px; margin: 0; font-size: 18px; color: var(--text); }
+  /* Text neben dem Slogan oben ausrichten, damit er nicht in die Skyline darunter läuft (13.12.2026) */
+  .hero > p { align-self: flex-start; padding-top: 4px; }
 
   /* ---------- Karte ---------- */
   #karte { padding-top: 24px; padding-bottom: 80px; }
@@ -451,7 +453,10 @@
     html { scroll-padding-top: 0; }
     .wrap { padding: 0 16px; }
     .head { height: 56px; gap: 8px; }
-    .brand { font-size: 22px; }
+    /* Wortbildmarke etwas kleiner (Wunsch Simon, 13.12.2026), damit die Türme der Skyline nicht hineinragen */
+    .head .brand { font-size: 19px; }
+    .head .brand .mark { width: 23px; height: 32px; margin-right: 8px; }
+    .head .brand .test { font-size: 11px; margin-left: 5px; }
     .burger { display: flex; }
     .nav { display: none; position: fixed; z-index: 1100; top: calc(60px + env(safe-area-inset-top)); right: 8px; width: 200px;
       flex-direction: column; align-items: stretch; gap: 0; background: #fff; border: 1px solid var(--line);
@@ -469,6 +474,11 @@
     .pills .wrap { padding: 8px 12px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .pills .wrap::-webkit-scrollbar { display: none; }
     .pill { flex: 1 0 auto; justify-content: center; height: 36px; padding: 0 8px; font-size: 12px; gap: 6px; }
+    /* Hintergründe leicht durchscheinend, die Skyline schimmert durch (Wunsch Simon, 13.12.2026) */
+    .pill.clean { background: color-mix(in srgb, var(--green) 94%, transparent); }
+    .pill.open { background: color-mix(in srgb, var(--pill-gray) 70%, transparent); }
+    .pill.depot { background: color-mix(in srgb, #FBEEDF 70%, transparent); }
+    .pill.active { background: color-mix(in srgb, var(--lila-bg) 70%, transparent); }
     .pill svg, .long { display: none; } .short { display: inline; }
     body.zoomed .site { max-height: 0; border-bottom-width: 0; padding-top: 0; }
 
@@ -476,7 +486,8 @@
     .hero-c { display: none; }
     .block, .about { padding-top: 72px; padding-bottom: 72px; }
     /* liegt hinter Schrift und Knöpfen; der Dom steht dort, wo „Testversion“ steht */
-    .sky-head { display: block; left: 0; top: 0; width: 100%; height: 100%; opacity: .22; }
+    /* Skyline minimal kleiner als die Kopfzeile, unten ausgerichtet (Wunsch Simon, 13.12.2026) */
+    .sky-head { display: block; left: 0; top: auto; bottom: 0; width: 100%; height: 92%; opacity: .22; }
     .head, .pills { position: relative; z-index: 1; }
     .head { z-index: 2; }   /* Menü liegt über den Knöpfen */
     #karte { padding: 0; }
@@ -586,7 +597,6 @@
   <div class="wrap">
     <div class="toolbar">
       <button type="button" class="chipbtn on" aria-pressed="true" data-i18n="fTrash"></button>
-      <button type="button" class="chipbtn off" disabled data-i18n="fDanger"></button>
       <div class="legend">
         <span><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
         <span><i class="ldanger" aria-hidden="true"><b>!</b></i><span data-i18n="lDanger"></span></span>
@@ -950,7 +960,7 @@ const T = {
     kicker: "KÖLN · PILOT",
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und bestätige, dass eine Ecke wieder sauber ist.",
-    fTrash: "Müll", fDanger: "Gefahr · später",
+    fTrash: "Müll",
     lOpen: "offen", lDanger: "Gefahr", lDeadly: "Lebensgefahr", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoome heran und tippe auf die Stelle, um Müll zu melden.",
@@ -1120,7 +1130,7 @@ const T = {
     kicker: "COLOGNE · PILOT",
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and confirm that a spot is clean again.",
-    fTrash: "Litter", fDanger: "Hazard · later",
+    fTrash: "Litter",
     lOpen: "open", lDanger: "hazard", lDeadly: "danger to life", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
