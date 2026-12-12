@@ -85,8 +85,12 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   31 Tagen gelöscht, dauerhaft nur `team_totals` (Punkte, Zahl Routen) und `team_pairs`.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
-  erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links). Offen für Simon:
-  Turnstile-Captcha für Supabase Auth (heute kann jemand massenhaft Links für fremde Adressen anfordern).
+  erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
+  Turnstile für Supabase Auth (08.12.2026, Branch `auth-turnstile`): Anmelden, Registrieren und „Passwort vergessen“ schicken das Token
+  als `gotrue_meta_security.captcha_token` (Widget `#ts4`); Captcha im Dashboard (Authentication → Attack Protection,
+  Anbieter Turnstile, derselbe Secret Key wie `TURNSTILE_SECRET`) ist an, live geprüft. Neues Passwort über den
+  Mail-Link (`PUT /auth/v1/user`) und Sitzung erneuern brauchen kein Token. Wer Auth-Aufrufe ändert: ohne Token
+  lehnt Supabase mit `captcha_failed` ab.
 * Punkte rechnet nur die Datenbank, nie der Browser.
 * Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
