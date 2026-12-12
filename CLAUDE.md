@@ -83,6 +83,28 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   eine Foto-Beseitigung macht bis zu 20 Konten 30 Tage „aktiv“ (Pilotziel, Veedel-Aktive).
   Teilnehmende abgeschlossener Routen mit Foto-Beseitigung zählen 30 Tage als aktiv. Route/Teilnahme/Anteile nach
   31 Tagen gelöscht, dauerhaft nur `team_totals` (Punkte, Zahl Routen) und `team_pairs`.
+  Karte und Route (Entscheidung Simon, 12.12.2026, Branch `verbesserungen-karte-route`):
+  Routensymbol ist ein Schalter (`aria-pressed`, an = dunkel, aus = blass): blendet eigene Route und geladene
+  Team-Route auf der Karte ein/aus, auch bei geschlossenem Fenster; einschalten öffnet das Fenster wieder. Fenster
+  schließen beendet die Route nicht. Während der Planung heißt „aus“ verwerfen (noch nichts gespeichert).
+  Planung am Handy: Fenster startet als schmale Leiste unten (Titel, Umkreis, Zahl der Stellen, „Weiter“), die ganze
+  Karte ist frei; Antippen klappt auf, Berühren der Karte, X, Wischen oder ein Meter-Knopf klappt wieder zur Leiste.
+  Startpunkt: die Stelle am nächsten am eigenen Standort, ohne Standort die nächste zur Kreismitte; unterwegs
+  „Hier starten“ macht die angezeigte Stelle zu Stelle 1 und sortiert den Rest neu (Luftlinie, im Browser).
+  Team-Teilnehmende sehen weiter die gespeicherte Reihenfolge.
+  Punktehinweis „Diese Route bringt bis zu X Punkte“ nur aus der DB (`route_points_preview`, Migration `20261212_17`):
+  zählt offene/markierte Stellen mit Meldefoto, nicht eigene, nicht für andere reserviert, Meldefoto wirklich im Storage;
+  12-h-Regel (ohne Konto) und 24-h-Sperre nach Zurückstufen bewusst nicht geprüft (laufen bis Routenende ab, Prüfung
+  13.12.2026). Stellen ohne Meldefoto = 0. Paar-Regel bewusst NICHT eingerechnet (Simon, 12.12.2026), sonst ließen sich Melder
+  durch Ausprobieren gruppieren; Team-Teilung nur als Hinweis „bis zu“.
+  Handy (bis 899 px): links und rechts neben der Karte je 18 px Streifen in Seitenfarbe, dort scrollt Wischen die Seite.
+* Gefahr bei der Behörde melden (Entscheidung Simon, 12.12.2026): Nach dem Melden einer Gefahr (Scherben, Gefahr,
+  Lebensgefahr) zeigt das Pin-Fenster den Kasten „Auch bei der Behörde melden?“, später für die meldende Person per
+  Knopf (mit Konto über `my_danger_reports()`, ohne Konto nur im selben Seitenaufruf). Lebensgefahr/Giftköder:
+  Polizei 110 bzw. 0221 229-0; Gefahr: Ordnungsamt Einsatzleitzentrale 0221 221-32000, Notfall 110/112; Scherben und
+  wilder Müll: „Sag's uns“ (https://sags-uns.stadt-koeln.de/, Kategorie „Wilder Müll“). Geprüft 13.12.2026 auf
+  stadt-koeln.de (Produkt 20153, Artikel 73279) und sags-uns.stadt-koeln.de/kategorien; vor Launch erneut prüfen.
+  Ort nur als Koordinaten + Veedel zum Kopieren (keine Adresssuche bei Dritten), nichts wird an Behörden gesendet.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -129,6 +151,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern; löscht auch Fake-Hinweise). Neue Änderungen immer als neue Datei.
   `20261205_14_kategorien_abstand`, `_15_ergaenzungen_fake`, `_16_zurueckstufen` (PR #8) sind
   ausgeführt (06.12.2026), Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` bestanden. Edge Function `submit-report` Version 9 deployt (06.12.2026).
+  `20261212_17_routenpunkte_eigene_gefahr` (Punkte-Vorschau, eigene Gefahr-Meldungen, nur lesende Funktionen) ist
+  NOCH NICHT ausgeführt; Test `routenpunkte_test.sql`. Ohne sie fehlen nur Punktehinweis und Kasten im Pin-Fenster später.
 * Skripte `assets/cv.js` und `assets/route.js` werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
