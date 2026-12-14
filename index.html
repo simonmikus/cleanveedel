@@ -200,7 +200,14 @@
   .herebtn { position: absolute; z-index: 550; left: 50%; bottom: 26px; transform: translateX(-50%); flex: none;
     padding: 0 24px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
   body.sheet-open .herebtn { display: none; }
-  body.here-on .intro, body.intro-off .intro { display: none !important; }
+  body.here-on .intro, body.intro-off .intro, body.ctr-on .intro { display: none !important; }
+  /* Klick-zum-Melden: Rückfrage als kleines Fenster an der Stelle */
+  .askpopup .leaflet-popup-content-wrapper { border-radius: 12px; }
+  .askpopup .leaflet-popup-content { margin: 12px 14px; }
+  .askpop { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 170px; font: 14px/1.4 Inter, system-ui, sans-serif; }
+  .askpop p { margin: 0 0 6px; font-weight: 600; font-size: 15px; color: var(--ink); }
+  .askpop .btn { flex: none; min-height: 44px; }
+  .askpop .linkbtn { min-height: 40px; }
   .intro p { margin: 0; padding-right: 30px; }
   .intro .sheet-x { top: 0; right: 0; }
   .intro { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 26px; margin: 0; padding: 12px 14px;
@@ -1103,6 +1110,13 @@ const DISPOSALS = ["tuete", "muellsack", "muelleimer", "depot"];
 const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
 const ZOOM_PINS = 15;    // ab hier einzelne Punkte statt Heatmap
 const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
+// Klick-zum-Melden (Experiment nach dem Usability-Test 14.12.2026, B7). true: Klick in die Karte zoomt auf ZOOM_CLICK,
+// ein weiterer Klick fragt „Hier Müll melden?“; der Kasten „Tippe auf einen Punkt …“ entfällt.
+// false: wie vorher (Hinweis „reinzoomen“, Tipp ab ZOOM_REPORT öffnet sofort das Melden, Kasten sichtbar).
+const CLICK_TO_REPORT = true;
+// Zoom 18: ca. 0,4 m pro Bildschirmpixel. Ein Fingertipp trifft auf wenige Meter genau (Duplikat-Prüfung: 10 m),
+// und am Handy sind noch rund 130 m Straße zu sehen, genug zum Wiedererkennen. 17 wäre doppelt so ungenau.
+const ZOOM_CLICK = 18;
 const REPORT_COLS = "id,lat,lng,category,categories,danger,deadly,description,photo_path,status,mark_count,stadtteil,created_at,cleaned_at";
 
 const T = {
@@ -1153,7 +1167,8 @@ const T = {
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoom rein und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
     introText: "Ein Punkt öffnet die Meldung. Ein Tipp auf eine freie Stelle meldet neuen Müll, sobald Straßen zu erkennen sind.",
-    closer: "Zum Markieren reinzoomen.", hereBtn: "Hier Müll melden", pbCam: "Foto", pbFile: "Datei",
+    closer: "Zum Markieren reinzoomen.", ctrHint: "Tipp genau auf die Stelle mit Müll.",
+    ctrAsk: "Hier Müll melden?", ctrYes: "Ja, melden", ctrNo: "Nein", hereBtn: "Hier Müll melden", pbCam: "Foto", pbFile: "Datei",
     newTitle: "Hier Müll melden?", newText: "Ohne Konto möglich.", newTextAcc: "Du meldest mit deinem Konto.",
     what: "Was liegt da?", desc: "Beschreibung (optional, bitte keine Namen)",
     camOnly: "Beide Fotos machst du direkt vor Ort mit der Kamera.", camOne: "Das Foto machst du direkt vor Ort mit der Kamera.",
@@ -1353,7 +1368,8 @@ const T = {
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
     introText: "A dot opens the report. Tapping an empty spot reports new litter once streets are visible.",
-    closer: "Zoom in to mark.", hereBtn: "Report litter here", pbCam: "Photo", pbFile: "File",
+    closer: "Zoom in to mark.", ctrHint: "Tap exactly on the spot with litter.",
+    ctrAsk: "Report litter here?", ctrYes: "Yes, report", ctrNo: "No", hereBtn: "Report litter here", pbCam: "Photo", pbFile: "File",
     newTitle: "Report litter here?", newText: "No account needed.", newTextAcc: "You are reporting with your account.",
     what: "What is there?", desc: "Description (optional, please no names)",
     camOnly: "Take both photos on the spot with your camera.", camOne: "Take the photo on the spot with your camera.",
@@ -2436,9 +2452,47 @@ function renderGov(r, open) {
 map.on("click", (e) => {
   if (demoOn) return;                 // Demo-Ablauf: Vorschau, kein Melden
   if (routeMode === "plan") return;   // beim Planen werden nur Punkte angetippt
+  if (CLICK_TO_REPORT) { clickToReport(e.latlng); return; }
   if (map.getZoom() < ZOOM_REPORT) { toast(t("closer")); return; }
   openNew(e.latlng);
 });
+// Klick-zum-Melden. Punkte auf der Karte fangen ihren Klick selbst ab (Leaflet), haben also Vorrang.
+// Ein Doppeltipp zoomt wie gewohnt: der einzelne Klick wartet kurz und entfällt, wenn ein „dblclick“ folgt.
+let ctrTimer = null, ctrAsk = null;
+map.on("dblclick", () => { clearTimeout(ctrTimer); ctrTimer = null; });
+function clickToReport(ll) {
+  clearTimeout(ctrTimer);
+  ctrTimer = setTimeout(() => {
+    ctrTimer = null;
+    if (map.getZoom() < ZOOM_REPORT) {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      map.flyTo(ll, ZOOM_CLICK, { animate: !reduce, duration: 0.8 });
+      map.once("moveend", () => toast(t("ctrHint")));
+      return;
+    }
+    askReport(ll);
+  }, 300);
+}
+// Rückfrage „Hier Müll melden?“ mit gestricheltem Kreis an der Stelle. Ohne „Ja“ entsteht keine Meldung.
+function askReport(ll) {
+  if (ctrAsk) map.closePopup(ctrAsk);
+  const draft = L.marker(ll, { interactive: false, keyboard: false,
+    icon: L.divIcon({ className: "", html: '<span class="draft"></span>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(map);
+  const box = document.createElement("div");
+  box.className = "askpop";
+  const q = document.createElement("p"); q.textContent = t("ctrAsk");
+  const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn red"; yes.textContent = t("ctrYes");
+  const no = document.createElement("button"); no.type = "button"; no.className = "linkbtn"; no.textContent = t("ctrNo");
+  box.append(q, yes, no);
+  ctrAsk = L.popup({ closeButton: false, autoPan: true, offset: [0, -10], className: "askpopup" }).setLatLng(ll).setContent(box);
+  ctrAsk.on("remove", () => { map.removeLayer(draft); });
+  yes.addEventListener("click", () => { map.closePopup(ctrAsk); ctrAsk = null; openNew(ll); });
+  no.addEventListener("click", () => { map.closePopup(ctrAsk); ctrAsk = null; });
+  box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); map.closePopup(ctrAsk); ctrAsk = null; } });
+  ctrAsk.openOn(map);
+  yes.focus({ preventScroll: true });
+}
+document.body.classList.toggle("ctr-on", CLICK_TO_REPORT);
 
 let hereMarker = null, hereLL = null;
 // Standort-Punkt: roter gestrichelter Kreis wie beim Melden (.draft), nicht das Logo
