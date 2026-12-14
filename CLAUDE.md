@@ -106,6 +106,15 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   wilder Müll: „Sag's uns“ (https://sags-uns.stadt-koeln.de/, Kategorie „Wilder Müll“). Geprüft 13.12.2026 auf
   stadt-koeln.de (Produkt 20153, Artikel 73279) und sags-uns.stadt-koeln.de/kategorien; vor Launch erneut prüfen.
   Ort nur als Koordinaten + Veedel zum Kopieren (keine Adresssuche bei Dritten), nichts wird an Behörden gesendet.
+* Willkommens-Box und Texte (Entscheidung Simon, 14.12.2026, Branch `texte-willkommen`): Kompakte Box über der Karte
+  (Bauart wie „Depots richtig anlegen“, X 44 × 44 px), Titel, Satz, drei Schritte Melden/Wegräumen/Sehen, Konto-Satz,
+  Knöpfe „Los geht's“ (schließt) und „So geht's“ (springt). Daneben Knopf „EN“/„DE“, schaltet die ganze Seite um.
+  Ohne Scrollen sichtbar auf 360 × 640 und Desktop, DE und EN, höchstens ca. 60 % der Kartenhöhe, Fließtext ≥ 14 px;
+  Texte nicht kürzen ohne Simon. Einmal pro Browser-Sitzung (sessionStorage `cv-welcome-seen`, kein Cookie, kein
+  localStorage), nicht über `#team=`-Links, „?“-Knopf an der Karte öffnet sie wieder. Fokus in die Box, Esc/X/„Los
+  geht's“ schließen und geben den Fokus zurück. heroText bleibt. Neue Fragen q5–q10 (Kartenpunkte, Gefahren,
+  wohin mit dem Müll, Team-Route, warum kein Punkt, Meldung stimmt nicht), a1/a2/a4/about2 neu, Absatz `aboutFree`.
+  DE-Texte wörtlich von Simon, EN sinngemäß.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
