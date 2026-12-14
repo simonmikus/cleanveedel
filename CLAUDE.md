@@ -182,7 +182,8 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      außer die Beseitigung wird zurückgestuft (Entscheidung 04.12.2026, siehe „Zurückstufen“).
    * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
-4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
+4. (Erledigt 14.12.2026, Branch `betrieb-lizenz-pruefung`) `LICENSE` (AGPL-3.0, offizieller Text von gnu.org) angelegt,
+   im README und in der Fußzeile („Quellcode (AGPL)“ → GitHub-Repo) verlinkt.
 5. (Erledigt 03.12.2026) Smartphone, Fenster „Müll melden“ (Wunsch Simon, 03.12.2026): Das geöffnete Fenster lässt sich nur an der oberen Kante
    (Griff `.grab` und der Streifen darum, ca. 32 px hoch) nach unten wegwischen und schließt dann wie `closePanel()`.
    Wischen oder Scrollen im übrigen Fenster (Kategorien, Textfeld, Turnstile, Knöpfe) schließt es nie.
@@ -273,7 +274,8 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      außer der AWB beseitigen oder ändern (in der Datenbank erzwingen, nicht nur im Browser). Neuer Status, eigene Rolle
      für AWB-Konten mit eigener RLS. Plan in `docs/plan-awb.md`, Sicherheitsregeln unabhängig prüfen lassen.
      Anfrage an die AWB ist als Gmail-Entwurf vorbereitet (03.12.2026), Antwort abwarten.
-14. Supabase wach halten (Entscheidung Simon, 03.12.2026): Kostenlose Supabase-Projekte pausieren nach 7 Tagen ohne
+14. (Gebaut 14.12.2026, `.github/workflows/keep-alive.yml`, läuft zusätzlich bei Änderung der Datei; GitHub schaltet
+   geplante Workflows nach 60 Tagen ohne Commit ab, dann in Actions wieder einschalten) Supabase wach halten (Entscheidung Simon, 03.12.2026): Kostenlose Supabase-Projekte pausieren nach 7 Tagen ohne
    Aktivität. GitHub Actions Workflow `.github/workflows/keep-alive.yml`, alle 5 Tage (`cron: "17 6 */5 * *"`) und per
    Hand startbar (`workflow_dispatch`): eine Leseabfrage auf `/rest/v1/reports?select=id&limit=1` mit dem Publishable Key
    (öffentlich, kein Secret nötig). Schlägt der Aufruf fehl, schlägt der Workflow fehl (GitHub schickt dann eine Mail).
