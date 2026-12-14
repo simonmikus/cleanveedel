@@ -82,7 +82,9 @@ begin
   if x <> 1 then bad := bad || E'\n  5: Paar-Regel wurde eingerechnet (' || x || ')'; end if;
 
   -- 5b: Meldefoto nicht wirklich hochgeladen (Storage-Eintrag fehlt): zählt 0
-  delete from storage.objects where bucket_id = 'photos' and name = k_rep || '/d.jpg';
+  -- (Supabase verbietet direktes Löschen aus storage.objects, darum zeigt D auf einen Pfad ohne Storage-Eintrag;
+  --  auf reports gibt es keinen Update-Trigger)
+  update reports set photo_path = k_rep || '/nie_hochgeladen.jpg' where id = d;
   x := route_points_preview(array[d]);
   if x <> 0 then bad := bad || E'\n  5b: fehlendes Meldefoto zählt ' || x; end if;
 

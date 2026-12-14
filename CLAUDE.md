@@ -155,7 +155,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   NOCH NICHT ausgeführt; Test `routenpunkte_test.sql`. Ohne sie fehlen nur Punktehinweis und Kasten im Pin-Fenster später.
   `20261214_18_alter_hinweis_trigger_weg` (Fund 1 der Prüfung `docs/pruefung-2026-12.md`, Entscheidung Simon 14.12.2026:
   alter Trigger `flag_after_insert` „ab 3 Hinweisen ausblenden“ entfernt, Fake-Regel steckt nur in `flag_fake()`,
-  `reports.flag_count` veraltet) ist NOCH NICHT ausgeführt; Test `hinweis_trigger_test.sql`.
+  `reports.flag_count` veraltet) ist ausgeführt (14.12.2026), Test `hinweis_trigger_test.sql` bestanden.
 * Skripte `assets/cv.js` und `assets/route.js` werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
