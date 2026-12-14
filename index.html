@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-gefuellt-rot-transparent.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Mitmach-Karte für Köln: Müll melden, wegräumen und sehen, welches Veedel am meisten aufräumt.">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -117,6 +118,9 @@
   .ovl-in { position: static; padding: 18px 18px 18px; max-height: calc(100svh - 48px); overflow: auto; box-sizing: border-box; }
   .ovl-in h2 { margin: 0 44px 8px 0; font: 600 20px/1.3 var(--brand); color: var(--ink); }
   .ovl-in p { margin: 0 0 10px; color: var(--text); }
+  .a2hs { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .a2hs summary { font-weight: 600; color: var(--ink); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+  .a2hs p { margin: 8px 0 0; font-size: 14px; }
   .ovl-in .sheet-x { top: 4px; right: 4px; z-index: 2; background: #fff; border-radius: 22px; }   /* am Dialog verankert: scrollt nicht weg */
   .tips { margin: 8px 0 0; padding-left: 20px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
   .panel .tips { font-size: 14px; margin: 0; }
@@ -285,8 +289,9 @@
   #rankHead:focus { outline: none; }
   #rankHead:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   /* ---------- Papagei-Animation (8-Bit) zwischen Karte und „So geht's“ ---------- */
-  .parrot { padding: 3px 16px 8px; line-height: 0; overflow: hidden; }
-  .parrot svg { display: block; width: 100%; max-width: 340px; margin: 0 auto; height: auto; shape-rendering: crispEdges; }
+  /* Kleiner und nicht wie ein Knopf (Usability-Test 14.12.2026, B5): kein Zeiger, kein Hover, nicht antippbar */
+  .parrot { padding: 14px 16px 4px; line-height: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  .parrot svg { display: block; width: 100%; max-width: 190px; margin: 0 auto; height: auto; shape-rendering: crispEdges; }
   #sogehts > .block { padding-top: 0; }
   .parrot .a { animation-duration: 10.6s; animation-iteration-count: infinite; animation-timing-function: step-end; }
   .parrot .s { opacity: 0; }
@@ -693,6 +698,12 @@
             </ol>
             <p data-i18n="welAcc"></p>
             <div class="acts"><button type="button" class="btn red" id="infoHow" data-i18n="welHow"></button></div>
+            <details class="a2hs">
+              <summary data-i18n="a2hsT"></summary>
+              <p data-i18n="a2hsP"></p>
+              <p><b>Android</b> <span data-i18n="a2hsAndroid"></span></p>
+              <p><b>iPhone</b> <span data-i18n="a2hsIos"></span></p>
+            </details>
             <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
           </div>
         </dialog>
@@ -1059,6 +1070,9 @@ const T = {
     wel3L: "Sehen:", wel3: "Rot ist offen, grün ist sauber.",
     welAcc: "Mit Konto sammelst du Punkte für dein Veedel.",
     welGo: "Los geht's", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", infoT: "Kurz erklärt",
+    a2hsT: "Als App auf den Startbildschirm", a2hsP: "Dann ist Clean Veedel mit einem Tipp da, ohne die Adresse zu tippen.",
+    a2hsAndroid: "(Chrome): Menü ⋮ antippen, dann „Zum Startbildschirm hinzufügen“.",
+    a2hsIos: "(Safari): Teilen-Symbol antippen, dann „Zum Home-Bildschirm“.",
     welLangA: "EN – switch page to English",
     depotBoxT: "Depots richtig anlegen",
     depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
@@ -1251,6 +1265,9 @@ const T = {
     wel3L: "See:", wel3: "Red is open, green is clean.",
     welAcc: "With an account you collect points for your Veedel (Cologne for neighbourhood).",
     welGo: "Let's go", welHow: "How it works", infoBtn: "Info and quick guide", infoT: "In short",
+    a2hsT: "Add to your home screen", a2hsP: "Then Clean Veedel is one tap away, no need to type the address.",
+    a2hsAndroid: "(Chrome): tap the menu ⋮, then “Add to Home screen”.",
+    a2hsIos: "(Safari): tap the Share icon, then “Add to Home Screen”.",
     welLangA: "DE – Seite auf Deutsch umstellen",
     depotBoxT: "Setting up depots properly",
     depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
