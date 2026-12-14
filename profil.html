@@ -128,7 +128,7 @@
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><b id="ecken">–</b><span>Ecken sauber gemacht</span></div>
+      <div class="stat"><b id="ecken">–</b><span>Stellen sauber gemacht</span></div>
       <div class="stat"><b id="punkte">–</b><span>Punkte</span></div>
       <div class="stat"><b id="teamRouten">–</b><span id="teamRoutenL">Team-Routen</span></div>
     </div>
@@ -137,8 +137,8 @@
   <section class="card" id="badgeBox" hidden>
     <h2>Abzeichen <span class="soon">bald</span></h2>
     <div class="badges">
-      <div class="badge"><i><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></i>Erste Ecke</div>
-      <div class="badge"><i><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></i>10 Ecken</div>
+      <div class="badge"><i><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></i>Erste Stelle</div>
+      <div class="badge"><i><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></i>10 Stellen</div>
       <div class="badge"><i><svg class="ico" viewBox="0 0 24 24"><path d="M3 21V10l9-6 9 6v11M9 21v-6h6v6"/></svg></i>Veedel-Held</div>
       <div class="badge"><i><svg class="ico" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg></i>Jahres-Ehrung</div>
     </div>
@@ -239,7 +239,7 @@ function render() {
   const tp = Number(me.team_punkte || 0);
   if (!me.veedel.length && !tp) {
     const p = document.createElement("p"); p.className = "empty";
-    p.textContent = "Noch keine Punkte. Hake eine Meldung mit Vorher-Nachher-Foto ab.";
+    p.textContent = "Noch keine Punkte. Hake eine Stelle mit Vorher-Nachher-Foto ab.";
     vl.append(p);
   }
   const max = Math.max(1, ...me.veedel.map((v) => v.punkte));
