@@ -127,6 +127,31 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv = mindestens eine bestätigte Beseitigung im Monat.
 
+### Wörterbuch für Texte (Entscheidung Simon, 14.12.2026, Branch `texte-woerterbuch`)
+
+Gilt für alle sichtbaren Texte (DE; EN entsprechend, britisches Englisch: litter, neighbourhood).
+
+| Sache | Wort auf der Seite | Nicht mehr verwenden |
+| --- | --- | --- |
+| Ort auf der Karte | Stelle (EN spot) | Ecke, Meldung als Ort; „Punkt“ nur für den Kartenpunkt selbst |
+| Müll entdecken und eintragen | melden (report) | |
+| Müll entfernen | wegräumen (clean up) | beseitigen |
+| mit Konto und Foto eintragen | abhaken (check off) | bestätigen (confirm) |
+| ohne Konto eintragen | als weggeräumt markieren (mark) | |
+| Zustand danach | sauber (clean) | beseitigt, erledigt (done) |
+| graue Stelle vor Ort prüfen | kontrollieren (check) | |
+| Leute, die mitmachen | Aktive (active members) | Aufräumer, aktive Aufräumer (active cleaners) |
+
+* „Zoom rein“ statt „Zoome heran“ (EN „Zoom in“). „Zurückgestuft“ nie sichtbar: „Wieder offen seit {d}“, „Deine
+  Abhakung hier gilt nicht mehr“. Nomen „Beseitigung“ → „abgehakte Stelle“ (EN checked-off spot).
+* Englisch: „Veedel“ beim ersten Vorkommen erklärt (Willkommens-Box: „Veedel (Cologne for neighbourhood)“).
+* Ausnahmen: Slogan „Zusammen für saubere Veedel.“, Rechtstexte (datenschutz/privacy/impressum), Code und
+  Datenbankfelder (z. B. `ecken`, `confirmBtn`), Bestätigung per E-Mail (tmReopen).
+* Abgestimmte Sonderfälle: Depot „ist jetzt abgeholt“ (nicht „sauber“), Fake „sobald ein zweites Konto das auch
+  meldet“, Spamschutz „Bitte löse zuerst den Spamschutz“, Routenknopf „Weggeräumt“, heroText „…und hak die Stelle ab,
+  wenn sie wieder sauber ist“.
+* Willkommens-Box Titel: „Schön, dat do do bes!“ / „Good to have you here!“, auf 360 px in einer Zeile.
+
 ## Öffentliche Konfiguration (darf ins Repo)
 
 * Supabase Project URL: https://ifnouiasuwgcgjztgcrb.supabase.co
