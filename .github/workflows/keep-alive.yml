@@ -1,0 +1,33 @@
+# Supabase wach halten (Aufgabe 14, Entscheidung Simon 03.12.2026).
+# Kostenlose Supabase-Projekte pausieren nach 7 Tagen ohne Aktivität. Dieser Workflow liest alle 5 Tage
+# eine Zeile aus reports (nur die ID) mit dem öffentlichen Publishable Key, kein Secret nötig.
+# Schlägt der Aufruf fehl, schlägt der Workflow fehl und GitHub schickt eine Mail.
+# Achtung: GitHub schaltet geplante Workflows ab, wenn das Repo 60 Tage keinen Commit hatte.
+name: Supabase wach halten
+
+on:
+  schedule:
+    - cron: "17 6 */5 * *"
+  workflow_dispatch:
+  # Läuft auch, wenn sich diese Datei ändert (so lässt sie sich vor dem Merge prüfen).
+  push:
+    paths:
+      - ".github/workflows/keep-alive.yml"
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Leseabfrage an Supabase
+        env:
+          SUPABASE_URL: https://ifnouiasuwgcgjztgcrb.supabase.co
+          SUPABASE_KEY: sb_publishable_DvQyYZBhYNmFQ4N99mSPpg_WU5LL071
+        run: |
+          code=$(curl -sS -o body.json -w "%{http_code}" --retry 3 --retry-delay 10 \
+            "$SUPABASE_URL/rest/v1/reports?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
+          echo "HTTP $code"
+          test "$code" = "200"
