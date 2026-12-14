@@ -12,6 +12,9 @@ Object.assign(T.de, {
   rtAround: "Umkreis um deinen Standort", rtAroundMap: "Umkreis um die Kartenmitte (Standort nicht verfügbar)",
   rtAroundMoved: "Umkreis um die Kartenmitte", rtRadius: "Umkreis ca. {m}",
   rtMoveHint: "Karte verschieben oder zoomen, um den Umkreis anzupassen (50 m bis 2 km).",
+  rtAskT: "Möchtest du eine Route planen?", rtAskP: "Du wählst bis zu 20 Stellen in deiner Nähe und räumst sie nacheinander weg.",
+  rtAskYes: "Ja, Route planen", rtAskNo: "Nein, danke", rtRangeL: "Umkreis", rtWalk: "ca. {min} Min. zu Fuß bis zum Rand",
+  rtMore: "Mehr dazu",
   rtSum: "Stellen: {n} · mit Foto: {k} · ca. {km} km Luftlinie",
   rtPick: "Tippe auf Punkte in der Karte, um Stellen hinzuzufügen oder zu entfernen. Höchstens 20.",
   rtMax: "Höchstens 20 Stellen pro Route.", rtTakenOne: "Diese Stelle ist schon für eine andere Route reserviert.",
@@ -60,6 +63,9 @@ Object.assign(T.en, {
   rtAround: "Radius around your location", rtAroundMap: "Radius around the map centre (location not available)",
   rtAroundMoved: "Radius around the map centre", rtRadius: "Radius approx. {m}",
   rtMoveHint: "Move or zoom the map to adjust the radius (50 m to 2 km).",
+  rtAskT: "Would you like to plan a route?", rtAskP: "You pick up to 20 spots near you and clean them up one after another.",
+  rtAskYes: "Yes, plan a route", rtAskNo: "No, thanks", rtRangeL: "Radius", rtWalk: "approx. {min} min walk to the edge",
+  rtMore: "More info",
   rtSum: "Spots: {n} · with photo: {k} · approx. {km} km as the crow flies",
   rtPick: "Tap dots on the map to add or remove spots. 20 at most.",
   rtMax: "20 spots per route at most.", rtTakenOne: "This spot is already reserved for another route.",
@@ -107,6 +113,11 @@ Object.assign(T.en, {
 const ROUTE_MAX = 20, NOPHOTO_MAX = 10;
 // Umkreis: feste Stufen; dazwischen frei per Zoomen (Kreis bleibt gleich groß auf dem Bildschirm)
 const RADII = [100, 250, 500], RADIUS_START = 250, RADIUS_MIN = 50, RADIUS_MAX = 2000;
+// Stufen des Schiebereglers (Usability-Test 14.12.2026, B6); Gehzeit bis zum Rand mit 80 m pro Minute (4,8 km/h)
+const RANGE_STEPS = [50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000];
+const nearestStep = (m) => RANGE_STEPS.reduce((b, x, i) => (Math.abs(x - m) < Math.abs(RANGE_STEPS[b] - m) ? i : b), 0);
+const walkMin = (m) => Math.max(1, Math.round(m / 80));
+let planAsk = false;          // Starterfrage „Möchtest du eine Route planen?“ ist offen
 
 // ---------- Zwischenspeicher im Browser (IndexedDB), nur für die laufende Route ----------
 const routeDb = {
@@ -339,7 +350,14 @@ function stopWatch() {
 }
 
 // ---------- Ablauf ----------
+// Erst fragen, dann planen (Usability-Test 14.12.2026, B6)
+function askPlan() {
+  if (planAsk && !$("p-route").hidden) { planAsk = false; closePanel(); return; }   // zweiter Tipp auf den Knopf: zu
+  planAsk = true;
+  openRoute();
+}
 async function startPlan() {
+  planAsk = false;
   if (!CV.user) { toast(t("rtLogin")); openAuth(); return; }
   if (route) { openRoute(); return; }
   if (!me) await loadMe();
@@ -616,8 +634,30 @@ function photoBox(which, label, blob) {
     blob ? null : el("span", { html: CAM_SVG, "aria-hidden": "true" }),
     el("span", { text: label }));
 }
+// Schieberegler für den Umkreis: beim Ziehen nur die Anzeige, beim Loslassen den Zoom setzen
+// (der setzt Umkreis und Vorschläge neu und zeichnet das Fenster neu).
+function rangeBox() {
+  const i = nearestStep(plan.radius);
+  const val = el("span", { className: "rtrv", text: tr("rtRadius", { m: fmtM(plan.radius) }) });
+  const ex = el("span", { className: "rtrx", text: tr("rtWalk", { min: walkMin(plan.radius) }) });
+  const input = el("input", { type: "range", id: "rtRange", min: "0", max: String(RANGE_STEPS.length - 1), step: "1", value: String(i),
+    "aria-label": t("rtRangeL"), "aria-valuetext": fmtM(RANGE_STEPS[i]),
+    on: {
+      input: (e) => { const m = RANGE_STEPS[+e.currentTarget.value]; val.textContent = tr("rtRadius", { m: fmtM(m) });
+        ex.textContent = tr("rtWalk", { min: walkMin(m) }); e.currentTarget.setAttribute("aria-valuetext", fmtM(m)); },
+      change: (e) => { zoomToRadius(RANGE_STEPS[+e.currentTarget.value]); if (e.currentTarget !== document.activeElement || isMobile()) collapsePlan(); }
+    } });
+  return el("div", { className: "rtrange" }, el("label", { htmlFor: "rtRange", className: "strong" }, val), input, ex);
+}
+// kleines „i“, klappt den Absatz mit der id auf und zu (Stil .ibtn aus index.html)
+function infoBtn(id) {
+  return el("button", { type: "button", className: "ibtn", "aria-expanded": "false", "aria-controls": id, "aria-label": t("rtMore"), text: "i",
+    on: { click: (e) => { const b = e.currentTarget, open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open)); $(id).hidden = !open; } } });
+}
 function renderRoute() {
   const box = $("p-route");
+  const focusId = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
   rtUrls.forEach((u) => URL.revokeObjectURL(u)); rtUrls = [];
   const kids = [];
   const msg = el("p", { className: "msg", id: "rtMsg", role: "status" });
@@ -636,6 +676,15 @@ function renderRoute() {
     return;
   }
 
+  if (planAsk && !plan && !route) {
+    box.replaceChildren(el("h2", { text: t("rtAskT") }),
+      el("p", { text: t("rtAskP") }),
+      el("button", { type: "button", className: "btn red", id: "rtAskYes", text: t("rtAskYes"), on: { click: () => startPlan() } }),
+      el("button", { type: "button", className: "linkbtn", text: t("rtAskNo"), on: { click: () => { planAsk = false; closePanel(); } } }));
+    if (focusId === "rtAskYes" || !focusId) requestAnimationFrame(() => { const b = $("rtAskYes"); if (b && !isMobile()) b.focus({ preventScroll: true }); });
+    return;
+  }
+
   if (plan) {
     const sel = [...plan.sel].map((id) => reports.find((r) => r.id === id)).filter(Boolean);
     const withPhoto = sel.filter((r) => r.photo_path).length;
@@ -651,22 +700,20 @@ function renderRoute() {
         el("span", { className: "rtbar-go", text: t("rtNext") })),
       el("h2", { text: t("rtPlanT") }),
       el("p", { className: "dq", text: t(atLoc ? "rtAround" : plan.loc ? "rtAroundMoved" : "rtAroundMap") }),
-      el("p", { className: "strong rtradius", text: tr("rtRadius", { m: fmtM(plan.radius) }) }),
-      el("div", { className: "row rtradii" }, RADII.map((m) => {
-        const on = Math.abs(plan.radius - m) <= m * 0.03;
-        return el("button", { type: "button", className: "chipbtn " + (on ? "on" : "off"), text: fmtM(m), "aria-pressed": String(on),
-          on: { click: () => { zoomToRadius(m); collapsePlan(); } } });
-      })),
-      el("p", { className: "note", text: t("rtMoveHint") }),
-      el("p", { className: "strong", text: tr("rtSum", { n: sel.length, k: withPhoto, km: km(len) }) }),
+      rangeBox(),
+      el("p", { className: "strong", text: tr("rtSum", { n: sel.length, k: withPhoto, km: km(len) }),
+        }, " ", infoBtn("rtInfo")),
+      el("p", { className: "winfo", id: "rtInfo", hidden: true,
+        text: t("rtMoveHint") + " " + t("rtPick") + " " + tr("rtUntil", { time: fmtTime(expectedUntil()) }) }),
       ps.spot ? el("p", { className: "rtstart", text: tr("rtStart", { s: spotName(ps.spot) }) + " (" + t(ps.byLoc ? "rtStartLoc" : "rtStartMid") + ")" }) : null,
-      ptsBox(sel.map((r) => r.id)),
-      el("p", { className: "note", text: t("rtPick") }));
+      ptsBox(sel.map((r) => r.id)));
     if (sel.length - withPhoto > NOPHOTO_MAX) kids.push(el("p", { className: "note warn", text: t("rtNoPhotoWarn") }));
-    kids.push(el("p", { className: "note", text: tr("rtUntil", { time: fmtTime(expectedUntil()) }) }), msg,
-      el("button", { type: "button", className: "btn red", text: t("rtSave"), on: { click: (e) => saveRoute(e.currentTarget) } }),
-      el("button", { type: "button", className: "linkbtn", text: t("cancel"), on: { click: cancelRoute } }));
+    kids.push(msg,
+      el("div", { className: "rtfoot" },   // fest am unteren Rand des Fensters, ohne Scrollen sichtbar
+        el("button", { type: "button", className: "btn red", text: t("rtSave"), on: { click: (e) => saveRoute(e.currentTarget) } }),
+        el("button", { type: "button", className: "linkbtn", text: t("cancel"), on: { click: cancelRoute } })));
     box.replaceChildren(...kids.filter((k) => k != null));   // ohne Startstelle ist ein Eintrag null (sonst Text „null“)
+    if (focusId && $(focusId)) $(focusId).focus({ preventScroll: true });   // Schieberegler per Tastatur: Fokus bleibt
     return;
   }
 
@@ -815,7 +862,7 @@ function toggleRoute() {
   }
   if (results) { openRoute(); return; }
   if (team) { openTeam(); return; }
-  startPlan();
+  askPlan();
 }
 
 // ---------- Team: Einladungslink (Host) ----------

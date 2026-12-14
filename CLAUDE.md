@@ -129,6 +129,21 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Leiste der vier Status-Knöpfe schmaler (Handy 32 px hoch, Karte 12 px höher). Standort, Route und Info sitzen unten
   rechts über der Quellenangabe (Simon, 14.12.2026; Schalter `TOOLS_BOTTOM_RIGHT`), über der Routen-Leiste am Handy
   angehoben (`--sheet-h`). Kasten „Tippe auf einen Punkt …“ mit X (nur für den Seitenaufruf).
+* Willkommen, Fragen, Web-App, Klick-zum-Melden (Übergabe `uebergabe-version-4.md` Teil B, Branch `willkommen-faq-webapp`,
+  15.12.2026, Vorschläge von CC, Simon entscheidet im PR): Willkommens-Box nur noch zwei Schritte Melden/Wegräumen, je mit
+  kleinem „i“ (`.ibtn`, klappt einen Satz auf), „Sehen“ nur als Legende (rot offen, grün sauber), Konto-Satz steckt im „i“.
+  Knöpfe „Los geht's“ (startet Demo) und „Überspringen“ (ersetzt „So geht's“ in der Box). Weiter einmal pro Sitzung
+  (sessionStorage); dauerhaft ausblenden erst nach Simons Okay zum Browser-Speicher. Demo-Ablauf: 4 Schritte als Karte
+  unten auf der Karte mit Attrappen-Punkten in der Kartenmitte, kein Aufruf an Supabase, Kartenklick meldet währenddessen
+  nicht; auch aus dem Info-Overlay („Kurze Vorschau ansehen“). Fragen als Overlay (`#faqDlg`, Menüpunkt und `#fragen`
+  öffnen es), alle zu, höchstens eine offen; Depot-Link öffnet q2 darin. Web-App: `manifest.webmanifest`, Symbole
+  `assets/logo-neu/icon-192.png`/`icon-512.png` (aus dem roten Logo, weiß hinterlegt), kein Service Worker; Hinweis
+  „Als App auf den Startbildschirm“ (Android/iPhone) aufklappbar im Info-Overlay. Papagei bei „So geht's“ max. 190 px,
+  `pointer-events: none`. Route: Starterfrage „Möchtest du eine Route planen?“, Schieberegler (Stufen 50 m bis 2 km) mit
+  Gehzeit bis zum Rand (80 m/Min.) statt 100/250/500, Erklärungen hinter „i“, „Route speichern“ fest am unteren Rand.
+  Klick-zum-Melden (Experiment, Schalter `CLICK_TO_REPORT` in `index.html`): Klick unter Zoom 16 fliegt auf Zoom 18
+  (`ZOOM_CLICK`, ca. 0,4 m/px), Klick ab 16 fragt „Hier Müll melden?“, erst „Ja“ öffnet das Melden; Punkte haben Vorrang,
+  Doppeltipp zoomt (Klick wartet 300 ms). An: Kasten „Tippe auf einen Punkt …“ ausgeblendet; aus: alles wie vorher.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
