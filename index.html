@@ -89,6 +89,26 @@
   .depotbox p { margin: 0 0 6px; color: var(--text); }
   .depotbox .linkbtn { padding: 4px 0; color: var(--depot); font-weight: 600; }
   .depotbox .sheet-x { top: 2px; right: 2px; }
+  /* Willkommens-Box (Entscheidung Simon, 14.12.2026): gleiche Bauart wie der Depot-Kasten, einmal pro Sitzung */
+  .welbox { position: absolute; z-index: 580; left: 12px; top: 12px; width: 400px; max-width: calc(100% - 24px); max-height: 60%;
+    overflow: hidden; padding: 14px 16px 14px; border-radius: 12px; background: #fff; border-left: 5px solid var(--red);
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 15px; line-height: 1.4; box-sizing: border-box; }
+  .welbox:focus { outline: none; }
+  .welbox h3 { margin: 0 92px 4px 0; font-size: 17px; line-height: 1.3; }
+  .welbox p { margin: 0 0 8px; color: var(--text); }
+  .welbox ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .welbox li { display: flex; gap: 8px; align-items: baseline; color: var(--text); }
+  .welbox li .n { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #fff;
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; transform: translateY(-1px); }
+  .welbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .welbox .acts .btn { min-height: 44px; padding: 8px 16px; }
+  .welbox .sheet-x { top: 2px; right: 2px; }
+  .welbox .wlang { position: absolute; top: 8px; right: 50px; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 16px;
+    border: 1.5px solid var(--line); background: #fff; font: 600 13px var(--body, inherit); color: var(--ink); cursor: pointer; }
+  .welbox .wlang::after { content: ""; position: absolute; inset: -6px 0; }   /* Trefferfläche 44 px hoch */
+  .helpbtn { position: absolute; z-index: 500; right: 10px; top: 216px; width: 44px; height: 44px; border-radius: 10px;
+    border: 2px solid #E5E1DC; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); padding: 0;
+    font: 700 20px/1 var(--brand); color: var(--ink); cursor: pointer; }
   .tips { margin: 8px 0 0; padding-left: 20px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
   .panel .tips { font-size: 14px; margin: 0; }
   .depothint { padding: 12px 14px; border-radius: 10px; background: #FBEEDF; }
@@ -497,8 +517,15 @@
        nicht die Karte (Entscheidung 12.12.2026). Knöpfe und Kästen rücken mit nach innen. */
     .mapwrap { --strip: 18px; background: #fff; }
     #map { left: var(--strip); right: var(--strip); }
-    .locate, .routebtn { right: calc(var(--strip) + 10px); }
+    .locate, .routebtn, .helpbtn { right: calc(var(--strip) + 10px); }
     .depotbox, .intro { left: calc(var(--strip) + 8px); }
+    .welbox { left: calc(var(--strip) + 8px); right: calc(var(--strip) + 8px); width: auto; max-width: none;
+      padding: 8px 12px; font-size: 14px; line-height: 1.35; }
+    .welbox h3 { font-size: 16px; margin: 0 84px 2px 0; }
+    .welbox .wlang { right: 46px; min-width: 38px; padding: 0 6px; }
+    .welbox p { margin-bottom: 4px; }
+    .welbox ol { gap: 3px; margin-bottom: 4px; }
+    .welbox .acts { margin-top: 4px; }
     .intro { right: calc(var(--strip) + 8px); }
     body:not(.sheet-open) .intro { display: block; }
     .panel { position: fixed; z-index: 1050; left: 0; right: 0; bottom: 0; min-width: 0; max-height: 72svh; overflow-y: auto;
@@ -615,6 +642,23 @@
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <p class="intro" data-i18n="introMobile"></p>
         <div class="toast" id="toast" role="status" hidden></div>
+        <button type="button" class="helpbtn" id="welOpen" data-i18n-aria="welOpen" aria-controls="welBox" aria-expanded="false">?</button>
+        <div class="welbox" id="welBox" role="dialog" aria-labelledby="welT" tabindex="-1" hidden>
+          <h3 id="welT" data-i18n="welT"></h3>
+          <p data-i18n="welP"></p>
+          <ol>
+            <li><span class="n" aria-hidden="true">1</span><span><b data-i18n="wel1L"></b> <span data-i18n="wel1"></span></span></li>
+            <li><span class="n" aria-hidden="true">2</span><span><b data-i18n="wel2L"></b> <span data-i18n="wel2"></span></span></li>
+            <li><span class="n" aria-hidden="true">3</span><span><b data-i18n="wel3L"></b> <span data-i18n="wel3"></span></span></li>
+          </ol>
+          <p data-i18n="welAcc"></p>
+          <div class="acts">
+            <button type="button" class="btn red" id="welGo" data-i18n="welGo"></button>
+            <button type="button" class="btn line" id="welHow" data-i18n="welHow"></button>
+          </div>
+          <button type="button" class="wlang" id="welLang"></button>
+          <button type="button" class="sheet-x" id="welX" aria-label="Schließen" data-i18n-aria="close">×</button>
+        </div>
         <div class="depotbox" id="depotBox" role="note" aria-labelledby="depotBoxT" hidden>
           <h3 id="depotBoxT" data-i18n="depotBoxT"></h3>
           <p data-i18n="depotBoxP"></p>
@@ -832,6 +876,12 @@
     <details open id="q2d"><summary data-i18n="q2"></summary><p data-i18n="a2"></p><p data-i18n="a2tipsT"></p><ul class="tips" data-tips></ul></details>
     <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
     <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
+    <details><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
+    <details><summary data-i18n="q6"></summary><p data-i18n="a6"></p></details>
+    <details><summary data-i18n="q7"></summary><p data-i18n="a7"></p></details>
+    <details><summary data-i18n="q8"></summary><p data-i18n="a8"></p></details>
+    <details><summary data-i18n="q9"></summary><p data-i18n="a9"></p></details>
+    <details><summary data-i18n="q10"></summary><p data-i18n="a10"></p></details>
     <div class="ask">
       <p style="margin:0;font-weight:600" data-i18n="askL"></p>
       <p style="margin:0;color:var(--text)" data-i18n="askP"></p>
@@ -846,6 +896,7 @@
     <h2 data-i18n="aboutT"></h2>
     <p data-i18n="about1"></p>
     <p data-i18n="about2"></p>
+    <p data-i18n="aboutFree"></p>
     <p data-i18n="about3"></p>
   </div>
   <div class="goals">
@@ -946,6 +997,14 @@ const T = {
     goalText: "{n} von {goal} aktiven Aufräumern",
     activeExpl: "Aktiv ist, wer in den letzten 30 Tagen mindestens eine Stelle mit Vorher-Nachher-Foto beseitigt hat, allein oder in einer Team-Route. Unser Ziel für den Pilot: 200 Aktive.",
     pDepot: "Depots warten auf Abholung", pDepotS: "Depots",
+    welT: "Willkommen bei Clean Veedel",
+    welP: "Die Karte zeigt, wo in Köln Müll liegt und wo er beseitigt wurde.",
+    wel1L: "Melden:", wel1: "Zoom rein und tipp auf die Stelle. Geht ohne Konto.",
+    wel2L: "Wegräumen:", wel2: "Räum den Müll weg und hak die Stelle mit Foto ab.",
+    wel3L: "Sehen:", wel3: "Rot ist offen, grün ist sauber.",
+    welAcc: "Mit Konto sammelst du Punkte für dein Veedel.",
+    welGo: "Los geht's", welHow: "So geht's", welOpen: "Willkommen und Kurzanleitung öffnen",
+    welLangA: "EN – switch page to English",
     depotBoxT: "Depots richtig anlegen",
     depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
     depotMore: "Mehr dazu", depotWhat: "Was ist ein Depot?",
@@ -1054,17 +1113,30 @@ const T = {
     honorP: "Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei engagiertesten Aufräumer vor und sagen mit einer Kleinigkeit Danke. Nur wer im Profil zustimmt, wird genannt.",
     faqTitle: "Fragen und Antworten",
     q1: "Brauche ich ein Konto?",
-    a1: "Nein. Melden und Wegräumen geht ohne Konto. Mit Konto bestätigst du Stellen und sammelst Punkte.",
+    a1: "Melden geht ohne Konto. Räumst du ohne Konto weg, wird die Stelle grau markiert, bis jemand mit Konto sie kontrolliert. Mit Konto kannst du Fotos anhängen, Stellen abhaken und Punkte sammeln.",
     q2: "Warum stehen manchmal Müllsäcke an der Straße?",
-    a2: "Das sind Depots. Hier warten Säcke mit gesammeltem Müll auf die Abholung. Volle Säcke lassen sich viel leichter abholen als Müll, der verstreut in Büschen und am Straßenrand liegt. Dass anfangs mehr Säcke an der Straße stehen, ist eine Übergangsphase. Später bekommt die Stadt Zugang zur Karte und sieht genau, wo Säcke auf Abholung warten.",
+    a2: "Das sind Depots. Hier warten Säcke mit gesammeltem Müll auf die Abholung. Volle Säcke lassen sich viel leichter abholen als Müll, der verstreut in Büschen und am Straßenrand liegt. Ein Depot bleibt auf der Karte, bis es abgeholt ist; jedes Konto kann es als abgeholt markieren. Wir haben die AWB angefragt, damit Depots gezielt abgeholt werden.",
     q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
     a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und bestätigt sie. Die Punkte bekommt die Person, die kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
     q4: "Wofür gibt es Punkte?",
-    a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Wurde die Stelle mit Foto gemeldet, reicht dein Nachher-Foto. Wer ohne Foto abhakt, bekommt keine Punkte. Die Punkte sammelst du in deinem Profil. Zusätzlich zählt jede Beseitigung in der Rangliste für ein Veedel deiner Wahl. Räumst du eine Stelle weg, die du selbst gemeldet hast, gibt es keinen Punkt. Melden zwei andere Konten mit Foto, dass eine Stelle doch nicht sauber ist, wird sie wieder offen und die Punkte dafür werden abgezogen. Eine öffentliche Rangliste für Personen gibt es nicht.",
+    a4: "Für bestätigte Beseitigungen mit Vorher-Nachher-Foto. Wurde die Stelle mit Foto gemeldet, reicht dein Nachher-Foto. Wer ohne Foto abhakt, bekommt keine Punkte. Die Punkte sammelst du in deinem Profil. Zusätzlich zählt jede Beseitigung in der Rangliste für das Veedel, in dem du aufgeräumt hast, oder dein eigenes. Räumst du eine Stelle weg, die du selbst gemeldet hast, gibt es keinen Punkt. Melden zwei andere Konten mit Foto, dass eine Stelle doch nicht sauber ist, wird sie wieder offen und die Punkte dafür werden abgezogen. Dieselbe meldende Person bringt dir nur beim ersten Mal Punkte. Bei Team-Routen werden die Punkte unter allen Teilnehmenden mit Konto geteilt. Eine öffentliche Rangliste für Personen gibt es nicht.",
+    q5: "Was bedeuten die Punkte auf der Karte?",
+    a5: "Rot: Hier liegt Müll. Grau: Jemand hat ohne Konto weggeräumt, das muss noch kontrolliert werden. Orange mit „D“: Gesammelte Säcke warten auf Abholung. Grün: sauber, der Punkt bleibt eine Woche. Rot-gelb gestreift: Gefahr, z. B. Scherben. Mit Totenkopf: Lebensgefahr, z. B. Giftköder. Ein Kamera-Symbol zeigt, dass ein Foto dabei ist.",
+    q6: "Was mache ich bei Scherben, Spritzen oder Giftködern?",
+    a6: "Spritzen und Giftköder nicht anfassen. Melde die Stelle als Gefahr. Danach zeigt dir die Seite, wo du sie zusätzlich bei der Stadt oder der Polizei melden kannst. Bei akuter Gefahr: 110.",
+    q7: "Wohin mit dem gesammelten Müll?",
+    a7: "Kleine Mengen in einen öffentlichen Mülleimer oder deine eigene Restmülltonne. Größere Mengen gut verknotet als Depot an einer Stelle sammeln. Sperrmüll und Gefährliches nicht anfassen, sondern melden.",
+    q8: "Was ist eine Team-Route?",
+    a8: "Ihr sammelt zu mehreren eine Strecke ab. Eine Person plant die Route, teilt den Link und hakt die Stellen mit Fotos ab. Am Ende werden die Punkte unter allen mit Konto aufgeteilt.",
+    q9: "Warum habe ich keinen Punkt bekommen?",
+    a9: "Punkte gibt es nur mit Foto. Keine Punkte gibt es für eigene Meldungen und, nach dem ersten Mal, für Stellen derselben meldenden Person. Bei Team-Routen wird geteilt.",
+    q10: "Eine Meldung stimmt nicht. Was tun?",
+    a10: "Liegt dort nichts, tipp mit Konto auf „Nichts da / Fake“. Bei Meldungen mit Foto braucht es dafür ein zweites Konto. Ist eine grüne Stelle doch nicht sauber, tipp auf „Hier ist nicht sauber“ und mach ein Foto.",
     askL: "Deine Frage ist nicht dabei?", askP: "Schreib uns über das Kontaktformular.", askBtn: "Zum Kontakt",
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf.",
     about1: "Clean Veedel ist eine Mitmach-Karte für Köln. Wir warten nicht darauf, dass jemand anderes den Müll wegräumt.",
-    about2: "Jede gemeldete und weggeräumte Ecke steckt andere an. So packen mehr Menschen mit an, und wer einmal aufgeräumt hat, wirft weniger weg.",
+    about2: "Jede gemeldete und weggeräumte Ecke steckt andere an. So packen mehr Menschen mit an, und wer selbst aufräumt, sieht Müll mit anderen Augen.",
+    aboutFree: "Clean Veedel ist eine ehrenamtliche Initiative aus Köln, kostenlos und nicht kommerziell. Der Code ist offen. Wir nutzen keine Cookies.",
     about3: "Weil du dein Veedel liebst.",
     goalsT: "Unsere Ziele",
     g1: "200 aktive Aufräumer drei Monate nach dem Launch", g2: "Weniger Müll in jedem Veedel", g3: "Später: Depots direkt an die Stadt melden",
@@ -1116,6 +1188,14 @@ const T = {
     goalText: "{n} of {goal} active cleaners",
     activeExpl: "Active means you cleaned up at least one spot with a before and after photo in the last 30 days, alone or on a team route. Our goal for the pilot: 200 active cleaners.",
     pDepot: "depots awaiting pick-up", pDepotS: "depots",
+    welT: "Welcome to Clean Veedel",
+    welP: "The map shows where litter lies in Cologne and where it has been cleaned up.",
+    wel1L: "Report:", wel1: "Zoom in and tap the spot. No account needed.",
+    wel2L: "Clean up:", wel2: "Pick up the litter and check off the spot with a photo.",
+    wel3L: "See:", wel3: "Red is open, green is clean.",
+    welAcc: "With an account you collect points for your Veedel.",
+    welGo: "Let's go", welHow: "How it works", welOpen: "Open welcome and quick guide",
+    welLangA: "DE – Seite auf Deutsch umstellen",
     depotBoxT: "Setting up depots properly",
     depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
     depotMore: "Learn more", depotWhat: "What is a depot?",
@@ -1224,17 +1304,30 @@ const T = {
     honorP: "There is no ranking of people. Once or twice a year we introduce the three most engaged volunteers and give them a small thank you. Only people who agree to this in their profile are named.",
     faqTitle: "Questions and answers",
     q1: "Do I need an account?",
-    a1: "No. Reporting and cleaning up work without an account. With an account you confirm spots and collect points.",
+    a1: "Reporting works without an account. If you clean up without an account, the spot is marked grey until someone with an account checks it. With an account you can add photos, check off spots and collect points.",
     q2: "Why are there sometimes rubbish bags by the road?",
-    a2: "Those are depots: bags of collected litter waiting to be picked up. Full bags are much easier to collect than litter scattered in bushes and along the roadside. At first you may see more bags by the road. That is a transition phase. Later the city will get access to the map and see exactly where bags are waiting for pick-up.",
+    a2: "Those are depots: bags of collected litter waiting to be picked up. Full bags are much easier to collect than litter scattered in bushes and along the roadside. A depot stays on the map until it has been picked up; any account can mark it as picked up. We have asked the AWB (Cologne's waste company) to pick up depots specifically.",
     q3: "What happens if I tap “cleaned up” without an account?",
     a3: "The spot is marked grey. Someone with an account checks it on site and confirms it. The person who checks gets the points. Unchecked, the spot is open again after 72 hours.",
     q4: "What do I get points for?",
-    a4: "For confirmed clean-ups with a before-and-after photo. If the spot was reported with a photo, your after photo is enough. Checking off without photos gives no points. Your points are collected in your profile. Each clean-up also counts for one Veedel of your choice in the ranking. Cleaning up a spot you reported yourself gives no points. If two other accounts report with a photo that a spot is not clean after all, it becomes open again and the points for it are removed. There is no public ranking of people.",
+    a4: "For confirmed clean-ups with a before-and-after photo. If the spot was reported with a photo, your after photo is enough. Checking off without photos gives no points. Your points are collected in your profile. Each clean-up also counts in the ranking for the Veedel where you cleaned up, or for your own. Cleaning up a spot you reported yourself gives no points. If two other accounts report with a photo that a spot is not clean after all, it becomes open again and the points for it are removed. The same reporter only gets you points the first time. On team routes the points are shared among all participants with an account. There is no public ranking of people.",
+    q5: "What do the dots on the map mean?",
+    a5: "Red: there is litter here. Grey: someone cleaned up without an account; this still needs to be checked. Orange with “D”: collected bags waiting to be picked up. Green: clean, the dot stays for a week. Red-yellow stripes: danger, e.g. broken glass. With a skull: danger to life, e.g. poison bait. A camera icon shows that a photo is included.",
+    q6: "What do I do about broken glass, syringes or poison bait?",
+    a6: "Don't touch syringes or poison bait. Report the spot as a hazard. The site then shows you where you can also report it to the city or the police. In acute danger: call 110.",
+    q7: "Where do I put the collected litter?",
+    a7: "Small amounts go in a public litter bin or your own residual waste bin. Collect larger amounts, tied up well, as a depot in one place. Don't touch bulky waste or anything hazardous; report it instead.",
+    q8: "What is a team route?",
+    a8: "Several of you clean up a route together. One person plans the route, shares the link and checks off the spots with photos. At the end the points are shared among everyone with an account.",
+    q9: "Why didn't I get a point?",
+    a9: "Points only come with a photo. There are no points for your own reports or, after the first time, for spots from the same reporter. On team routes points are shared.",
+    q10: "A report is wrong. What can I do?",
+    a10: "If there is nothing there, tap “Nothing there / fake” (account needed). For reports with a photo, a second account is needed. If a green spot isn't clean after all, tap “Not clean here” and take a photo.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself.",
     about1: "Clean Veedel is a community map for Cologne. We don't wait for someone else to clean up the litter.",
-    about2: "Every reported and cleaned spot inspires others. More people join in, and anyone who has cleaned up once throws away less.",
+    about2: "Every reported and cleaned spot inspires others. More people join in, and anyone who cleans up themselves sees litter with different eyes.",
+    aboutFree: "Clean Veedel is a volunteer initiative from Cologne, free and non-commercial. The code is open. We don't use cookies.",
     about3: "Because you love your Veedel.",
     goalsT: "Our goals",
     g1: "200 active cleaners three months after launch", g2: "Less litter in every Veedel", g3: "Later: report depots directly to the city",
@@ -1480,6 +1573,46 @@ function setDepots(on) {
 }
 $("pillDepot").addEventListener("click", () => setDepots(!showDepot));
 $("depotBoxX").addEventListener("click", () => { $("depotBox").hidden = true; });
+
+// ---------- Willkommens-Box (Entscheidung Simon, 14.12.2026) ----------
+// Einmal pro Browser-Sitzung (sessionStorage: nur dieser Tab, weg beim Schließen; kein Cookie, kein localStorage).
+// Nicht über einen Team-Route-Link. Der „?“-Knopf an der Karte öffnet sie jederzeit wieder.
+const WEL_KEY = "cv-welcome-seen";
+let welReturn = null;
+function openWelcome() {
+  welReturn = document.activeElement;
+  $("depotBox").hidden = true;
+  $("welBox").hidden = false;
+  $("welOpen").setAttribute("aria-expanded", "true");
+  $("welBox").focus({ preventScroll: true });
+}
+function closeWelcome(focusBack = true) {
+  if ($("welBox").hidden) return;
+  $("welBox").hidden = true;
+  $("welOpen").setAttribute("aria-expanded", "false");
+  if (!focusBack) return;
+  const back = welReturn && document.contains(welReturn) && welReturn !== document.body ? welReturn : $("welOpen");
+  back.focus({ preventScroll: true });
+}
+$("welOpen").addEventListener("click", () => ($("welBox").hidden ? openWelcome() : closeWelcome()));
+$("welX").addEventListener("click", () => closeWelcome());
+$("welGo").addEventListener("click", () => closeWelcome());
+$("welHow").addEventListener("click", () => {
+  closeWelcome(false);
+  const y = $("sogehts").getBoundingClientRect().top + scrollY - header.offsetHeight;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+  const h = $("sogehts").querySelector("h2");
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+});
+$("welLang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
+$("welBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeWelcome(); } });
+(function firstWelcome() {
+  if (/^#team=/.test(location.hash)) return;
+  let seen = false;
+  try { seen = sessionStorage.getItem(WEL_KEY) === "1"; sessionStorage.setItem(WEL_KEY, "1"); } catch (e) { /* gesperrt: einfach zeigen */ }
+  if (!seen) openWelcome();
+})();
 // „Mehr dazu“ / „Was ist ein Depot?“: zu „Fragen“ springen und q2 aufklappen
 function openDepotFaq() {
   $("depotBox").hidden = true;
@@ -2548,6 +2681,10 @@ function applyLang() {
   });
   $("desc").placeholder = t("desc");
   $("lang").innerHTML = lang === "de" ? "<b>DE</b> · EN" : "DE · <b>EN</b>";
+  // Sprachknopf in der Willkommens-Box zeigt die jeweils andere Sprache
+  $("welLang").textContent = lang === "de" ? "EN" : "DE";
+  $("welLang").lang = lang === "de" ? "en" : "de";
+  $("welLang").setAttribute("aria-label", t("welLangA"));
   setMenu(menuOpen);
   setAttribution();
   renderNewChips();
