@@ -146,6 +146,9 @@
   .a2hs { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
   .a2hs summary { font-weight: 600; color: var(--ink); cursor: pointer; min-height: 32px; display: flex; align-items: center; }
   .a2hs p { margin: 8px 0 0; font-size: 14px; }
+  .a2hs summary { list-style: none; } .a2hs summary::-webkit-details-marker { display: none; }
+  .a2hs summary::after { content: "+"; margin-left: auto; padding-left: 12px; color: var(--muted); font-weight: 400; font-size: 20px; }
+  .a2hs[open] summary::after { content: "−"; }
   .ovl-in .sheet-x { top: 4px; right: 4px; z-index: 2; background: #fff; border-radius: 22px; }   /* am Dialog verankert: scrollt nicht weg */
   .tips { margin: 8px 0 0; padding-left: 20px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
   .panel .tips { font-size: 14px; margin: 0; }
@@ -362,7 +365,8 @@
   .faq { max-width: 880px; }
   dialog.faqdlg { width: min(680px, calc(100% - 24px)); }
   .faqdlg .faq details { background: var(--sand); padding: 14px 16px; }
-  .faqdlg .faq summary { font-size: 16px; padding-right: 4px; }
+  .faqdlg .faq summary { font-size: 16px; padding-right: 4px; display: flex; align-items: center; gap: 12px; }
+  .faqdlg .faq summary::after { float: none; flex: none; margin-left: auto; }
   .faqdlg .ask { background: var(--sand); margin-top: 16px; }
   .faq details { background: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 8px; }
   .faq summary { font-weight: 600; font-size: 17px; cursor: pointer; list-style: none; }
