@@ -110,3 +110,7 @@ Keine kritischen, hohen oder mittleren Funde.
 2. Nach Ausführen von Migration 17 die beiden Funktionen live mit `anon` gegenprüfen (erwartet: 401 statt 404).
 3. Rolle `authenticated` live wurde nicht getestet. Die Aussagen dazu beruhen auf dem Lesen des Codes und, sobald
    ausgeführt, auf dem Prüfskript.
+
+## Nachtrag 14.12.2026
+
+- Fund 1 (alter Trigger `flag_after_insert`): behoben mit Migration `20261214_18_alter_hinweis_trigger_weg.sql`, Test `supabase/tests/hinweis_trigger_test.sql`, unabhängig gelesen (keine Funde). Noch nicht ausgeführt.

@@ -153,6 +153,9 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   ausgeführt (06.12.2026), Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` bestanden. Edge Function `submit-report` Version 9 deployt (06.12.2026).
   `20261212_17_routenpunkte_eigene_gefahr` (Punkte-Vorschau, eigene Gefahr-Meldungen, nur lesende Funktionen) ist
   NOCH NICHT ausgeführt; Test `routenpunkte_test.sql`. Ohne sie fehlen nur Punktehinweis und Kasten im Pin-Fenster später.
+  `20261214_18_alter_hinweis_trigger_weg` (Fund 1 der Prüfung `docs/pruefung-2026-12.md`, Entscheidung Simon 14.12.2026:
+  alter Trigger `flag_after_insert` „ab 3 Hinweisen ausblenden“ entfernt, Fake-Regel steckt nur in `flag_fake()`,
+  `reports.flag_count` veraltet) ist NOCH NICHT ausgeführt; Test `hinweis_trigger_test.sql`.
 * Skripte `assets/cv.js` und `assets/route.js` werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
