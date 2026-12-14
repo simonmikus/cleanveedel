@@ -152,7 +152,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261205_14_kategorien_abstand`, `_15_ergaenzungen_fake`, `_16_zurueckstufen` (PR #8) sind
   ausgeführt (06.12.2026), Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` bestanden. Edge Function `submit-report` Version 9 deployt (06.12.2026).
   `20261212_17_routenpunkte_eigene_gefahr` (Punkte-Vorschau, eigene Gefahr-Meldungen, nur lesende Funktionen) ist
-  NOCH NICHT ausgeführt; Test `routenpunkte_test.sql`. Ohne sie fehlen nur Punktehinweis und Kasten im Pin-Fenster später.
+  ausgeführt (14.12.2026), Test `routenpunkte_test.sql` bestanden (Supabase verbietet direktes Löschen aus
+  `storage.objects`; Tests stellen fehlende Fotos über einen Pfad ohne Upload nach).
   `20261214_18_alter_hinweis_trigger_weg` (Fund 1 der Prüfung `docs/pruefung-2026-12.md`, Entscheidung Simon 14.12.2026:
   alter Trigger `flag_after_insert` „ab 3 Hinweisen ausblenden“ entfernt, Fake-Regel steckt nur in `flag_fake()`,
   `reports.flag_count` veraltet) ist ausgeführt (14.12.2026), Test `hinweis_trigger_test.sql` bestanden.
