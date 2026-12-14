@@ -67,8 +67,8 @@
   }
 
   .pills { border-top: 1px solid var(--line2); }
-  .pills .wrap { display: flex; gap: 10px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
-  .pill { height: 40px; padding: 0 14px 0 18px; border-radius: 20px; border: 0; font-size: 14px; font-weight: 500;
+  .pills .wrap { display: flex; gap: 10px; padding-top: 6px; padding-bottom: 6px; flex-wrap: wrap; }
+  .pill { height: 36px; padding: 0 14px 0 18px; border-radius: 20px; border: 0; font-size: 14px; font-weight: 500;
     display: flex; align-items: center; gap: 8px; white-space: nowrap;
     box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.06); transition: transform .15s, box-shadow .15s; }
   .pill:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.14); }
@@ -96,19 +96,28 @@
   .welbox:focus { outline: none; }
   .welbox h3 { margin: 0 92px 4px 0; font-size: 17px; line-height: 1.3; }
   .welbox p { margin: 0 0 8px; color: var(--text); }
-  .welbox ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
-  .welbox li { display: flex; gap: 8px; align-items: baseline; color: var(--text); }
-  .welbox li .n { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #fff;
+  .ovl-in ol, .welbox ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .ovl-in li, .welbox li { display: flex; gap: 8px; align-items: baseline; color: var(--text); }
+  .ovl-in li .n, .welbox li .n { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #fff;
     font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; transform: translateY(-1px); }
-  .welbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .welbox .acts .btn { min-height: 44px; padding: 8px 16px; }
+  .ovl-in .acts, .welbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ovl-in .acts .btn, .welbox .acts .btn { min-height: 44px; padding: 8px 16px; }
   .welbox .sheet-x { top: 2px; right: 2px; }
   .welbox .wlang { position: absolute; top: 8px; right: 50px; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 16px;
     border: 1.5px solid var(--line); background: #fff; font: 600 13px var(--body, inherit); color: var(--ink); cursor: pointer; }
   .welbox .wlang::after { content: ""; position: absolute; inset: -6px 0; }   /* Trefferfläche 44 px hoch */
   .helpbtn { position: absolute; z-index: 500; right: 10px; top: 216px; width: 44px; height: 44px; border-radius: 10px;
-    border: 2px solid #E5E1DC; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); padding: 0;
-    font: 700 20px/1 var(--brand); color: var(--ink); cursor: pointer; }
+    border: 2px solid var(--text); background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); padding: 0;
+    display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; }
+  .helpbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .helpbtn svg .dot { fill: currentColor; stroke: none; }
+  dialog.overlay { border: 0; padding: 0; border-radius: 16px; width: min(440px, calc(100% - 24px)); max-height: calc(100svh - 48px);
+    background: #fff; color: var(--ink); box-shadow: 0 10px 40px rgba(0,0,0,.3); font-size: 15px; line-height: 1.45; }
+  dialog.overlay::backdrop { background: rgba(26,26,26,.45); }
+  .ovl-in { position: relative; padding: 18px 18px 18px; max-height: calc(100svh - 48px); overflow: auto; box-sizing: border-box; }
+  .ovl-in h2 { margin: 0 44px 8px 0; font: 600 20px/1.3 var(--brand); color: var(--ink); }
+  .ovl-in p { margin: 0 0 10px; color: var(--text); }
+  .ovl-in .sheet-x { top: 4px; right: 4px; }
   .tips { margin: 8px 0 0; padding-left: 20px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
   .panel .tips { font-size: 14px; margin: 0; }
   .depothint { padding: 12px 14px; border-radius: 10px; background: #FBEEDF; }
@@ -151,13 +160,24 @@
   .locate { position: absolute; z-index: 500; right: 10px; top: 112px; width: 44px; height: 44px; border-radius: 10px;
     border: 1px solid var(--input); background: #fff; font-size: 20px; }
   .locate { display: flex; align-items: center; justify-content: center; padding: 0; background: #fff !important;
-    border: 0 !important; box-shadow: inset 0 0 0 1.5px var(--red), 0 2px 6px rgba(0,0,0,.2); } /* Linie als Schatten: Chrome rundet border 1.5px auf 1px ab */
+    border: 0 !important; box-shadow: inset 0 0 0 2px var(--red), 0 2px 6px rgba(0,0,0,.2); } /* Linie als Schatten: Chrome rundet border 1.5px auf 1px ab */
+  /* Standort (Usability-Test 14.12.2026): Logo-Pin mit Kreis darunter, durchgestrichen, solange der Standort nicht aktiv ist */
+  .locate > svg:first-child { width: 17px; height: 24px; transform: translateY(-3.5px); }
+  .locx { position: absolute; inset: 0; width: 44px; height: 44px; fill: none; stroke: var(--red); stroke-width: 1.3; stroke-linecap: round; pointer-events: none; }
+  .locx .sk { stroke-width: 1.5; }   /* Ecke zu Ecke, um den Pin ausgespart (Maske) */
+  .locate.on .locx .sk { display: none; }
+  /* Maske #locm: Pin-Form aus dem Logo (cvl-pin), translate(13.5 6.5) scale(.34) passt zu 17 × 24 px und translateY(-3.5px)
+     oben. Wird das Logo im Knopf größer oder verschoben, die Werte in der Maske mit anpassen. */
   .herebtn { position: absolute; z-index: 550; left: 50%; bottom: 26px; transform: translateX(-50%); flex: none;
     padding: 0 24px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
   body.sheet-open .herebtn { display: none; }
-  body.here-on .intro { display: none !important; }
+  body.here-on .intro, body.intro-off .intro { display: none !important; }
+  .intro p { margin: 0; padding-right: 30px; }
+  .intro .sheet-x { top: 0; right: 0; }
   .intro { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 26px; margin: 0; padding: 12px 14px;
     border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; }
+  /* Nach dem Melden einer Gefahr: nur Titel und Behörden-Kasten */
+  #p-pin.govonly > :not(#pinBadge, #pinTitle, #pinMeta, #govBox, [data-close]) { display: none !important; }
   .toast { position: absolute; z-index: 600; left: 50%; top: 16px; transform: translateX(-50%); background: var(--ink); color: #fff;
     padding: 10px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,.2);
     width: max-content; max-width: calc(100% - 120px); text-align: center; }
@@ -369,14 +389,26 @@
   .pin .pcam { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 9px;
     background: var(--ink); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
   .pin .pcam svg, .lcam svg { width: 11px; height: 11px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  /* Standort, Route, Info unten rechts über der Quellenangabe (Entscheidung Simon, 14.12.2026, Schalter TOOLS_BOTTOM_RIGHT) */
+  body.tools-br .locate { top: auto; bottom: 134px; }
+  body.tools-br .routebtn { top: auto; bottom: 82px; }
+  body.tools-br .helpbtn { top: auto; bottom: 30px; }
+  body.tools-br .intro { right: calc(var(--strip, 0px) + 64px) !important; }
+  /* Route-Planung als schmale Leiste am Handy: Knöpfe über die Leiste heben (--sheet-h = Höhe des Fensters) */
+  body.tools-br.rt-min .locate { bottom: calc(var(--sheet-h, 90px) + 120px); }
+  body.tools-br.rt-min .routebtn { bottom: calc(var(--sheet-h, 90px) + 68px); }
+  body.tools-br.rt-min .helpbtn { bottom: calc(var(--sheet-h, 90px) + 16px); }
   /* ---------- Route ---------- */
   .routebtn { position: absolute; z-index: 500; right: 10px; top: 164px; width: 44px; height: 44px; border-radius: 10px;
-    border: 2px solid #E5E1DC; background: #fff; display: flex; align-items: center; justify-content: center; padding: 0;
+    border: 2px solid var(--ink); background: #fff; display: flex; align-items: center; justify-content: center; padding: 0;
     box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .routebtn svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   /* Schalter: an = volle Farbe, aus = blass (Entscheidung 12.12.2026) */
   .routebtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
   .routebtn[aria-pressed="true"] svg { stroke: #fff; }
+  .routebtn svg .rdash { stroke-dasharray: 2.6 2.6; }                  /* gestrichelt (Usability-Test 14.12.2026) */
+  .routebtn svg .flag { fill: var(--ink); stroke-width: 1.2; }         /* Zielfahne statt Kreis am oberen Ende */
+  .routebtn[aria-pressed="true"] svg .flag { fill: #fff; }
   .routebtn.has[aria-pressed="false"] { opacity: .55; }
   /* Planung am Handy: schmale Leiste am unteren Rand, Karte frei */
   .rtbar { display: none; }
@@ -474,9 +506,9 @@
     .wrap { padding: 0 16px; }
     .head { height: 56px; gap: 8px; }
     /* Wortbildmarke etwas kleiner (Wunsch Simon, 13.12.2026), damit die Türme der Skyline nicht hineinragen */
-    .head .brand { font-size: 19px; }
-    .head .brand .mark { width: 23px; height: 32px; margin-right: 8px; }
-    .head .brand .test { font-size: 11px; margin-left: 5px; }
+    .head .brand { font-size: 17px; }
+    .head .brand .mark { width: 20px; height: 28px; margin-right: 7px; }
+    .head .brand .test { font-size: 10px; margin-left: 4px; }
     .burger { display: flex; }
     .nav { display: none; position: fixed; z-index: 1100; top: calc(60px + env(safe-area-inset-top)); right: 8px; width: 200px;
       flex-direction: column; align-items: stretch; gap: 0; background: #fff; border: 1px solid var(--line);
@@ -491,9 +523,9 @@
     .nav-foot { flex-direction: row; padding: 8px 8px 0; border-top: 1px solid var(--line2); margin-top: 6px; gap: 8px; }
     .login { flex: 1; height: 40px; border: 0; background: var(--ink); color: #fff; }
     /* Vier Knöpfe: passen sie nicht, wird die Reihe waagerecht wischbar statt gequetscht */
-    .pills .wrap { padding: 8px 12px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .pills .wrap { padding: 4px 12px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .pills .wrap::-webkit-scrollbar { display: none; }
-    .pill { flex: 1 0 auto; justify-content: center; height: 36px; padding: 0 8px; font-size: 12px; gap: 6px; }
+    .pill { flex: 1 0 auto; justify-content: center; height: 32px; padding: 0 8px; font-size: 12px; gap: 6px; }
     /* Hintergründe leicht durchscheinend, die Skyline schimmert durch (Wunsch Simon, 13.12.2026) */
     .pill.clean { background: color-mix(in srgb, var(--green) 94%, transparent); }
     .pill.open { background: color-mix(in srgb, var(--pill-gray) 70%, transparent); }
@@ -639,12 +671,27 @@
     <div class="maprow">
       <div class="mapwrap">
         <div id="map" role="application" aria-label="Karte"></div>
-        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="0 0 50 70" aria-hidden="true" focusable="false"><defs><clipPath id="cvl-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvl-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvl-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath></defs><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" style="fill:var(--red)"/><g clip-path="url(#cvl-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:#fff" stroke-width="7" clip-path="url(#cvl-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:#fff" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvl-pin)"/><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--red)" stroke-width="1" stroke-linejoin="miter"/></svg></button>
-        <button type="button" class="routebtn" id="routeBtn" aria-pressed="false" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
+        <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="0 0 50 70" aria-hidden="true" focusable="false"><defs><clipPath id="cvl-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvl-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvl-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath></defs><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" style="fill:var(--red)"/><g clip-path="url(#cvl-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:#fff" stroke-width="7" clip-path="url(#cvl-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:#fff" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvl-pin)"/><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--red)" stroke-width="1" stroke-linejoin="miter"/></svg><svg class="locx" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><defs><mask id="locm" maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="44"><rect width="44" height="44" fill="#fff"/><path transform="translate(13.5 6.5) scale(.34)" d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" fill="#000" stroke="#000" stroke-width="7"/></mask></defs><ellipse cx="22" cy="35.5" rx="8" ry="2.4"/><path class="sk" d="M5 5 39 39" mask="url(#locm)"/></svg></button>
+        <button type="button" class="routebtn" id="routeBtn" aria-pressed="false" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><path class="rdash" d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7"/><path d="M17.5 9.5V1.6"/><path class="flag" d="M17.5 1.8h5l-1.6 2.1 1.6 2.1h-5z"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
-        <p class="intro" data-i18n="introMobile"></p>
+        <div class="intro" id="intro"><p data-i18n="introMobile"></p><button type="button" class="sheet-x" id="introX" aria-label="Schließen" data-i18n-aria="close">×</button></div>
         <div class="toast" id="toast" role="status" hidden></div>
-        <button type="button" class="helpbtn" id="welOpen" data-i18n-aria="welOpen" aria-controls="welBox" aria-expanded="false">?</button>
+        <button type="button" class="helpbtn" id="infoBtn" data-i18n-aria="infoBtn" aria-haspopup="dialog" aria-controls="infoDlg"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle class="dot" cx="12" cy="7.4" r="1.3"/></svg></button>
+        <!-- Overlay (wiederverwendbar: Info, in Teil B auch Fragen). Schließen: X, Klick daneben, Esc. -->
+        <dialog class="overlay" id="infoDlg" aria-labelledby="infoT">
+          <div class="ovl-in">
+            <h2 id="infoT" data-i18n="infoT"></h2>
+            <p data-i18n="welP"></p>
+            <ol>
+              <li><span class="n" aria-hidden="true">1</span><span><b data-i18n="wel1L"></b> <span data-i18n="wel1"></span></span></li>
+              <li><span class="n" aria-hidden="true">2</span><span><b data-i18n="wel2L"></b> <span data-i18n="wel2"></span></span></li>
+              <li><span class="n" aria-hidden="true">3</span><span><b data-i18n="wel3L"></b> <span data-i18n="wel3"></span></span></li>
+            </ol>
+            <p data-i18n="welAcc"></p>
+            <div class="acts"><button type="button" class="btn red" id="infoHow" data-i18n="welHow"></button></div>
+            <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
+          </div>
+        </dialog>
         <div class="welbox" id="welBox" role="dialog" aria-labelledby="welT" tabindex="-1" hidden>
           <h3 id="welT" data-i18n="welT"></h3>
           <p data-i18n="welP"></p>
@@ -1005,7 +1052,7 @@ const T = {
     wel2L: "Wegräumen:", wel2: "Räum den Müll weg und hak die Stelle mit Foto ab.",
     wel3L: "Sehen:", wel3: "Rot ist offen, grün ist sauber.",
     welAcc: "Mit Konto sammelst du Punkte für dein Veedel.",
-    welGo: "Los geht's", welHow: "So geht's", welOpen: "Willkommen und Kurzanleitung öffnen",
+    welGo: "Los geht's", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", infoT: "Kurz erklärt",
     welLangA: "EN – switch page to English",
     depotBoxT: "Depots richtig anlegen",
     depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
@@ -1041,12 +1088,12 @@ const T = {
     fakeConfirmPhoto: "Hier liegt kein Müll und hat wohl auch keiner gelegen? Sobald ein zweites Konto das auch meldet, verschwindet die Meldung von der Karte.",
     fakeNoted: "Danke! Sobald ein zweites Konto das auch meldet, verschwindet die Meldung.",
     fakeOwn: "Deine eigene Meldung kannst du nicht als Fake melden.", fakeAlready: "Du hast diese Meldung schon als Fake gemeldet.",
-    needAfter: "Bitte mach ein Nachher-Foto.", doneNoPhoto: "Danke! Die Stelle ist abgehakt (ohne Punkte).", doneFake: "Danke! Die Meldung ist ausgeblendet.",
+    needAfter: "Bitte mach ein Nachher-Foto.", doneNoPhoto: "Abgehakt, ohne Punkte. Danke!", doneFake: "Danke! Die Meldung ist ausgeblendet.",
     limitNoPhoto: "Ohne Foto kannst du höchstens 10 Stellen pro Tag abhaken. Mit Fotos geht es weiter.",
     needsPhoto: "Diese Stelle wurde mit Foto gemeldet und kann nur mit Nachher-Foto abgehakt werden.",
     noReportPhoto: "Das Meldefoto fehlt. Bitte mach ein eigenes Vorher- und Nachher-Foto.", photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
     send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
-    thanks: "Danke! Deine Meldung ist jetzt auf der Karte.",
+    thanks: "Gemeldet. Danke!",
     outside: "Diese Stelle liegt nicht in Köln.",
     wording: "Bitte beschreib nur den Müll, ohne Beleidigungen.",
     duplicate: "Hier wurde in den letzten 24 Stunden schon Müll gemeldet (weniger als 10 m entfernt). Liegt noch mehr da? Erweitere die Meldung.",
@@ -1063,8 +1110,8 @@ const T = {
     disputeHint: "Fotografiere die Stelle so, wie sie jetzt aussieht. Erst wenn zwei Konten das melden, wird die Stelle wieder offen und die Punkte werden abgezogen.",
     disputePhoto: "Foto der Stelle jetzt (Pflicht)", disputeNote: "Höchstens 10 pro Tag.",
     disputeNeedPhoto: "Bitte mach ein Foto der Stelle.",
-    disputePending: "Danke! Die Stelle wird geprüft. Meldet ein zweites Konto dasselbe, wird sie wieder offen.",
-    disputeDone: "Danke! Die Stelle ist wieder offen.",
+    disputePending: "Als nicht sauber gemeldet. Wieder offen, sobald ein zweites Konto das auch meldet.",
+    disputeDone: "Als nicht sauber gemeldet. Die Stelle ist wieder offen.",
     disputeOwn: "Du hast hier selbst abgehakt, gemeldet oder warst in der Team-Route dabei. Dann kannst du nicht mitstimmen.",
     disputeAlready: "Du hast das hier schon gemeldet.", disputeLimit: "Du hast heute schon 10 Stellen als nicht sauber gemeldet.",
     notClean: "Diese Stelle ist nicht mehr als sauber eingetragen.",
@@ -1074,6 +1121,7 @@ const T = {
     captcha: "Der Spamschutz hat nicht geklappt. Bitte warte kurz und versuch es nochmal.",
     noCaptcha: "Bitte löse zuerst den Spamschutz.",
     geoErr: "Dein Standort konnte nicht ermittelt werden.",
+    geoDenied: "Standort nicht erlaubt. Du kannst ihn in den Einstellungen deines Browsers freigeben.",
     error: "Das hat nicht geklappt. Bitte versuch es später nochmal.",
     loadErr: "Meldungen konnten nicht geladen werden.",
     st_open: "Offen", st_marked: "Ohne Konto markiert", st_depot: "Depot · wartet auf Abholung", st_cleaned: "Sauber",
@@ -1086,12 +1134,12 @@ const T = {
     before: "Vorher-Foto", after: "Nachher-Foto", choose: "Foto wählen",
     confirmAcc: "Mit Konto abhaken · Punkte", checkAcc: "Vor Ort kontrollieren · Punkte",
     loginFirst: "Melde dich an, um abzuhaken und Punkte zu sammeln.",
-    markGuest: "Ohne Konto markieren", markNow: "Jetzt markieren",
+    markGuest: "Als weggeräumt markieren", markNow: "Jetzt markieren",
     markNote: "Ohne Konto wird die Stelle grau. Jemand mit Konto kontrolliert sie vor Ort und bekommt die Punkte. Ohne Kontrolle ist sie nach 72 Stunden wieder offen.",
-    marked: "Danke! Die Stelle ist jetzt grau markiert.",
+    marked: "Als weggeräumt markiert. Danke!",
     needDisp: "Bitte wähle, wohin der Müll kam.", needPhotos: "Bitte wähle ein Vorher- und ein Nachher-Foto.",
     uploading: "Fotos werden hochgeladen …",
-    doneClean: "Danke! Die Stelle ist jetzt grün.", doneDepot: "Danke! Das Depot ist jetzt auf der Karte.",
+    doneClean: "Abgehakt. Die Stelle ist jetzt grün.", doneDepot: "Danke! Das Depot ist jetzt auf der Karte.",
     noPoint: "Danke! Für diese Stelle gibt es keinen Punkt (eigene Meldung oder schon einmal von derselben Person).",
     photoErr: "Die Fotos konnten nicht geprüft werden. Bitte nimm zwei verschiedene Fotos.",
     notOpen: "Diese Stelle ist nicht mehr offen.",
@@ -1196,7 +1244,7 @@ const T = {
     wel2L: "Clean up:", wel2: "Pick up the litter and check off the spot with a photo.",
     wel3L: "See:", wel3: "Red is open, green is clean.",
     welAcc: "With an account you collect points for your Veedel (Cologne for neighbourhood).",
-    welGo: "Let's go", welHow: "How it works", welOpen: "Open welcome and quick guide",
+    welGo: "Let's go", welHow: "How it works", infoBtn: "Info and quick guide", infoT: "In short",
     welLangA: "DE – Seite auf Deutsch umstellen",
     depotBoxT: "Setting up depots properly",
     depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
@@ -1232,12 +1280,12 @@ const T = {
     fakeConfirmPhoto: "There is no litter here and probably never was? Once a second account reports this too, the report disappears from the map.",
     fakeNoted: "Thanks! Once a second account reports this too, the report disappears.",
     fakeOwn: "You cannot report your own report as fake.", fakeAlready: "You have already reported this as fake.",
-    needAfter: "Please take an after photo.", doneNoPhoto: "Thanks! The spot is checked off (no points).", doneFake: "Thanks! The report is now hidden.",
+    needAfter: "Please take an after photo.", doneNoPhoto: "Checked off, no points. Thanks!", doneFake: "Thanks! The report is now hidden.",
     limitNoPhoto: "You can check off at most 10 spots per day without photos. With photos you can keep going.",
     needsPhoto: "This spot was reported with a photo and can only be checked off with an after photo.",
     noReportPhoto: "The report photo is missing. Please take your own before and after photo.", photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
     send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
-    thanks: "Thanks! Your report is now on the map.",
+    thanks: "Reported. Thanks!",
     outside: "This spot is not in Cologne.",
     wording: "Please describe only the litter, without insults.",
     duplicate: "Litter was already reported here in the last 24 hours (less than 10 m away). Is there more? Add to the report.",
@@ -1254,8 +1302,8 @@ const T = {
     disputeHint: "Photograph the spot as it looks now. Only when two accounts report this does the spot become open again and the points are removed.",
     disputePhoto: "Photo of the spot now (required)", disputeNote: "10 per day at most.",
     disputeNeedPhoto: "Please take a photo of the spot.",
-    disputePending: "Thanks! The spot is being reviewed. If a second account reports the same, it becomes open again.",
-    disputeDone: "Thanks! The spot is open again.",
+    disputePending: "Reported as not clean. It opens again once a second account reports this too.",
+    disputeDone: "Reported as not clean. The spot is open again.",
     disputeOwn: "You checked off or reported this spot yourself, or took part in the team route. So you cannot vote here.",
     disputeAlready: "You have already reported this.", disputeLimit: "You have already reported 10 spots as not clean today.",
     notClean: "This spot is no longer listed as clean.",
@@ -1265,6 +1313,7 @@ const T = {
     captcha: "Spam protection failed. Please wait a moment and try again.",
     noCaptcha: "Please complete the spam protection first.",
     geoErr: "Your location could not be found.",
+    geoDenied: "Location not allowed. You can allow it in your browser settings.",
     error: "That did not work. Please try again later.",
     loadErr: "Reports could not be loaded.",
     st_open: "Open", st_marked: "Marked without account", st_depot: "Depot · waiting for pick-up", st_cleaned: "Clean",
@@ -1277,12 +1326,12 @@ const T = {
     before: "Before photo", after: "After photo", choose: "Choose photo",
     confirmAcc: "Check off with account · points", checkAcc: "Check on site · points",
     loginFirst: "Sign in to check off and collect points.",
-    markGuest: "Mark without account", markNow: "Mark now",
+    markGuest: "Mark as cleaned up", markNow: "Mark now",
     markNote: "Without an account the spot turns grey. Someone with an account checks it on site and gets the points. Unchecked, it is open again after 72 hours.",
-    marked: "Thanks! The spot is now marked grey.",
+    marked: "Marked as cleaned up. Thanks!",
     needDisp: "Please choose where the litter went.", needPhotos: "Please choose a before and an after photo.",
     uploading: "Uploading photos …",
-    doneClean: "Thanks! The spot is now green.", doneDepot: "Thanks! The depot is now on the map.",
+    doneClean: "Checked off. The spot is now green.", doneDepot: "Thanks! The depot is now on the map.",
     noPoint: "Thanks! This spot gives no point (your own report, or the same person again).",
     photoErr: "The photos could not be verified. Please use two different photos.",
     notOpen: "This spot is no longer open.",
@@ -1578,35 +1627,41 @@ $("depotBoxX").addEventListener("click", () => { $("depotBox").hidden = true; })
 
 // ---------- Willkommens-Box (Entscheidung Simon, 14.12.2026) ----------
 // Einmal pro Browser-Sitzung (sessionStorage: nur dieser Tab, weg beim Schließen; kein Cookie, kein localStorage).
-// Nicht über einen Team-Route-Link. Der „?“-Knopf an der Karte öffnet sie jederzeit wieder.
+// Nicht über einen Team-Route-Link. Der Info-Knopf „i“ an der Karte öffnet seit dem Usability-Test (14.12.2026)
+// statt der Box ein Overlay mit den Grundinformationen und dem Weg zu „So geht's“.
 const WEL_KEY = "cv-welcome-seen";
 let welReturn = null;
 function openWelcome() {
   welReturn = document.activeElement;
   $("depotBox").hidden = true;
   $("welBox").hidden = false;
-  $("welOpen").setAttribute("aria-expanded", "true");
   $("welBox").focus({ preventScroll: true });
 }
 function closeWelcome(focusBack = true) {
   if ($("welBox").hidden) return;
   $("welBox").hidden = true;
-  $("welOpen").setAttribute("aria-expanded", "false");
   if (!focusBack) return;
-  const back = welReturn && document.contains(welReturn) && welReturn !== document.body ? welReturn : $("welOpen");
+  const back = welReturn && document.contains(welReturn) && welReturn !== document.body ? welReturn : $("infoBtn");
   back.focus({ preventScroll: true });
 }
-$("welOpen").addEventListener("click", () => ($("welBox").hidden ? openWelcome() : closeWelcome()));
 $("welX").addEventListener("click", () => closeWelcome());
 $("welGo").addEventListener("click", () => closeWelcome());
-$("welHow").addEventListener("click", () => {
-  closeWelcome(false);
+$("welHow").addEventListener("click", () => { closeWelcome(false); goHowTo(); });
+// Overlays (<dialog>): Esc schließt von selbst, der Fokus geht an den auslösenden Knopf zurück.
+function openOverlay(id) { const d = $(id); if (!d.open) d.showModal(); }
+document.querySelectorAll("dialog.overlay").forEach((d) => {
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });   // Klick daneben (auf den Hintergrund)
+  d.querySelectorAll("[data-ovl-close]").forEach((b) => b.addEventListener("click", () => d.close()));
+});
+$("infoBtn").addEventListener("click", () => { closeWelcome(false); openOverlay("infoDlg"); });
+$("infoHow").addEventListener("click", () => { $("infoDlg").close(); goHowTo(); });
+function goHowTo() {
   const y = $("sogehts").getBoundingClientRect().top + scrollY - header.offsetHeight;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
   const h = $("sogehts").querySelector("h2");
   if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-});
+}
 $("welLang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 $("welBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeWelcome(); } });
 (function firstWelcome() {
@@ -1637,7 +1692,20 @@ function toast(text) {
   el.textContent = text;
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  toastTimer = setTimeout(() => { el.hidden = true; }, Math.min(6000, 2400 + text.length * 45));
+}
+// Nach Melden, Abhaken und „Hier ist nicht sauber“ (Usability-Test 14.12.2026): Fenster zu, Stelle mittig,
+// kurze Einblendung. Das Fenster der Stelle öffnet erst wieder, wenn jemand sie bewusst antippt.
+// Kasten „Tippe auf einen Punkt …“ am Handy: X blendet ihn für diesen Seitenaufruf aus (nichts gespeichert)
+$("introX").addEventListener("click", () => document.body.classList.add("intro-off"));
+// Knöpfe Standort, Route, Info unten rechts (Entscheidung Simon, 14.12.2026). false = wieder oben rechts.
+const TOOLS_BOTTOM_RIGHT = true;
+document.body.classList.toggle("tools-br", TOOLS_BOTTOM_RIGHT);
+new ResizeObserver(() => document.documentElement.style.setProperty("--sheet-h", $("panel").offsetHeight + "px")).observe($("panel"));
+function afterAction(r, text) {
+  closePanel();
+  if (r) map.panTo([r.lat, r.lng]);
+  toast(text);
 }
 
 async function loadReports() {
@@ -2089,6 +2157,7 @@ $("notCleanBtn").addEventListener("click", () => setDispute($("disputeBox").hidd
 
 function openPin(r) {
   clearDraft();
+  $("p-pin").classList.remove("govonly");
   if (selId !== r.id) {
     setGov(false);
     disposal = null; clearCleanPhotos();
@@ -2172,6 +2241,11 @@ function setGov(open) {
   $("govBtn").setAttribute("aria-expanded", String(open));
 }
 $("govBtn").addEventListener("click", () => setGov($("govBody").hidden));
+function openGovOnly(r) {
+  openPin(r);
+  $("p-pin").classList.add("govonly");
+  setGov(true);
+}
 function renderGov(r, open) {
   const show = canClean(r) && isDangerReport(r) && myDanger.has(r.id);
   $("govBox").hidden = !show;
@@ -2215,8 +2289,9 @@ $("locate").addEventListener("click", () => {
   navigator.geolocation.getCurrentPosition(
     (g) => {
       const ll = L.latLng(g.coords.latitude, g.coords.longitude);
-      if (!inKoeln(ll)) { toast(t("outside")); return; }
+      if (!inKoeln(ll)) { $("locate").classList.remove("on"); toast(t("outside")); return; }
       hereLL = ll;
+      $("locate").classList.add("on");   // Strich weg erst, wenn die Position wirklich da ist
       if (hereMarker) hereMarker.setLatLng(ll);
       else hereMarker = L.marker(ll, { interactive: false, keyboard: false, zIndexOffset: 1000,
         icon: L.divIcon({ className: "here", html: HERE_DOT, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(map);
@@ -2224,7 +2299,7 @@ $("locate").addEventListener("click", () => {
       $("hereBtn").hidden = false;
       document.body.classList.add("here-on");
     },
-    () => toast(t("geoErr")),
+    (e) => { $("locate").classList.remove("on"); toast(t(e && e.code === 1 ? "geoDenied" : "geoErr")); },
     { enableHighAccuracy: true, timeout: 10000 }
   );
 });
@@ -2391,11 +2466,13 @@ $("p-new").addEventListener("submit", async (e) => {
     }
     reports.unshift(r);
     resetNewForm();
-    toast(t("thanks"));
     const danger = isDangerReport(r);
     if (danger) myDanger.add(r.id);
-    openPin(r);
-    if (danger) { setGov(true); $("govBox").scrollIntoView({ block: "nearest" }); }
+    draw();
+    afterAction(r, t("thanks"));
+    // Gefahr (Entscheidung 12.12.2026, bestätigt 14.12.2026): danach ein kleines Fenster nur mit
+    // „Auch bei der Behörde melden?“, ohne Wegräumen und Abhaken.
+    if (danger) openGovOnly(r);
     loadStats();
   } catch (err) {
     setMsg("msg", t("error"), "err");
@@ -2420,8 +2497,8 @@ $("markBtn").addEventListener("click", async () => {
     const { status, data } = await callFunction({ type: "mark", report_id: r.id, token: tsToken.mark });
     if (status === 200) {
       r.status = "marked"; r.mark_count = (r.mark_count || 0) + 1;
-      toast(t("marked"));
-      openPin(r);
+      draw();
+      afterAction(r, t("marked"));
       loadStats();
     } else {
       setMsg("pinMsg", data.error === "not_open" ? t("notOpen") : errText(status, data.error), "err");
@@ -2452,8 +2529,8 @@ async function saveCleanup(r, body) {
   }
   r.status = body.disposal === "depot" ? "depot" : "cleaned";
   if (body.disposal === "depot" && !showDepot) setDepots(true);   // neues „D“ gleich sichtbar
-  toast(t(body.disposal === "depot" ? "doneDepot" : body.kind === "ohne_foto" ? "doneNoPhoto" : "doneClean"));
-  openPin(r);
+  draw();
+  afterAction(r, t(body.disposal === "depot" ? "doneDepot" : body.kind === "ohne_foto" ? "doneNoPhoto" : "doneClean"));
 }
 function cleanupError(err) {
   setMsg("pinMsg", cleanupErrorText(err), "err");
@@ -2574,12 +2651,12 @@ $("dspSend").addEventListener("click", async () => {
     setDispute(false);
     if (res === "demoted") {
       r.status = "open"; r.cleaned_at = null;
-      toast(t("disputeDone"));
+      draw();
+      afterAction(r, t("disputeDone"));
       loadStats(); loadRanking();
     } else {
-      toast(t("disputePending"));
+      afterAction(r, t("disputePending"));
     }
-    openPin(r);
   } catch (err) {
     const m = err.message || "";
     if (m === "login" || err.status === 401) { openAuth(); setMsg("dspMsg", ""); return; }
@@ -2710,6 +2787,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
-<script src="assets/route.js?v=20261214a"></script>
+<script src="assets/route.js?v=20261215a"></script>
 </body>
 </html>

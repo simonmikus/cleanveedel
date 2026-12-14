@@ -666,7 +666,7 @@ function renderRoute() {
     kids.push(el("p", { className: "note", text: tr("rtUntil", { time: fmtTime(expectedUntil()) }) }), msg,
       el("button", { type: "button", className: "btn red", text: t("rtSave"), on: { click: (e) => saveRoute(e.currentTarget) } }),
       el("button", { type: "button", className: "linkbtn", text: t("cancel"), on: { click: cancelRoute } }));
-    box.replaceChildren(...kids);
+    box.replaceChildren(...kids.filter((k) => k != null));   // ohne Startstelle ist ein Eintrag null (sonst Text „null“)
     return;
   }
 

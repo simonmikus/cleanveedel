@@ -111,10 +111,24 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Knöpfe „Los geht's“ (schließt) und „So geht's“ (springt). Daneben Knopf „EN“/„DE“, schaltet die ganze Seite um.
   Ohne Scrollen sichtbar auf 360 × 640 und Desktop, DE und EN, höchstens ca. 60 % der Kartenhöhe, Fließtext ≥ 14 px;
   Texte nicht kürzen ohne Simon. Einmal pro Browser-Sitzung (sessionStorage `cv-welcome-seen`, kein Cookie, kein
-  localStorage), nicht über `#team=`-Links, „?“-Knopf an der Karte öffnet sie wieder. Fokus in die Box, Esc/X/„Los
+  localStorage), nicht über `#team=`-Links, „?“-Knopf an der Karte öffnete sie wieder (seit 14.12.2026: Info-Knopf „i“, s. u.). Fokus in die Box, Esc/X/„Los
   geht's“ schließen und geben den Fokus zurück. heroText bleibt. Neue Fragen q5–q10 (Kartenpunkte, Gefahren,
   wohin mit dem Müll, Team-Route, warum kein Punkt, Meldung stimmt nicht), a1/a2/a4/about2 neu, Absatz `aboutFree`.
   DE-Texte wörtlich von Simon, EN sinngemäß.
+* Fenster und Knöpfe nach Usability-Test 1 (Entscheidung Simon, 14.12.2026, Übergabe `uebergabe-version-4.md` Teil A,
+  Branch `fenster-knoepfe`): Nach Melden, Abhaken, „Als weggeräumt markieren“ und „Hier ist nicht sauber“ schließt das
+  Fenster selbst, die Stelle bleibt mittig, kurze Einblendung (verschwindet von allein, Dauer nach Textlänge). Das Fenster
+  der neuen Stelle öffnet nach dem Melden nicht mehr (Tester hatte dort versehentlich „weggeräumt“ angetippt).
+  Gefahr/Scherben/Lebensgefahr: danach ein kleines Fenster nur mit „Auch bei der Behörde melden?“ (aufgeklappt), ohne
+  Wegräumen und Abhaken (`#p-pin.govonly`). Knopf „Ohne Konto markieren“ heißt „Als weggeräumt markieren“.
+  Standort-Knopf (ändert 05.12.2026): Logo-Pin mit Kreis darunter, Strich von Ecke zu Ecke (Pin ausgespart), bis die Position wirklich da ist;
+  bei Ablehnung bleibt der Strich, Hinweis `geoDenied`. Routen-Knopf: Linie gestrichelt, Zielfahne oben statt Kreis.
+  „?“ wird Info-Knopf „i“: öffnet ein Overlay (`<dialog class="overlay">`, wiederverwendbar, Schließen per X, Klick
+  daneben, Esc) mit Grundinfos und „So geht's“. Willkommens-Box erscheint weiter einmal pro Sitzung, aber nicht mehr per Knopf.
+  Rahmen (Vorschlag, Simon entscheidet im PR): Standort rot, Route `--ink`, Info `--text`, je 2 px, Kontrast zur Karte ≥ 3,5 : 1.
+  Leiste der vier Status-Knöpfe schmaler (Handy 32 px hoch, Karte 12 px höher). Standort, Route und Info sitzen unten
+  rechts über der Quellenangabe (Simon, 14.12.2026; Schalter `TOOLS_BOTTOM_RIGHT`), über der Routen-Leiste am Handy
+  angehoben (`--sheet-h`). Kasten „Tippe auf einen Punkt …“ mit X (nur für den Seitenaufruf).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
