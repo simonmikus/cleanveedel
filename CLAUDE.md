@@ -126,8 +126,9 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „?“ wird Info-Knopf „i“: öffnet ein Overlay (`<dialog class="overlay">`, wiederverwendbar, Schließen per X, Klick
   daneben, Esc) mit Grundinfos und „So geht's“. Willkommens-Box erscheint weiter einmal pro Sitzung, aber nicht mehr per Knopf.
   Rahmen (Vorschlag, Simon entscheidet im PR): Standort rot, Route `--ink`, Info `--text`, je 2 px, Kontrast zur Karte ≥ 3,5 : 1.
-  Leiste der vier Status-Knöpfe schmaler (Handy 32 px hoch, Karte 12 px höher). Knöpfe unten rechts nur als Probe,
-  Schalter `TOOLS_BOTTOM_RIGHT` in `index.html` (aus).
+  Leiste der vier Status-Knöpfe schmaler (Handy 32 px hoch, Karte 12 px höher). Standort, Route und Info sitzen unten
+  rechts über der Quellenangabe (Simon, 14.12.2026; Schalter `TOOLS_BOTTOM_RIGHT`), über der Routen-Leiste am Handy
+  angehoben (`--sheet-h`). Kasten „Tippe auf einen Punkt …“ mit X (nur für den Seitenaufruf).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).

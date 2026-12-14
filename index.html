@@ -389,11 +389,15 @@
   .pin .pcam { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 9px;
     background: var(--ink); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
   .pin .pcam svg, .lcam svg { width: 11px; height: 11px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  /* Probe (Usability-Test 14.12.2026, nicht festgelegt): Standort, Route, Info unten rechts über der Quellenangabe */
+  /* Standort, Route, Info unten rechts über der Quellenangabe (Entscheidung Simon, 14.12.2026, Schalter TOOLS_BOTTOM_RIGHT) */
   body.tools-br .locate { top: auto; bottom: 134px; }
   body.tools-br .routebtn { top: auto; bottom: 82px; }
   body.tools-br .helpbtn { top: auto; bottom: 30px; }
   body.tools-br .intro { right: calc(var(--strip, 0px) + 64px) !important; }
+  /* Route-Planung als schmale Leiste am Handy: Knöpfe über die Leiste heben (--sheet-h = Höhe des Fensters) */
+  body.tools-br.rt-min .locate { bottom: calc(var(--sheet-h, 90px) + 120px); }
+  body.tools-br.rt-min .routebtn { bottom: calc(var(--sheet-h, 90px) + 68px); }
+  body.tools-br.rt-min .helpbtn { bottom: calc(var(--sheet-h, 90px) + 16px); }
   /* ---------- Route ---------- */
   .routebtn { position: absolute; z-index: 500; right: 10px; top: 164px; width: 44px; height: 44px; border-radius: 10px;
     border: 2px solid var(--ink); background: #fff; display: flex; align-items: center; justify-content: center; padding: 0;
@@ -1694,9 +1698,10 @@ function toast(text) {
 // kurze Einblendung. Das Fenster der Stelle öffnet erst wieder, wenn jemand sie bewusst antippt.
 // Kasten „Tippe auf einen Punkt …“ am Handy: X blendet ihn für diesen Seitenaufruf aus (nichts gespeichert)
 $("introX").addEventListener("click", () => document.body.classList.add("intro-off"));
-// Probe: Knöpfe unten rechts (Simon entscheidet nach Screenshots). true = unten rechts, false = wie bisher.
-const TOOLS_BOTTOM_RIGHT = false;
+// Knöpfe Standort, Route, Info unten rechts (Entscheidung Simon, 14.12.2026). false = wieder oben rechts.
+const TOOLS_BOTTOM_RIGHT = true;
 document.body.classList.toggle("tools-br", TOOLS_BOTTOM_RIGHT);
+new ResizeObserver(() => document.documentElement.style.setProperty("--sheet-h", $("panel").offsetHeight + "px")).observe($("panel"));
 function afterAction(r, text) {
   closePanel();
   if (r) map.panTo([r.lat, r.lng]);
@@ -2782,6 +2787,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
-<script src="assets/route.js?v=20261214a"></script>
+<script src="assets/route.js?v=20261215a"></script>
 </body>
 </html>
