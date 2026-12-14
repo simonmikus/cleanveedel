@@ -468,6 +468,18 @@
   .pin .plock { position: absolute; left: -10px; top: -10px; font-size: 12px; font-style: normal; }
   #p-route .rthead { font-size: 13px; }
   #p-route .rtradii { gap: 6px; }
+  /* Route planen (B6): Schieberegler mit Beispiel, Abschluss-Knöpfe fest am unteren Rand */
+  #p-route > .btn, #p-route .rtfoot .btn { flex: none; min-height: 48px; }   /* sonst flex: 1 aus .btn → in der Spalte 23 px flach */
+  #p-route .rtrange { display: flex; flex-direction: column; gap: 4px; }
+  #p-route .rtrange input { width: 100%; height: 32px; margin: 0; accent-color: var(--red); }
+  #p-route .rtrx { font-size: 14px; color: var(--muted); }
+  #p-route .rtfoot { position: sticky; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: 4px;
+    margin: 0 -2px; padding: 8px 2px 4px; background: #fff; box-shadow: 0 -8px 12px -8px rgba(0,0,0,.15); }
+  /* Handy: bis an den unteren Rand des Fensters (dessen Innenabstand), damit darunter kein Text durchscheint */
+  @media (max-width: 899px) {
+    #p-route .rtfoot { bottom: calc(-22px - env(safe-area-inset-bottom)); margin-bottom: calc(-22px - env(safe-area-inset-bottom));
+      padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  }
   #p-route .rtnav .btn { flex: 1; height: 40px; }
   #p-route .warn { color: var(--depot); font-weight: 600; }
   #p-team .btn { flex: none; width: 100%; }
@@ -2934,6 +2946,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
-<script src="assets/route.js?v=20261215a"></script>
+<script src="assets/route.js?v=20261215b"></script>
 </body>
 </html>
