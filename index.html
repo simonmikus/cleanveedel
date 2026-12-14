@@ -114,10 +114,10 @@
   dialog.overlay { border: 0; padding: 0; border-radius: 16px; width: min(440px, calc(100% - 24px)); max-height: calc(100svh - 48px);
     background: #fff; color: var(--ink); box-shadow: 0 10px 40px rgba(0,0,0,.3); font-size: 15px; line-height: 1.45; }
   dialog.overlay::backdrop { background: rgba(26,26,26,.45); }
-  .ovl-in { position: relative; padding: 18px 18px 18px; max-height: calc(100svh - 48px); overflow: auto; box-sizing: border-box; }
+  .ovl-in { position: static; padding: 18px 18px 18px; max-height: calc(100svh - 48px); overflow: auto; box-sizing: border-box; }
   .ovl-in h2 { margin: 0 44px 8px 0; font: 600 20px/1.3 var(--brand); color: var(--ink); }
   .ovl-in p { margin: 0 0 10px; color: var(--text); }
-  .ovl-in .sheet-x { top: 4px; right: 4px; }
+  .ovl-in .sheet-x { top: 4px; right: 4px; z-index: 2; background: #fff; border-radius: 22px; }   /* am Dialog verankert: scrollt nicht weg */
   .tips { margin: 8px 0 0; padding-left: 20px; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
   .panel .tips { font-size: 14px; margin: 0; }
   .depothint { padding: 12px 14px; border-radius: 10px; background: #FBEEDF; }
@@ -323,6 +323,10 @@
   .honor p { margin: 0; font-size: 15px; color: var(--line); }
 
   .faq { max-width: 880px; }
+  dialog.faqdlg { width: min(680px, calc(100% - 24px)); }
+  .faqdlg .faq details { background: var(--sand); padding: 14px 16px; }
+  .faqdlg .faq summary { font-size: 16px; padding-right: 4px; }
+  .faqdlg .ask { background: var(--sand); margin-top: 16px; }
   .faq details { background: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 8px; }
   .faq summary { font-weight: 600; font-size: 17px; cursor: pointer; list-style: none; }
   .faq summary::-webkit-details-marker { display: none; }
@@ -918,11 +922,12 @@
   </div>
 </section>
 
-<section id="fragen" class="sand">
-  <div class="wrap block faq">
-    <h2 data-i18n="faqTitle"></h2>
+<!-- Fragen als Overlay statt Abschnitt (Usability-Test 14.12.2026, Teil B3). Alle zu, höchstens eine offen. -->
+<dialog class="overlay faqdlg" id="faqDlg" aria-labelledby="faqT">
+  <div class="ovl-in faq">
+    <h2 id="faqT" data-i18n="faqTitle"></h2>
     <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
-    <details open id="q2d"><summary data-i18n="q2"></summary><p data-i18n="a2"></p><p data-i18n="a2tipsT"></p><ul class="tips" data-tips></ul></details>
+    <details id="q2d"><summary data-i18n="q2"></summary><p data-i18n="a2"></p><p data-i18n="a2tipsT"></p><ul class="tips" data-tips></ul></details>
     <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
     <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
     <details><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
@@ -936,8 +941,9 @@
       <p style="margin:0;color:var(--text)" data-i18n="askP"></p>
       <button type="button" class="btn" id="askBtn" data-i18n="askBtn"></button>
     </div>
+    <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
   </div>
-</section>
+</dialog>
 
 <section id="ueber" class="wrap about">
   <div>
@@ -1674,10 +1680,21 @@ $("welBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.sto
 function openDepotFaq() {
   $("depotBox").hidden = true;
   if (isMobile()) closePanel();
-  $("q2d").open = true;
-  const y = $("q2d").getBoundingClientRect().top + scrollY - header.offsetHeight - 12;
-  window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  openFaq($("q2d"));
 }
+// Fragen-Overlay: startet immer mit allen Fragen zu; höchstens eine Antwort gleichzeitig offen.
+const faqItems = [...$("faqDlg").querySelectorAll("details")];
+function openFaq(item) {
+  faqItems.forEach((d) => { d.open = false; });
+  openOverlay("faqDlg");
+  $("faqDlg").querySelector(".ovl-in").scrollTop = 0;
+  if (item) { item.open = true; requestAnimationFrame(() => item.scrollIntoView({ block: "start" })); }
+}
+faqItems.forEach((d) => d.addEventListener("toggle", () => {
+  if (d.open) faqItems.forEach((o) => { if (o !== d) o.open = false; });
+}));
+document.querySelectorAll('a[href="#fragen"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openFaq(); }));
+if (location.hash === "#fragen") openFaq();
 $("depotMore").addEventListener("click", openDepotFaq);
 document.querySelectorAll("[data-depot-faq]").forEach((b) => b.addEventListener("click", openDepotFaq));
 function renderTips() {
@@ -2747,7 +2764,7 @@ $("contact").addEventListener("submit", async (e) => {
     resetTurnstile("contact");
   }
 });
-$("askBtn").addEventListener("click", () => $("kontakt").scrollIntoView({ behavior: "smooth" }));
+$("askBtn").addEventListener("click", () => { $("faqDlg").close(); $("kontakt").scrollIntoView({ behavior: "smooth" }); });
 
 // ---------- Sprache ----------
 function applyLang() {
