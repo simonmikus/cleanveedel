@@ -98,6 +98,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   13.12.2026). Stellen ohne Meldefoto = 0. Paar-Regel bewusst NICHT eingerechnet (Simon, 12.12.2026), sonst ließen sich Melder
   durch Ausprobieren gruppieren; Team-Teilung nur als Hinweis „bis zu“.
   Handy (bis 899 px): links und rechts neben der Karte je 18 px Streifen in Seitenfarbe, dort scrollt Wischen die Seite.
+  Kopfzeile bleibt auch hineingezoomt stehen (Wunsch Simon, 13.12.2026; vorher klappte sie am Handy ab Zoom 15 weg).
 * Gefahr bei der Behörde melden (Entscheidung Simon, 12.12.2026): Nach dem Melden einer Gefahr (Scherben, Gefahr,
   Lebensgefahr) zeigt das Pin-Fenster den Kasten „Auch bei der Behörde melden?“, später für die meldende Person per
   Knopf (mit Konto über `my_danger_reports()`, ohne Konto nur im selben Seitenaufruf). Lebensgefahr/Giftköder:
