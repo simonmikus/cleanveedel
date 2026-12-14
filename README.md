@@ -27,4 +27,8 @@ Eine Heatmap zeigt auf einen Blick, wo in der Stadt am meisten Müll liegt. Wer 
 
 ### Technik
 
-Statische Website über GitHub Pages, Datenbank und Konten über Supabase, Spamschutz über Cloudflare Turnstile. Die Prüfung der Meldungen und die Punktevergabe
+Statische Website über GitHub Pages, Datenbank und Konten über Supabase, Spamschutz über Cloudflare Turnstile. Die Prüfung der Meldungen und die Punktevergabe laufen in der Datenbank, nicht im Browser.
+
+### Lizenz
+
+Der Code steht unter der [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
