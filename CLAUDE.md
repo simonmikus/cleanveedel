@@ -172,8 +172,10 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   `<dialog class="overlay">` (`dlg-sogehts`, `dlg-rangliste`, `faqDlg`, `dlg-ueber`, `dlg-kontakt`), geöffnet über
   `openPage(name)`. Jedes hat seine Adresse (`#rangliste` usw.): Links und Direktaufrufe öffnen es, Zurück-Taste, X,
   Esc und Klick daneben schließen es und führen zur Karte; Wechsel zwischen Overlays ersetzt den Verlaufseintrag.
-  `#team=` bleibt unberührt. Impressum und Datenschutz stehen dauerhaft in der Quellenangabe unten rechts auf der
-  Karte; Mail und Instagram (früher Fußzeile) im Kontakt-Overlay. Desktop: das Fenster (Melden, Pin, Route) schwebt
+  `#team=` bleibt unberührt. Fußzeile entfällt. Impressum nur im Kontakt-Overlay (zusammen mit Mail, Instagram,
+  Datenschutz); Datenschutz zusätzlich klein im Fenster „Müll melden“ und beim Anmelden/Registrieren (`.privnote`),
+  nicht auf der Karte (Entscheidung Simon, 15.12.2026; bekanntes Restrisiko: am Handy 3 Tipps bis zum Impressum,
+  Seitenaufruf mit OSM-Kacheln ohne dauerhaft sichtbaren Datenschutz-Link). Desktop: das Fenster (Melden, Pin, Route) schwebt
   rechts über der Karte (380 px), nur wenn etwas offen ist; Zoom-, Standort-, Routen- und Info-Knopf rücken dann
   nach links, eine verdeckte Stelle wird daneben geschoben, Routenkreis und Demo richten sich nach der freien Fläche.
   Papagei sitzt direkt hinter der Überschrift „So geht's“ in derselben Reihe (Wunsch Simon).

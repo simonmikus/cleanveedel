@@ -586,7 +586,9 @@
   .maprow { display: block; position: relative; }
   .mapwrap { height: calc(100svh - var(--head-h)); height: calc(100dvh - var(--head-h)); min-height: 380px; border-radius: 0; border: 0; }
   body:not(.sheet-open) .intro { display: block; }
-  .leaflet-control-attribution .legal a { font-weight: 600; }
+  /* Datenschutz klein dort, wo Daten erhoben werden (Entscheidung Simon, 15.12.2026); Impressum nur im Kontakt-Fenster */
+  .privnote { margin: 0; font-size: 13px !important; color: var(--muted); }
+  .privnote a { color: var(--muted); }
   dialog.pagedlg { width: min(880px, calc(100% - 24px)); }
   .pagedlg section { background: none; border: 0; }
   .pagedlg .wrap, .pagedlg .wrap.block, .pagedlg .wrap.about { max-width: none; margin: 0; padding: 0; }
@@ -872,6 +874,7 @@
             <button type="submit" class="btn red" id="send" data-i18n="send"></button>
             <button type="button" class="btn ghost" data-close data-i18n="cancel"></button>
           </div>
+          <p class="note privnote"><a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></p>
         </form>
 
         <div id="p-route" hidden></div>
@@ -1152,6 +1155,7 @@
     <button type="submit" class="btn red" id="aSubmit"></button>
     <button type="button" class="linkbtn" id="aBack" data-i18n="aBack" hidden></button>
     <p class="note" data-i18n="aTest"></p>
+    <p class="note privnote"><a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></p>
   </form>
 </dialog>
 
@@ -1635,8 +1639,7 @@ const attribution = L.control.attribution({ position: "bottomright", prefix: fal
 let attrText = "";
 function setAttribution() {
   if (attrText) attribution.removeAttribution(attrText);
-  attrText = '<span class="legal"><a href="impressum.html">' + t("imprint") + '</a> · <a href="' + t("privacyUrl") + '">' +
-    t("privacy") + "</a></span> · " + '© <a href="https://www.openstreetmap.org/copyright">' +
+  attrText = '© <a href="https://www.openstreetmap.org/copyright">' +
     (lang === "de" ? "OpenStreetMap-Mitwirkende" : "OpenStreetMap contributors") + "</a>";
   attribution.addAttribution(attrText);
 }
