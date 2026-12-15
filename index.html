@@ -396,6 +396,7 @@
   .about > div:first-child { flex: 1 1 480px; }
   .about > div:first-child p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: var(--text); }
   .about .kicker { margin-bottom: 8px; color: var(--red) !important; font-size: 15px !important; }
+  .about > div:first-child p.aboutfoot { margin-top: 28px; font-size: 14px; color: var(--muted); }
   .about h2 { margin: 0 0 20px; font-weight: 700; font-size: clamp(32px, 4.5vw, 42px); line-height: 1.1; }
   .goals { flex: 1 1 360px; display: flex; flex-direction: column; gap: 12px; }
   .goals h3 { margin: 0; font-size: 20px; font-family: inherit; }
@@ -1051,8 +1052,9 @@
     <h2 data-i18n="aboutT"></h2>
     <p data-i18n="about1"></p>
     <p data-i18n="about2"></p>
-    <p data-i18n="aboutFree"></p>
     <p data-i18n="about3"></p>
+    <p data-i18n="about4"></p>
+    <p class="aboutfoot" data-i18n="aboutFoot"></p>
   </div>
   <div class="goals">
     <h3 data-i18n="goalsT"></h3>
@@ -1308,13 +1310,14 @@ const T = {
     q10: "Eine Meldung stimmt nicht. Was tun?",
     a10: "Liegt dort nichts, tipp mit Konto auf „Nichts da / Fake“. Bei Meldungen mit Foto braucht es dafür ein zweites Konto. Ist eine grüne Stelle doch nicht sauber, tipp auf „Hier ist nicht sauber“ und mach ein Foto.",
     askL: "Deine Frage ist nicht dabei?", askP: "Schreib uns über das Kontaktformular.", askBtn: "Zum Kontakt",
-    aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf.",
-    about1: "Clean Veedel ist eine Mitmach-Karte für Köln. Wir warten nicht darauf, dass jemand anderes den Müll wegräumt.",
-    about2: "Jede gemeldete und weggeräumte Stelle steckt andere an. So packen mehr Menschen mit an, und wer selbst aufräumt, sieht Müll mit anderen Augen.",
-    aboutFree: "Clean Veedel ist eine ehrenamtliche Initiative aus Köln, kostenlos und nicht kommerziell. Der Code ist offen. Wir nutzen keine Cookies.",
-    about3: "Weil du dein Veedel liebst.",
+    aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf - Zesamme för subbere Veedel!",
+    about1: "Clean Veedel ist eine ehrenamtliche Initiative aus Köln, kostenlos und nicht kommerziell.",
+    about2: "Die Stadtreinigung leistet viel, aber vereinzelten Müll überall in der Stadt kann sie nicht sofort einsammeln. Und wo Müll liegt, kommt schnell neuer dazu: Menschen lassen an vermüllten Orten eher selbst etwas fallen. Saubere Plätze bleiben dagegen länger sauber.",
+    about3: "Darum räumen wir selbst auf, denn jede saubere Stelle steckt andere an, mitzumachen.",
+    about4: "Weil wir unser Veedel lieben.",
+    aboutFoot: "Der Code ist offen. Wir nutzen keine Cookies.",
     goalsT: "Unsere Ziele",
-    g1: "200 Aktive drei Monate nach dem Launch", g2: "Weniger Müll in jedem Veedel", g3: "Später: Depots direkt an die Stadt melden",
+    g1: "200 Aktive drei Monate nach dem Launch", g2: "Weniger Müll in jedem Veedel", g3: "Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft",
     partnerT: "Partner werden", partnerP: "Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln?", partnerL: "Schreibt uns.",
     contactP: "Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.",
     topicL: "Worum geht es? (mehrere möglich)",
@@ -1512,13 +1515,14 @@ const T = {
     q10: "A report is wrong. What can I do?",
     a10: "If there is nothing there, tap “Nothing there / fake” (account needed). For reports with a photo, a second account is needed. If a green spot isn't clean after all, tap “Not clean here” and take a photo.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
-    aboutK: "ABOUT US", aboutT: "Cologne cleans up itself.",
-    about1: "Clean Veedel is a community map for Cologne. We don't wait for someone else to clean up the litter.",
-    about2: "Every reported and cleaned spot inspires others. More people join in, and anyone who cleans up themselves sees litter with different eyes.",
-    aboutFree: "Clean Veedel is a volunteer initiative from Cologne, free and non-commercial. The code is open. We don't use cookies.",
-    about3: "Because you love your Veedel.",
+    aboutK: "ABOUT US", aboutT: "Cologne cleans up itself - together for clean Veedel!",
+    about1: "Clean Veedel is a volunteer initiative from Cologne, free and non-commercial.",
+    about2: "The city's cleaning services do a lot, but they can't pick up scattered litter all over the city straight away. And where litter lies, more soon follows: people are more likely to drop something in places that are already littered. Clean places, on the other hand, stay clean for longer.",
+    about3: "That's why we clean up ourselves, because every clean spot inspires others to join in.",
+    about4: "Because we love our Veedel.",
+    aboutFoot: "The code is open. We don't use cookies.",
     goalsT: "Our goals",
-    g1: "200 active members three months after launch", g2: "Less litter in every Veedel", g3: "Later: report depots directly to the city",
+    g1: "200 active members three months after launch", g2: "Less litter in every Veedel", g3: "Close cooperation with organisations and the waste management services",
     partnerT: "Become a partner", partnerP: "Are you an initiative, association or company from Cologne?", partnerL: "Write to us.",
     contactP: "Got an idea, criticism or want to connect? Write to us. You don't need an account.",
     topicL: "What is it about? (choose all that apply)",
