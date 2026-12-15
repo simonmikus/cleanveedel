@@ -185,7 +185,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   buchstabe): abgemeldet öffnet er „Anmelden“, angemeldet führt er zu profil.html; `aria-label` „Anmelden“/„Profil“ (EN „Sign in“/„Profile“).
   „Anmelden“ im Menü bleibt. Ausgeblendet während der Demo und am Handy bei offenem unterem Fenster, über der
   Routen-Leiste angehoben wie die Knöpfe rechts. Fußleiste `#mapFoot` unter der Karte: 30 px, weiß, oben 1 px rote
-  Linie, links Slogan „Zusammen für saubere Veedel.“ (EN „Together for clean Veedel.“), rechts „© OpenStreetMap“ mit
+  Linie, links Slogan in der Schrift der Wortmarke (Montserrat 500, 13 px, `--text`) „Zusammen für saubere Veedel.“ (EN „Together for clean Veedel.“), rechts „© OpenStreetMap“ mit
   Link; ersetzt die Leaflet-Quellenangabe. Platz für den iPhone-Rand (`env(safe-area-inset-bottom)`, `--foot-h`);
   passt die Zeile nicht, wird der Slogan ausgeblendet (`fitFoot()`), die Quellenangabe bleibt.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
