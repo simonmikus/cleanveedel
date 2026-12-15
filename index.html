@@ -125,12 +125,19 @@
   ol.steps li .ibtn { justify-self: end; margin: 0; }
   ol.steps li .winfo { grid-column: 2 / -1; margin-top: 4px; font-size: 14px; color: var(--text); }
   /* Demo-Ablauf (B2): Karte unten auf der Karte, nur Vorschau, nichts wird gespeichert */
-  .democard { position: absolute; z-index: 590; left: 12px; bottom: 26px; width: 360px; max-width: calc(100% - 24px); padding: 12px 14px;
+  .democard { position: absolute; z-index: 590; left: 12px; bottom: 26px; width: 420px; max-width: calc(100% - 24px); padding: 14px 16px;
     border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.22); font-size: 14px; line-height: 1.4; }
   .democard:focus { outline: none; }
-  .democard h3 { margin: 0 40px 4px 0; font-size: 16px; line-height: 1.3; }
-  .democard p { margin: 0 0 6px; color: var(--text); }
-  .democard .demotag { margin: 0 40px 2px 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+  .democard h3 { margin: 0 40px 4px 0; font-size: 18px; line-height: 1.3; }
+  .democard p { margin: 0 0 6px; color: var(--text); font-size: 16px; line-height: 1.45; }
+  .democard .demotag { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 40px 6px 0; font-size: 14px; color: var(--muted); }
+  .democard .demobadge { padding: 2px 8px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; font-size: 13px; }
+  .democard .demoacc { padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); font-size: 13px; }
+  /* hervorgehobener Knopf im echten Fenster */
+  .demo-hl { position: relative; scroll-margin: 32px; border-radius: 12px; box-shadow: 0 0 0 3px var(--red); animation: cv-demo-pulse 1.4s ease-in-out infinite; }
+  @keyframes cv-demo-pulse { 0%, 100% { box-shadow: 0 0 0 3px var(--red); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--red) 30%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .demo-hl { animation: none; } }
+  body.demo-on #panel { cursor: default; }
   .democard .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
   .democard .acts .btn { min-height: 44px; padding: 8px 16px; }
   .democard .linkbtn { min-height: 44px; }
@@ -630,6 +637,10 @@
     .welbox .acts { margin-top: 4px; }
     .intro { right: calc(var(--strip) + 8px); }
     .democard { left: calc(var(--strip) + 8px); width: auto; right: calc(var(--strip) + 8px); }
+    /* Demo mit Fenster am Handy: Karte oben über der Kopfzeile, Fenster niedriger, damit nichts verdeckt wird */
+    body.demo-panel .democard { position: fixed; z-index: 1200; top: calc(env(safe-area-inset-top) + 8px); bottom: auto;
+      left: 8px; right: 8px; max-width: none; }
+    body.demo-panel .panel { max-height: 52svh; }
     body.tools-br .democard { right: calc(var(--strip, 0px) + 64px); max-width: none; }
     body:not(.sheet-open) .intro { display: block; }
     .panel { position: fixed; z-index: 1050; left: 0; right: 0; bottom: 0; min-width: 0; max-height: 72svh; overflow-y: auto;
@@ -745,7 +756,7 @@
         <button type="button" class="routebtn" id="routeBtn" aria-pressed="false" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><path class="rdash" d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7"/><path d="M17.5 9.5V1.6"/><path class="flag" d="M17.5 1.8h5l-1.6 2.1 1.6 2.1h-5z"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <div class="democard" id="demoCard" role="dialog" aria-labelledby="demoT" aria-describedby="demoP" tabindex="-1" hidden>
-          <p class="demotag"><span id="demoN"></span> · <span data-i18n="demoTag"></span></p>
+          <p class="demotag"><span class="demobadge" data-i18n="demoTag"></span> <span id="demoN"></span> <span class="demoacc" id="demoAcc" data-i18n="demoAcc" hidden></span></p>
           <h3 id="demoT"></h3>
           <p id="demoP"></p>
           <div class="acts">
@@ -1156,12 +1167,14 @@ const T = {
     wel2L: "Wegräumen", wel2: "mit Foto abhaken", wel2i: "Räum den Müll weg und hak die Stelle mit Foto ab. Ohne Konto markierst du sie nur als weggeräumt.",
     wel3L: "Punkten", wel3: "mit Konto sammeln", wel3i: "Mit Konto und Foto sammelst du Punkte für dich und dein Veedel. Für eigene Meldungen und ohne Foto gibt es keine Punkte.",
     welLg: "Auf der Karte:", welLgOpen: "offen", welLgClean: "sauber", welSkip: "Überspringen", moreInfo: "Mehr dazu",
-    demoTag: "Nur Vorschau", demoSkip: "Überspringen", demoStart: "Kurze Vorschau ansehen",
+    demoTag: "Vorschau", demoAcc: "mit Konto", demoSkip: "Überspringen", demoStart: "Kurze Vorschau ansehen",
     demoNext: "Weiter", demoDone: "Fertig",
     demo1T: "1. Melden", demo1P: "Du siehst Müll? Zoom rein und tipp genau auf die Stelle.",
-    demo2T: "Gemeldet", demo2P: "Art des Mülls wählen, abschicken. Der rote Punkt zeigt allen: Hier liegt noch Müll.",
-    demo3T: "2. Wegräumen", demo3P: "Wer den Müll wegräumt, hakt die Stelle mit Foto ab. Dann wird sie grün.",
-    demo4T: "Jetzt du!", demo4P: "Rot ist offen, grün ist sauber. Mehr erklärt „So geht's“.",
+    demo2T: "Was liegt dort?", demo2P: "Im Fenster „Müll melden“ wählst du eine oder mehrere Arten. Text ist freiwillig.",
+    demo3T: "Foto dazu", demo3P: "Mit Konto kannst du hier ein Foto anhängen. Dann zählt die Stelle als „mit Foto“.",
+    demo4T: "Gemeldet", demo4P: "Nach dem Abschicken zeigt der rote Punkt allen: Hier liegt noch Müll.",
+    demo5T: "2. Wegräumen", demo5P: "Müll weg? Dann hak die Stelle ab. Hier machst du das Nachher-Foto.",
+    demo6T: "Sauber!", demo6P: "Die Stelle wird grün. Deine Punkte siehst du in deinem Profil.",
     welGo: "Los geht's", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", infoT: "Kurz erklärt",
     a2hsT: "Als App auf den Startbildschirm", a2hsP: "Dann ist Clean Veedel mit einem Tipp da, ohne die Adresse zu tippen.",
     a2hsAndroid: "(Chrome): Menü ⋮ antippen, dann „Zum Startbildschirm hinzufügen“.",
@@ -1358,12 +1371,14 @@ const T = {
     wel2L: "Clean up", wel2: "check off with a photo", wel2i: "Clean up the litter and check off the spot with a photo. Without an account you can only mark it as cleaned up.",
     wel3L: "Score", wel3: "collect with an account", wel3i: "With an account and a photo you score for you and your Veedel (Cologne for neighbourhood). Your own reports don't count.",
     welLg: "On the map:", welLgOpen: "open", welLgClean: "clean", welSkip: "Skip", moreInfo: "More info",
-    demoTag: "Preview only", demoSkip: "Skip", demoStart: "Watch a short preview",
+    demoTag: "Preview", demoAcc: "with an account", demoSkip: "Skip", demoStart: "Watch a short preview",
     demoNext: "Next", demoDone: "Done",
     demo1T: "1. Report", demo1P: "See litter? Zoom in and tap exactly on the spot.",
-    demo2T: "Reported", demo2P: "Choose the type of litter and send. The red dot shows everyone: there's still litter here.",
-    demo3T: "2. Clean up", demo3P: "Whoever picks up the litter checks off the spot with a photo. Then it turns green.",
-    demo4T: "Your turn!", demo4P: "Red is open, green is clean. “How it works” explains more.",
+    demo2T: "What's there?", demo2P: "In the “Report litter” window you choose one or more types. Text is optional.",
+    demo3T: "Add a photo", demo3P: "With an account you can attach a photo here. The spot then counts as “with photo”.",
+    demo4T: "Reported", demo4P: "Once sent, the red dot shows everyone: there's still litter here.",
+    demo5T: "2. Clean up", demo5P: "Litter gone? Then check off the spot. This is where you take the after photo.",
+    demo6T: "Clean!", demo6P: "The spot turns green. You can see your points in your profile.",
     welGo: "Let's go", welHow: "How it works", infoBtn: "Info and quick guide", infoT: "In short",
     a2hsT: "Add to your home screen", a2hsP: "Then Clean Veedel is one tap away, no need to type the address.",
     a2hsAndroid: "(Chrome): tap the menu ⋮, then “Add to Home screen”.",
@@ -1795,46 +1810,101 @@ document.querySelectorAll(".ibtn").forEach((b) => b.addEventListener("click", ()
   $(b.getAttribute("aria-controls")).hidden = !open;
 }));
 
-// ---------- Demo-Ablauf (Usability-Test 14.12.2026, B2) ----------
-// Reine Vorschau im Browser: eigene Ebene mit Attrappen-Punkten in der Kartenmitte, kein Aufruf an Supabase,
-// keine Meldung. Solange sie läuft, öffnet ein Tipp in die Karte kein Melden.
-let demoOn = false, demoStep = 0, demoLayer = null, demoLL = null, demoReturn = null;
+// ---------- Demo-Ablauf (Usability-Test 14.12.2026, B2; echte Fenster: Simon, 15.12.2026) ----------
+// Vorschau mit den echten Fenstern „Müll melden“ und Abhaken, Knöpfe nacheinander hervorgehoben.
+// Nichts wird gespeichert: keine Anfrage an Supabase, kein Turnstile, keine Kamera, kein Upload. Das Fenster ist
+// während der Demo „inert“ (nicht antipp- und nicht fokussierbar), die Punkte liegen in einer eigenen Ebene,
+// die Abhak-Ansicht nutzt eine Attrappe (r.demo) und lädt keine Fotos. Gezeigt wird immer die Ansicht mit Konto.
+let demoOn = false, demoStep = 0, demoLayer = null, demoLL = null, demoReturn = null, demoHl = null;
+const DEMO_R = { id: "demo", demo: true, status: "open", category: "plastik", categories: ["plastik"], photo_path: "demo",
+  mark_count: 0, stadtteil: "", description: "" };
 const DEMO_STEPS = [
   { t: "demo1T", p: "demo1P", pin: '<span class="draft"></span>' },
-  { t: "demo2T", p: "demo2P", pin: '<span class="pin open">!</span>' },
-  { t: "demo3T", p: "demo3P", pin: '<span class="pin clean">✓</span>' },
-  { t: "demo4T", p: "demo4P", pin: '<span class="pin clean">✓</span>', last: true }
+  { t: "demo2T", p: "demo2P", panel: "p-new", hl: "#cats" },
+  { t: "demo3T", p: "demo3P", panel: "p-new", hl: "#newPhotoRow .photobtns", acc: true },
+  { t: "demo4T", p: "demo4P", pin: '<span class="pin open">!</span>' },
+  { t: "demo5T", p: "demo5P", panel: "p-pin", hl: "#photosIn .phbox:not(#phBeforeBox)", acc: true, pin: '<span class="pin open sel">!</span>' },
+  { t: "demo6T", p: "demo6P", pin: '<span class="pin clean">✓</span>', last: true }
 ];
 function startDemo() {
   if (demoOn) return;
   demoOn = true; demoStep = 0; demoReturn = document.activeElement;
-  if (isMobile()) closePanel();
+  closePanel();
   $("depotBox").hidden = true;
   demoLL = map.getCenter();
   demoLayer = L.layerGroup().addTo(map);
   document.body.classList.add("demo-on");
+  $("panel").inert = true;             // Vorschau: nichts im Fenster lässt sich antippen, auswählen oder abschicken
   $("demoCard").hidden = false;
   renderDemo();
   $("demoCard").focus({ preventScroll: true });
+}
+function demoPanel(id) {
+  if (id === "p-new") {
+    if (!$("p-new").hidden) return;
+    selId = null;
+    resetNewForm();
+    $("newText").textContent = t("newTextAcc");   // Ansicht mit Konto (Entscheidung Simon, 15.12.2026)
+    $("newPhotoRow").hidden = false;
+    $("ts").hidden = true;                         // kein Turnstile
+    showPanel("p-new");
+  } else if (id === "p-pin") {
+    openPin(Object.assign({}, DEMO_R, { lat: demoLL.lat, lng: demoLL.lng, created_at: new Date().toISOString() }));
+  } else {
+    if (selId === "demo") selId = null;
+    showPanel("p-intro");
+  }
 }
 function renderDemo() {
   const st = DEMO_STEPS[demoStep];
   $("demoN").textContent = (demoStep + 1) + "/" + DEMO_STEPS.length;
   $("demoT").textContent = t(st.t);
   $("demoP").textContent = t(st.p);
+  $("demoAcc").hidden = !st.acc;
   $("demoNext").textContent = t(st.last ? "demoDone" : "demoNext");
   $("demoHow").hidden = !st.last;
   $("demoSkip").hidden = !!st.last;
+  if (demoHl) demoHl.classList.remove("demo-hl");
+  demoHl = null;
+  demoPanel(st.panel || null);
+  document.body.classList.toggle("demo-panel", !!st.panel);
   demoLayer.clearLayers();
-  L.marker(demoLL, { interactive: false, keyboard: false,
-    icon: L.divIcon({ className: "demopin", html: st.pin, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(demoLayer);
+  if (st.pin || st.panel === "p-new") {
+    L.marker(demoLL, { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "demopin", html: st.pin || '<span class="draft"></span>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(demoLayer);
+  }
+  if (st.hl) {
+    demoHl = document.querySelector(st.hl);
+    if (demoHl) {
+      demoHl.classList.add("demo-hl");
+      requestAnimationFrame(() => demoHl && demoHl.scrollIntoView({ block: "nearest", behavior: "auto" }));
+    }
+  }
+  requestAnimationFrame(() => { map.stop(); demoFocus(); });   // openPin/focusOn schiebt sonst animiert weiter
+}
+// Stelle in den freien Kartenteil schieben: am Handy zwischen Demo-Karte (oben) und Fenster (unten)
+function demoFocus() {
+  if (!demoOn) return;
+  const m = map.getContainer().getBoundingClientRect();
+  const card = $("demoCard").getBoundingClientRect();
+  const sheet = isMobile() && document.body.classList.contains("sheet-open") ? $("panel").getBoundingClientRect().top : m.bottom;
+  const top = isMobile() && document.body.classList.contains("demo-panel") ? Math.max(card.bottom, m.top) : m.top;
+  const bottom = Math.min(sheet, isMobile() || card.top < m.top ? m.bottom : card.top);
+  const want = L.point(m.width / 2, (top + bottom) / 2 - m.top);
+  const pt = map.latLngToContainerPoint(demoLL);
+  map.panBy([pt.x - want.x, pt.y - want.y], { animate: false });
 }
 function endDemo(focusBack = true) {
   if (!demoOn) return;
   demoOn = false;
+  if (demoHl) { demoHl.classList.remove("demo-hl"); demoHl = null; }
   if (demoLayer) { map.removeLayer(demoLayer); demoLayer = null; }
+  $("panel").inert = false;
+  if (selId === "demo") selId = null;
+  closePanel();
+  renderAuth();                        // Melde-Fenster wieder wie für dieses Konto bzw. ohne Konto
   $("demoCard").hidden = true;
-  document.body.classList.remove("demo-on");
+  document.body.classList.remove("demo-on", "demo-panel");
   if (!focusBack) return;
   const back = demoReturn && document.contains(demoReturn) && demoReturn !== document.body && !demoReturn.closest("[hidden]") ? demoReturn : $("infoBtn");
   back.focus({ preventScroll: true });
@@ -2289,6 +2359,11 @@ function photoFig(path, label) {
 async function renderPinPhotos(r) {
   const seq = ++pinSeq;
   const box = $("pinPhotos"), adds = $("pinAdds"), hist = $("pinHist");
+  if (r.demo) {                          // Demo-Ablauf: Attrappe, keine Anfrage
+    box.replaceChildren(); adds.replaceChildren(); hist.replaceChildren();
+    adds.hidden = true; $("pinReview").hidden = true; box.dataset.rid = r.id;
+    return;
+  }
   if (box.dataset.rid !== r.id) {        // anderer Pin: alte Inhalte sofort weg
     box.replaceChildren(); adds.replaceChildren(); hist.replaceChildren();
     adds.hidden = true; $("pinReview").hidden = true;
@@ -2391,7 +2466,7 @@ function openPin(r) {
   $("pinMarks").hidden = !(r.mark_count >= 2);
   $("pinMarks").textContent = t("marks").replace("{n}", r.mark_count);
 
-  const on = !!CV.user;
+  const on = !!CV.user || !!r.demo;     // Demo-Ablauf: immer die Ansicht mit Konto
   const taken = reservedOther(r);
   $("pinAct").hidden = !canClean(r);
   $("pinActTitle").textContent = r.status === "marked" ? t("markedText") : t("gone");
