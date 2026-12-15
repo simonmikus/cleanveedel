@@ -124,6 +124,11 @@
   ol.steps li b { color: var(--ink); }
   ol.steps li .ibtn { justify-self: end; margin: 0; }
   ol.steps li .winfo { grid-column: 2 / -1; margin-top: 4px; font-size: 14px; color: var(--text); }
+  /* Willkommens-Box eng (Handy und Desktop): mit offenem „i“ höchstens 60 % der Kartenhöhe, ohne Scrollen */
+  .welbox p { margin-bottom: 4px; }
+  .welbox ol.steps { gap: 7px !important; margin-bottom: 8px !important; }
+  .welbox .legend.wlegend { gap: 4px 10px; margin-bottom: 4px; }
+  .welbox .acts { margin-top: 4px; }
   /* Demo-Ablauf (B2): Karte unten auf der Karte, nur Vorschau, nichts wird gespeichert */
   .democard { position: absolute; z-index: 590; left: 12px; bottom: 26px; width: 420px; max-width: calc(100% - 24px); padding: 14px 16px;
     border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.22); font-size: 14px; line-height: 1.4; }
@@ -629,11 +634,7 @@
     /* flach, damit er bei einzeiligem Titel nicht in die erste Textzeile ragt; Trefferfläche bleibt 44 px hoch */
     .welbox .wlang { top: 4px; height: 24px; right: 46px; min-width: 38px; padding: 0 6px; }
     .welbox .wlang::after { inset: -4px 0 -16px; }   /* Box schneidet oben ab: Fläche nach unten verlängert, 44 px */
-    .welbox p { margin-bottom: 4px; }
     .welbox ol { gap: 3px; margin-bottom: 4px; }
-    .welbox ol.steps { gap: 7px !important; margin-bottom: 8px !important; }
-    .welbox .legend.wlegend { gap: 4px 10px; margin-bottom: 4px; }
-    .welbox .acts { margin-top: 4px; }
     .intro { right: calc(var(--strip) + 8px); }
     .democard { left: calc(var(--strip) + 8px); width: auto; right: calc(var(--strip) + 8px); }
     /* Demo mit Fenster am Handy: Karte oben über der Kopfzeile, Fenster niedriger, damit nichts verdeckt wird */
