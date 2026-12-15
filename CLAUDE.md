@@ -97,7 +97,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   12-h-Regel (ohne Konto) und 24-h-Sperre nach Zurückstufen bewusst nicht geprüft (laufen bis Routenende ab, Prüfung
   13.12.2026). Stellen ohne Meldefoto = 0. Paar-Regel bewusst NICHT eingerechnet (Simon, 12.12.2026), sonst ließen sich Melder
   durch Ausprobieren gruppieren; Team-Teilung nur als Hinweis „bis zu“.
-  Handy (bis 899 px): links und rechts neben der Karte je 18 px Streifen in Seitenfarbe, dort scrollt Wischen die Seite.
+  Handy (bis 899 px): links und rechts neben der Karte je 18 px Streifen in Seitenfarbe, dort scrollt Wischen die Seite
+  (entfallen seit „Karte als Hauptseite“, 15.12.2026: nichts mehr zu scrollen).
   Kopfzeile bleibt auch hineingezoomt stehen (Wunsch Simon, 13.12.2026; vorher klappte sie am Handy ab Zoom 15 weg).
 * Gefahr bei der Behörde melden (Entscheidung Simon, 12.12.2026): Nach dem Melden einer Gefahr (Scherben, Gefahr,
   Lebensgefahr) zeigt das Pin-Fenster den Kasten „Auch bei der Behörde melden?“, später für die meldende Person per
@@ -164,6 +165,20 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Über uns: Titel „Köln räumt selbst auf - Zesamme för subbere Veedel!“, Absätze about1–about4 wörtlich von Simon,
   klein am Ende „Der Code ist offen. Wir nutzen keine Cookies.“ (`aboutFoot`); `aboutFree` und das alte „Weil du dein
   Veedel liebst.“ entfallen. Ziel g3: „Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft“.
+* Karte als Hauptseite, Abschnitte als Overlays (Entscheidung Simon, 15.12.2026, Variante A, Branch `karte-overlays`):
+  Kein Seitenscrollen mehr. Die Karte füllt Breite und Höhe unter der Kopfzeile (100dvh − `--head-h`), Handy und
+  Desktop; großer Titelblock (Hero) und Werkzeugleiste mit Legende über der Karte entfallen (Slogan als unsichtbare h1,
+  Legende im Info-Fenster und in der Willkommens-Box). So geht's, Rangliste, Fragen, Über uns, Kontakt sind
+  `<dialog class="overlay">` (`dlg-sogehts`, `dlg-rangliste`, `faqDlg`, `dlg-ueber`, `dlg-kontakt`), geöffnet über
+  `openPage(name)`. Jedes hat seine Adresse (`#rangliste` usw.): Links und Direktaufrufe öffnen es, Zurück-Taste, X,
+  Esc und Klick daneben schließen es und führen zur Karte; Wechsel zwischen Overlays ersetzt den Verlaufseintrag.
+  `#team=` bleibt unberührt. Fußzeile entfällt. Impressum nur im Kontakt-Overlay (zusammen mit Mail, Instagram,
+  Datenschutz); Datenschutz zusätzlich klein im Fenster „Müll melden“ und beim Anmelden/Registrieren (`.privnote`),
+  nicht auf der Karte (Entscheidung Simon, 15.12.2026; bekanntes Restrisiko: am Handy 3 Tipps bis zum Impressum,
+  Seitenaufruf mit OSM-Kacheln ohne dauerhaft sichtbaren Datenschutz-Link). Desktop: das Fenster (Melden, Pin, Route) schwebt
+  rechts über der Karte (380 px), nur wenn etwas offen ist; Zoom-, Standort-, Routen- und Info-Knopf rücken dann
+  nach links, eine verdeckte Stelle wird daneben geschoben, Routenkreis und Demo richten sich nach der freien Fläche.
+  Papagei sitzt direkt hinter der Überschrift „So geht's“ in derselben Reihe (Wunsch Simon).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).

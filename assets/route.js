@@ -378,13 +378,17 @@ function planView() {
   // die Kopfzeile ab Zoom 15 weg und wieder auf, und der Umkreis spränge ohne Zutun. Neu gemessen nur beim
   // Start, wenn die Karte ihre Größe ändert (map „resize“) und wenn sich die Fenstergröße deutlich ändert.
   if (plan && plan.pt) return { pt: plan.pt, px: plan.px, size };
-  let free = size.y;
+  let free = size.y, freeX = size.x;
   if (isMobile() && !$("p-route").hidden) {
     const top = map.getContainer().getBoundingClientRect().top;
     free = Math.min(size.y, Math.max(120, $("panel").getBoundingClientRect().top - top));
+  } else if (!isMobile() && !$("p-route").hidden) {
+    // Desktop: das Fenster schwebt rechts über der Karte (seit 15.12.2026), Kreis in die Mitte links davon
+    const left = map.getContainer().getBoundingClientRect().left;
+    freeX = Math.min(size.x, Math.max(200, $("panel").getBoundingClientRect().left - left));
   }
-  const pt = L.point(size.x / 2, free / 2);
-  const px = plan && plan.px ? plan.px : Math.max(40, 0.4 * Math.min(size.x, free));
+  const pt = L.point(freeX / 2, free / 2);
+  const px = plan && plan.px ? plan.px : Math.max(40, 0.4 * Math.min(freeX, free));
   if (plan) { plan.pt = pt; plan.px = px; }
   return { pt, px, size };
 }
@@ -402,7 +406,7 @@ function zoomToRadius(m, ll) {
   const at = ll || map.containerPointToLatLng(v.pt);
   const z = Math.log2(40075016.686 * Math.cos(at.lat * Math.PI / 180) * v.px / (256 * m));
   map.setView(at, z, { animate: false });
-  map.panBy([0, v.size.y / 2 - v.pt.y], { animate: false });
+  map.panBy([v.size.x / 2 - v.pt.x, v.size.y / 2 - v.pt.y], { animate: false });
   planChanged(true);
 }
 // Während des Bewegens nur den Kreis mitführen, danach (kurz verzögert) Umkreis und Vorschläge neu rechnen

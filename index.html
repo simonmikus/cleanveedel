@@ -576,6 +576,42 @@
   .ranklist .n { font-weight: 600; white-space: nowrap; }
   .rankmore { margin-top: 12px; height: 44px; }
 
+  /* ---------- Karte als Hauptseite, Abschnitte als Overlays (Entscheidung Simon, 15.12.2026) ---------- */
+  /* Kein Scrollen mehr: die Karte füllt den Bildschirm unter der Kopfzeile; So geht's, Rangliste, Fragen,
+     Über uns und Kontakt öffnen als Overlay (#sogehts usw., Zurück-Taste schließt). */
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .toolbar { display: none; }        /* Legende steht im Info-Fenster und in der Willkommens-Box */
+  #karte { padding: 0; }
+  #karte > .wrap { max-width: none; padding: 0; }
+  .maprow { display: block; position: relative; }
+  .mapwrap { height: calc(100svh - var(--head-h)); height: calc(100dvh - var(--head-h)); min-height: 380px; border-radius: 0; border: 0; }
+  body:not(.sheet-open) .intro { display: block; }
+  /* Datenschutz klein dort, wo Daten erhoben werden (Entscheidung Simon, 15.12.2026); Impressum nur im Kontakt-Fenster */
+  .privnote { margin: 0; font-size: 13px !important; color: var(--muted); }
+  .privnote a { color: var(--muted); }
+  dialog.pagedlg { width: min(880px, calc(100% - 24px)); }
+  .pagedlg section { background: none; border: 0; }
+  .pagedlg .wrap, .pagedlg .wrap.block, .pagedlg .wrap.about { max-width: none; margin: 0; padding: 0; }
+  .pagedlg .block, .pagedlg .about { padding-top: 0; padding-bottom: 0; }
+  .pagedlg h2 { margin: 0 44px 12px 0; font: 700 26px/1.2 var(--brand); color: var(--ink); }
+  .pagedlg .about h2 { font-size: 26px; }
+  .pagedlg h2:focus { outline: none; }
+  .pagedlg .pagefoot { margin: 20px 0 0; font-size: 14px; color: var(--muted); }
+  .pagedlg .pagefoot a { color: var(--text); }
+  /* Papagei direkt hinter der Überschrift „So geht's“, in derselben Reihe (Wunsch Simon, 15.12.2026) */
+  .howhead { display: flex; align-items: center; gap: 14px; margin: 0 44px 12px 0; }
+  .howhead h2 { margin: 0; flex: none; }
+  .howhead .parrot { flex: 0 1 190px; padding: 0; }
+  .howhead .parrot svg { margin: 0; }
+  @media (min-width: 900px) {
+    /* Desktop: Fenster schwebt rechts über der Karte, nur wenn etwas offen ist */
+    .panel { position: absolute; z-index: 1050; top: 12px; right: 12px; width: 380px; min-width: 0; max-height: calc(100% - 24px);
+      overflow-y: auto; box-sizing: border-box; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+    body:not(.sheet-open) .panel { display: none; }
+    body.sheet-open .leaflet-right { right: 392px; }
+    body.sheet-open .locate, body.sheet-open .routebtn, body.sheet-open .helpbtn { right: 402px; }
+  }
+
   /* ---------- Smartphone ---------- */
   @media (max-width: 899px) {
     /* scroll-padding-top: 0 stand hier, als die Kopfzeile am Handy beim Zoomen wegklappte. Seit 13.12.2026 bleibt sie
@@ -611,20 +647,15 @@
     .pill svg, .long { display: none; } .short { display: inline; }
     /* Kopfzeile bleibt auch hineingezoomt stehen (Wunsch Simon, 13.12.2026; vorher ab Zoom 15 weggeklappt) */
 
-    .hero, .toolbar { display: none; }
-    .hero-c { display: none; }
     .block, .about { padding-top: 72px; padding-bottom: 72px; }
     /* liegt hinter Schrift und Knöpfen; der Dom steht dort, wo „Testversion“ steht */
     /* Skyline minimal kleiner als die Kopfzeile, unten ausgerichtet (Wunsch Simon, 13.12.2026) */
     .sky-head { display: block; left: 0; top: auto; bottom: 0; width: 100%; height: 92%; opacity: .22; }
     .head, .pills { position: relative; z-index: 1; }
     .head { z-index: 2; }   /* Menü liegt über den Knöpfen */
-    #karte { padding: 0; }
-    #karte > .wrap { padding: 0; }
-    .mapwrap { flex-basis: 100%; height: calc(100svh - var(--head-h)); min-height: 380px; border-radius: 0; border: 0; }
-    /* Streifen links und rechts neben der Karte (Seitenhintergrund): dort scrollt ein Wischen die Seite,
-       nicht die Karte (Entscheidung 12.12.2026). Knöpfe und Kästen rücken mit nach innen. */
-    .mapwrap { --strip: 18px; background: #fff; }
+    /* Die Streifen links und rechts (18 px, zum Seitenscrollen, 12.12.2026) entfallen: es gibt nichts mehr zu
+       scrollen, seit die Abschnitte Overlays sind (15.12.2026). --strip bleibt als Größe für Knöpfe und Kästen. */
+    .mapwrap { --strip: 0px; background: #fff; }
     #map { left: var(--strip); right: var(--strip); }
     .locate, .routebtn, .helpbtn { right: calc(var(--strip) + 10px); }
     .depotbox, .intro { left: calc(var(--strip) + 8px); }
@@ -694,7 +725,7 @@
 <header class="site" id="top">
   <svg class="skyline sky-head" viewBox="-190 16 1370 344" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#sky"/></svg>
   <div class="wrap head">
-    <a class="brand" href="#start" aria-label="Clean Veedel"><svg class="mark" width="27" height="38" viewBox="0 0 50 70" overflow="visible" style="overflow:visible" aria-hidden="true" focusable="false"><defs><clipPath id="cvh-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvh-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvh-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath><linearGradient id="cvh-g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="46" y2="68"><stop offset="0" style="stop-color:var(--logo-light)"/><stop offset=".5" style="stop-color:var(--red)"/><stop offset="1" style="stop-color:var(--logo-dark)"/></linearGradient><filter id="cvh-sh" x="-25%" y="-25%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><g transform="translate(1.8 3)" opacity=".38" filter="url(#cvh-sh)"><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-shadow)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></g><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-dark)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
+    <a class="brand" href="#karte" aria-label="Clean Veedel"><svg class="mark" width="27" height="38" viewBox="0 0 50 70" overflow="visible" style="overflow:visible" aria-hidden="true" focusable="false"><defs><clipPath id="cvh-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvh-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvh-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath><linearGradient id="cvh-g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="46" y2="68"><stop offset="0" style="stop-color:var(--logo-light)"/><stop offset=".5" style="stop-color:var(--red)"/><stop offset="1" style="stop-color:var(--logo-dark)"/></linearGradient><filter id="cvh-sh" x="-25%" y="-25%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><g transform="translate(1.8 3)" opacity=".38" filter="url(#cvh-sh)"><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-shadow)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></g><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-dark)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
     <nav class="nav" id="nav" aria-label="Hauptmenü">
       <div class="links">
         <a href="#karte"><span data-i18n="nMap"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></a>
@@ -724,18 +755,8 @@
 </header>
 
 <main>
-<section id="start" class="hero-c">
-  <svg class="skyline sky-hero" viewBox="0 16 1180 344" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#sky"/></svg>
-  <div class="wrap hero">
-    <div>
-      <p class="kicker" data-i18n="kicker"></p>
-      <h1 data-i18n="slogan"></h1>
-    </div>
-    <p data-i18n="heroText"></p>
-  </div>
-</section>
-
 <section id="karte">
+  <h1 class="sr-only" data-i18n="slogan"></h1>
   <div class="wrap">
     <div class="toolbar">
       <button type="button" class="chipbtn on" aria-pressed="true" data-i18n="fTrash"></button>
@@ -853,6 +874,7 @@
             <button type="submit" class="btn red" id="send" data-i18n="send"></button>
             <button type="button" class="btn ghost" data-close data-i18n="cancel"></button>
           </div>
+          <p class="note privnote"><a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></p>
         </form>
 
         <div id="p-route" hidden></div>
@@ -959,8 +981,13 @@
   </div>
 </section>
 
+<dialog class="overlay pagedlg" id="dlg-sogehts" aria-labelledby="howHead">
+<div class="ovl-in">
 <section id="sogehts" class="sand">
-  <div class="parrot" aria-hidden="true">
+  <div class="wrap block">
+    <div class="howhead">
+      <h2 data-i18n="nHow" id="howHead" tabindex="-1"></h2>
+      <div class="parrot" aria-hidden="true">
   <svg viewBox="0 0 128 24" focusable="false">
     <path fill="#D9D0C5" d="M0 23h5v1h-5zM7 23h5v1h-5zM14 23h5v1h-5zM21 23h5v1h-5zM28 23h5v1h-5zM35 23h5v1h-5zM42 23h5v1h-5zM49 23h5v1h-5zM56 23h5v1h-5zM63 23h5v1h-5zM70 23h5v1h-5zM77 23h5v1h-5zM84 23h5v1h-5zM91 23h5v1h-5zM98 23h5v1h-5zM105 23h5v1h-5zM112 23h5v1h-5zM119 23h5v1h-5zM126 23h5v1h-5z"/>
     <g class="tg a" transform="translate(51 19)"><path fill="#2F6FDE" d="M1 0h2v1h-2zM0 1h4v1h-4zM0 2h4v1h-4zM1 3h2v1h-2z"/></g>
@@ -980,8 +1007,7 @@
     </g>
   </svg>
 </div>
-  <div class="wrap block">
-    <h2 data-i18n="nHow"></h2>
+    </div>
     <div class="steps">
       <div class="step">
         <div class="img"><img src="assets/koeln-ausschnitt.jpg" alt="" loading="lazy" style="left: calc(50% - 228px); top: calc(50% - 258px)"><span class="pin open">!</span><span class="place">Venloer Straße</span><a class="osm" href="https://www.openstreetmap.org/copyright" rel="noopener" data-i18n="osmCrop"></a></div>
@@ -998,7 +1024,12 @@
     </div>
   </div>
 </section>
+<button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
+</div>
+</dialog>
 
+<dialog class="overlay pagedlg" id="dlg-rangliste" aria-labelledby="rankHead">
+<div class="ovl-in">
 <section id="rangliste" class="wrap block">
   <h2 data-i18n="rankTitle" id="rankHead" tabindex="-1"></h2>
   <p class="lead" data-i18n="rankLead"></p>
@@ -1023,6 +1054,9 @@
     </div>
   </div>
 </section>
+<button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
+</div>
+</dialog>
 
 <!-- Fragen als Overlay statt Abschnitt (Usability-Test 14.12.2026, Teil B3). Alle zu, höchstens eine offen. -->
 <dialog class="overlay faqdlg" id="faqDlg" aria-labelledby="faqT">
@@ -1047,10 +1081,12 @@
   </div>
 </dialog>
 
+<dialog class="overlay pagedlg" id="dlg-ueber" aria-labelledby="aboutHead">
+<div class="ovl-in">
 <section id="ueber" class="wrap about">
   <div>
     <p class="kicker" data-i18n="aboutK"></p>
-    <h2 data-i18n="aboutT"></h2>
+    <h2 data-i18n="aboutT" id="aboutHead"></h2>
     <p data-i18n="about1"></p>
     <p data-i18n="about2"></p>
     <p data-i18n="about3"></p>
@@ -1068,11 +1104,16 @@
     </div>
   </div>
 </section>
+<button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
+</div>
+</dialog>
 
+<dialog class="overlay pagedlg" id="dlg-kontakt" aria-labelledby="contactHead">
+<div class="ovl-in">
 <section id="kontakt" class="sand">
   <div class="wrap block contact">
     <div>
-      <h2 data-i18n="nContact"></h2>
+      <h2 data-i18n="nContact" id="contactHead"></h2>
       <p data-i18n="contactP"></p>
     </div>
     <form id="contact" novalidate>
@@ -1090,19 +1131,13 @@
       <p id="kMsg" class="msg" role="status"></p>
     </form>
   </div>
+  <p class="pagefoot"><a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a> · <a href="https://www.instagram.com/cleanveedel" rel="noopener">Instagram</a> ·
+    <a href="impressum.html" data-i18n="imprint"></a> · <a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></p>
 </section>
+<button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
+</div>
+</dialog>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span class="brand"><svg class="mark" width="19.9" height="28" viewBox="0 0 50 70" aria-hidden="true" focusable="false"><defs><clipPath id="cvf-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvf-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvf-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath></defs><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" style="fill:var(--red)"/><g clip-path="url(#cvf-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:#fff" stroke-width="7" clip-path="url(#cvf-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:#fff" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvf-pin)"/><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:#fff" stroke-width="1" stroke-linejoin="miter"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></span>
-    <span class="sp"></span>
-    <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>
-    <a href="impressum.html" data-i18n="imprint"></a>
-    <a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a>
-    <a href="https://www.instagram.com/cleanveedel" rel="noopener">Instagram</a>
-  </div>
-</footer>
 
 <dialog id="authDlg" aria-labelledby="aTitle">
   <button type="button" class="xbtn" id="aClose" aria-label="Schließen">×</button>
@@ -1120,6 +1155,7 @@
     <button type="submit" class="btn red" id="aSubmit"></button>
     <button type="button" class="linkbtn" id="aBack" data-i18n="aBack" hidden></button>
     <p class="note" data-i18n="aTest"></p>
+    <p class="note privnote"><a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></p>
   </form>
 </dialog>
 
@@ -1762,13 +1798,7 @@ function setPill(id, on) {
 $("pillOpen").addEventListener("click", () => { showDots = !showDots; setPill("pillOpen", showDots); });
 $("pillClean").addEventListener("click", () => { showClean = !showClean; setPill("pillClean", showClean); });
 // „Aufräumer aktiv“: springt immer zur Rangliste (früher: toMap, das bei sichtbarer Karte nichts tat)
-function toRanking() {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (isMobile()) setMenu(false);
-  const y = $("rangliste").getBoundingClientRect().top + scrollY - header.offsetHeight;
-  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
-  $("rankHead").focus({ preventScroll: true });
-}
+function toRanking() { openPage("rangliste"); }
 $("pillActive").addEventListener("click", toRanking);
 
 // „Depots“: Ebene schalten; bei jedem Einschalten den Kasten mit Hinweisen zeigen (auch nach Schließen, ohne Neuladen)
@@ -1893,7 +1923,8 @@ function demoFocus() {
   const sheet = isMobile() && document.body.classList.contains("sheet-open") ? $("panel").getBoundingClientRect().top : m.bottom;
   const top = isMobile() && document.body.classList.contains("demo-panel") ? Math.max(card.bottom, m.top) : m.top;
   const bottom = Math.min(sheet, isMobile() || card.top < m.top ? m.bottom : card.top);
-  const want = L.point(m.width / 2, (top + bottom) / 2 - m.top);
+  const right = !isMobile() && document.body.classList.contains("sheet-open") ? $("panel").getBoundingClientRect().left : m.right;
+  const want = L.point((right - m.left) / 2, (top + bottom) / 2 - m.top);
   const pt = map.latLngToContainerPoint(demoLL);
   map.panBy([pt.x - want.x, pt.y - want.y], { animate: false });
 }
@@ -1929,13 +1960,7 @@ document.querySelectorAll("dialog.overlay").forEach((d) => {
 });
 $("infoBtn").addEventListener("click", () => { closeWelcome(false); openOverlay("infoDlg"); });
 $("infoHow").addEventListener("click", () => { $("infoDlg").close(); goHowTo(); });
-function goHowTo() {
-  const y = $("sogehts").getBoundingClientRect().top + scrollY - header.offsetHeight;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
-  const h = $("sogehts").querySelector("h2");
-  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-}
+function goHowTo() { openPage("sogehts"); }
 $("welLang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 $("welBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeWelcome(); } });
 (function firstWelcome() {
@@ -1954,15 +1979,62 @@ function openDepotFaq() {
 const faqItems = [...$("faqDlg").querySelectorAll("details")];
 function openFaq(item) {
   faqItems.forEach((d) => { d.open = false; });
-  openOverlay("faqDlg");
-  $("faqDlg").querySelector(".ovl-in").scrollTop = 0;
+  openPage("fragen");
   if (item) { item.open = true; requestAnimationFrame(() => item.scrollIntoView({ block: "start" })); }
 }
 faqItems.forEach((d) => d.addEventListener("toggle", () => {
   if (d.open) faqItems.forEach((o) => { if (o !== d) o.open = false; });
 }));
-document.querySelectorAll('a[href="#fragen"]').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openFaq(); }));
-if (location.hash === "#fragen") openFaq();
+// ---------- Abschnitte als Overlays (Entscheidung Simon, 15.12.2026) ----------
+// Jedes Overlay hat seine Adresse (#rangliste usw.): Links von außen öffnen es, die Zurück-Taste schließt es.
+// Wechsel zwischen zwei Overlays ersetzt den Eintrag im Verlauf, damit „Zurück“ immer auf die Karte führt.
+// #team=… (Team-Routen) bleibt unberührt.
+const PAGES = { sogehts: "dlg-sogehts", rangliste: "dlg-rangliste", fragen: "faqDlg", ueber: "dlg-ueber", kontakt: "dlg-kontakt" };
+const PAGE_FOCUS = { sogehts: "howHead", rangliste: "rankHead", fragen: "faqT", ueber: "aboutHead", kontakt: "contactHead" };
+const pageOf = (h) => (h && h[0] === "#" && PAGES[h.slice(1)] ? h.slice(1) : null);
+function closePages() {
+  for (const id of Object.values(PAGES)) if ($(id).open) $(id).close();
+}
+function openPage(name, fromHistory = false) {
+  const id = PAGES[name];
+  if (!id) return;
+  if (isMobile()) setMenu(false);
+  closeWelcome(false);
+  if ($("infoDlg").open) $("infoDlg").close();
+  // „close“ kommt erst verzögert; bis dahin steht schon die neue Adresse, also ändert es den Verlauf nicht
+  for (const o of Object.values(PAGES)) if (o !== id && $(o).open) $(o).close();
+  if (!fromHistory && location.hash !== "#" + name) {
+    const st = { cvPage: name };
+    if (pageOf(location.hash) && history.state && history.state.cvPage) history.replaceState(st, "", "#" + name);
+    else history.pushState(st, "", "#" + name);
+  }
+  openOverlay(id);
+  $(id).querySelector(".ovl-in").scrollTop = 0;
+  const f = PAGE_FOCUS[name] && $(PAGE_FOCUS[name]);
+  if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); }
+}
+for (const [name, id] of Object.entries(PAGES)) {
+  $(id).addEventListener("close", () => {
+    if (location.hash !== "#" + name) return;   // schon gewechselt oder per Zurück geschlossen
+    if (history.state && history.state.cvPage === name) history.back();   // selbst geöffnet: Eintrag zurücknehmen
+    else history.replaceState(null, "", location.pathname + location.search);   // über einen Link von außen
+  });
+}
+addEventListener("popstate", () => {
+  const name = pageOf(location.hash);
+  if (name) openPage(name, true); else closePages();
+});
+document.querySelectorAll('a[href^="#"]').forEach((a) => {
+  const h = a.getAttribute("href");
+  if (pageOf(h)) a.addEventListener("click", (e) => { e.preventDefault(); h === "#fragen" ? openFaq() : openPage(h.slice(1)); });
+  else if (h === "#karte") a.addEventListener("click", (e) => { e.preventDefault(); if (isMobile()) setMenu(false); closePages(); });
+});
+// Aufruf mit Adresse (z. B. cleanveedel.de/#kontakt): die Karte als Eintrag davor, damit Schließen zur Karte führt
+if (pageOf(location.hash)) {
+  const first = pageOf(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  openPage(first);
+}
 $("depotMore").addEventListener("click", openDepotFaq);
 document.querySelectorAll("[data-depot-faq]").forEach((b) => b.addEventListener("click", openDepotFaq));
 function renderTips() {
@@ -2274,7 +2346,14 @@ function setDraft(ll) {
 
 // Am Handy deckt das Fenster von unten die untere Kartenhälfte ab: Stelle nach oben schieben
 function focusOn(ll) {
-  if (!isMobile()) return;
+  if (!isMobile()) {   // Desktop: Fenster schwebt rechts über der Karte; nur schieben, wenn es die Stelle verdeckt
+    requestAnimationFrame(() => {
+      const free = $("panel").getBoundingClientRect().left - map.getContainer().getBoundingClientRect().left;
+      const pt = map.latLngToContainerPoint(ll);
+      if (pt.x > free - 40) map.panBy([pt.x - free / 2, 0]);
+    });
+    return;
+  }
   requestAnimationFrame(() => {
     const free = map.getSize().y - $("panel").offsetHeight;
     const pt = map.latLngToContainerPoint(ll);
@@ -3076,7 +3155,7 @@ $("contact").addEventListener("submit", async (e) => {
     resetTurnstile("contact");
   }
 });
-$("askBtn").addEventListener("click", () => { $("faqDlg").close(); $("kontakt").scrollIntoView({ behavior: "smooth" }); });
+$("askBtn").addEventListener("click", () => openPage("kontakt"));
 
 // ---------- Sprache ----------
 function applyLang() {
@@ -3116,6 +3195,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
-<script src="assets/route.js?v=20261215c"></script>
+<script src="assets/route.js?v=20261215d"></script>
 </body>
 </html>
