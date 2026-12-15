@@ -130,7 +130,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   rechts über der Quellenangabe (Simon, 14.12.2026; Schalter `TOOLS_BOTTOM_RIGHT`), über der Routen-Leiste am Handy
   angehoben (`--sheet-h`). Kasten „Tippe auf einen Punkt …“ mit X (nur für den Seitenaufruf).
 * Willkommen, Fragen, Web-App, Klick-zum-Melden (Übergabe `uebergabe-version-4.md` Teil B, Branch `willkommen-faq-webapp`,
-  15.12.2026, Vorschläge von CC, Simon entscheidet im PR): Willkommens-Box nur noch zwei Schritte Melden/Wegräumen, je mit
+  15.12.2026, Vorschläge von CC, gemergt als PR #20; Willkommens-Box, Demo und Route-Regler seit Branch
+  `willkommen-demo-ueberuns` geändert, s. u.): Willkommens-Box nur noch zwei Schritte Melden/Wegräumen, je mit
   kleinem „i“ (`.ibtn`, klappt einen Satz auf), „Sehen“ nur als Legende (rot offen, grün sauber), Konto-Satz steckt im „i“.
   Knöpfe „Los geht's“ (startet Demo) und „Überspringen“ (ersetzt „So geht's“ in der Box). Weiter einmal pro Sitzung
   (sessionStorage); dauerhaft ausblenden erst nach Simons Okay zum Browser-Speicher. Demo-Ablauf: 4 Schritte als Karte
@@ -144,6 +145,25 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Klick-zum-Melden (Experiment, Schalter `CLICK_TO_REPORT` in `index.html`): Klick unter Zoom 16 fliegt auf Zoom 18
   (`ZOOM_CLICK`, ca. 0,4 m/px), Klick ab 16 fragt „Hier Müll melden?“, erst „Ja“ öffnet das Melden; Punkte haben Vorrang,
   Doppeltipp zoomt (Klick wartet 300 ms). An: Kasten „Tippe auf einen Punkt …“ ausgeblendet; aus: alles wie vorher.
+* Willkommen, Demo, Route, Über uns (Entscheidung Simon, 15.12.2026, Branch `willkommen-demo-ueberuns`, ersetzt Teile von
+  Teil B): Willkommens-Box mit drei Zeilen (Nummer, fettes Stichwort, Halbsatz, „i“): „Melden“ – „Stelle antippen“,
+  „Wegräumen“ – „mit Foto abhaken“, „Punkten“ – „mit Konto sammeln“; der ausführliche Satz steht nur hinter dem „i“
+  (Texte wörtlich von Simon, EN Report/Clean up/Score). In der Box ist immer nur ein „i“ offen (alle drei passen am Handy
+  nicht ohne Scrollen); Abstände eng, damit es auf 360 × 640 und 1280 × 800 mit offenem „i“ passt. Legende in der Box:
+  offen, Gefahr, Depot, sauber; im Info-Fenster alle sieben Symbole der Kartenlegende. Die Symbole werden aus der
+  Kartenlegende (`#mapLegend [data-lg]`) geklont, nie nachgebaut (`data-legend="open danger …"`, `clean:welLgClean`
+  = kürzere Beschriftung). Demo „Kurze Vorschau“ mit echten Fenstern, 6 Schritte: Stelle antippen → „Müll melden“
+  (Kategorien, dann Foto-Knopf hervorgehoben) → roter Punkt → Abhak-Fenster (Nachher-Foto hervorgehoben) → grün,
+  Hinweis Punkte im Profil. Immer die Ansicht mit Konto, Hinweis „mit Konto“ (Simon). Nur Vorschau: Fenster `inert`,
+  Attrappe `r.demo` lädt keine Fotos, kein Turnstile, keine Kamera, kein Upload, keine Anfrage an Supabase; X/Esc bricht
+  ab und stellt das Fenster wieder her (`renderAuth`). Erklärtexte 16 px. Am Handy steht die Demo-Karte oben, das Fenster
+  ist niedriger (52svh), die Stelle liegt im freien Streifen dazwischen. Route: kein Schieberegler mehr, Umkreis nur
+  per Zoomen/Verschieben (Simon), Zeile „Umkreis ca. X m“ bleibt; Punkte-Erklärung (`rtPtsNote`) hinter „i“, offene
+  „i“ bleiben beim Neuzeichnen offen. Kopfzeile: `scroll-padding-top: 0` am Handy entfernt (stammte aus der Zeit, als
+  die Kopfzeile beim Zoomen wegklappte); Sprungziele landen jetzt überall unter der Kopfzeile (`--head-h` + 8 px).
+  Über uns: Titel „Köln räumt selbst auf - Zesamme för subbere Veedel!“, Absätze about1–about4 wörtlich von Simon,
+  klein am Ende „Der Code ist offen. Wir nutzen keine Cookies.“ (`aboutFoot`); `aboutFree` und das alte „Weil du dein
+  Veedel liebst.“ entfallen. Ziel g3: „Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft“.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
