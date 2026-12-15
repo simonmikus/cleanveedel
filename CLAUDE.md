@@ -179,6 +179,15 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   rechts über der Karte (380 px), nur wenn etwas offen ist; Zoom-, Standort-, Routen- und Info-Knopf rücken dann
   nach links, eine verdeckte Stelle wird daneben geschoben, Routenkreis und Demo richten sich nach der freien Fläche.
   Papagei sitzt direkt hinter der Überschrift „So geht's“ in derselben Reihe (Wunsch Simon).
+* Profil-Knopf und Fußleiste (Entscheidung Simon, 15.12.2026, Branch `profil-fussleiste`): Menüpunkt „Karte“ entfällt
+  (Overlays schließen über X, Zurück-Taste, Esc und Klick aufs Logo). Profil-Knopf `#profBtn` unten links auf der Karte,
+  44 × 44 px, 10 px Radius, weiß, feine rote Kontur: abgemeldet Personen-Symbol, öffnet „Anmelden“; angemeldet erster
+  Buchstabe des Anzeigenamens, führt zu profil.html; `aria-label` „Anmelden“/„Profil“ (EN „Sign in“/„Profile“).
+  „Anmelden“ im Menü bleibt. Ausgeblendet während der Demo und am Handy bei offenem unterem Fenster, über der
+  Routen-Leiste angehoben wie die Knöpfe rechts. Fußleiste `#mapFoot` unter der Karte: 30 px, weiß, oben 1 px rote
+  Linie, links Slogan „Zusammen für saubere Veedel.“ (EN „Together for clean Veedel.“), rechts „© OpenStreetMap“ mit
+  Link; ersetzt die Leaflet-Quellenangabe. Platz für den iPhone-Rand (`env(safe-area-inset-bottom)`, `--foot-h`);
+  passt die Zeile nicht, wird der Slogan ausgeblendet (`fitFoot()`), die Quellenangabe bleibt.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
