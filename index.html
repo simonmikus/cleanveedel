@@ -112,10 +112,18 @@
   .ibtn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .winfo { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); }
   .winfo[hidden] { display: none; }
-  .wlegend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; }
-  .wlegend > span { display: inline-flex; align-items: center; gap: 5px; }
-  .wlegend i { width: 12px; height: 12px; border-radius: 6px; display: inline-block; }
-  .wlegend .lo { background: var(--red); } .wlegend .lc { background: var(--green); }
+  /* Legende in Willkommens-Box und Info-Fenster: Kopien der Legende über der Karte (gleiche Symbole, s. fillLegends) */
+  .legend.wlegend { margin: 0 0 8px; gap: 6px 12px; font-size: 14px; }
+  .legend.wlegend.full { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .legend.wlegend .lgl { color: var(--text); }
+  p.lgl { margin: 4px 0 6px; font-weight: 600; color: var(--ink); }
+  /* Schritte (Simon, 15.12.2026): Nummer, fettes Stichwort, kurzer Halbsatz, „i“; der Tipp klappt unter der Zeile auf */
+  ol.steps { gap: 10px !important; margin-bottom: 10px !important; }
+  ol.steps li { display: grid !important; grid-template-columns: 20px auto 1fr 24px; column-gap: 8px; align-items: center; }
+  ol.steps.info li { grid-template-columns: 20px auto 1fr; row-gap: 2px; }
+  ol.steps li b { color: var(--ink); }
+  ol.steps li .ibtn { justify-self: end; margin: 0; }
+  ol.steps li .winfo { grid-column: 2 / -1; margin-top: 4px; font-size: 14px; color: var(--text); }
   /* Demo-Ablauf (B2): Karte unten auf der Karte, nur Vorschau, nichts wird gespeichert */
   .democard { position: absolute; z-index: 590; left: 12px; bottom: 26px; width: 360px; max-width: calc(100% - 24px); padding: 12px 14px;
     border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.22); font-size: 14px; line-height: 1.4; }
@@ -617,6 +625,8 @@
     .welbox .wlang::after { inset: -4px 0 -16px; }   /* Box schneidet oben ab: Fläche nach unten verlängert, 44 px */
     .welbox p { margin-bottom: 4px; }
     .welbox ol { gap: 3px; margin-bottom: 4px; }
+    .welbox ol.steps { gap: 7px !important; margin-bottom: 8px !important; }
+    .welbox .legend.wlegend { gap: 4px 10px; margin-bottom: 4px; }
     .welbox .acts { margin-top: 4px; }
     .intro { right: calc(var(--strip) + 8px); }
     .democard { left: calc(var(--strip) + 8px); width: auto; right: calc(var(--strip) + 8px); }
@@ -718,14 +728,14 @@
   <div class="wrap">
     <div class="toolbar">
       <button type="button" class="chipbtn on" aria-pressed="true" data-i18n="fTrash"></button>
-      <div class="legend">
-        <span><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
-        <span><i class="ldanger" aria-hidden="true"><b>!</b></i><span data-i18n="lDanger"></span></span>
-        <span><i class="ldanger" aria-hidden="true"><b><svg class="skl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2C7.1 2.2 3.6 5.6 3.6 10c0 2.5 1.1 4.5 2.9 5.7v3.1c0 .7.5 1.2 1.2 1.2h1.6v-2.2h1.8V20h1.8v-2.2h1.8V20h1.6c.7 0 1.2-.5 1.2-1.2v-3.1c1.8-1.2 2.9-3.2 2.9-5.7 0-4.4-3.5-7.8-8.4-7.8ZM6.4 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM13.2 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM12 13.3l1.3 2.3h-2.6Z"/></svg></b></i><span data-i18n="lDeadly"></span></span>
-        <span><i style="background:var(--gray)"></i><span data-i18n="lMarked"></span></span>
-        <span><i style="background:var(--depot);border-radius:3px"></i><span data-i18n="lDepot"></span></span>
-        <span><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
-        <span><i class="lcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span data-i18n="lPhoto"></span></span>
+      <div class="legend" id="mapLegend">
+        <span data-lg="open"><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
+        <span data-lg="danger"><i class="ldanger" aria-hidden="true"><b>!</b></i><span data-i18n="lDanger"></span></span>
+        <span data-lg="deadly"><i class="ldanger" aria-hidden="true"><b><svg class="skl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2C7.1 2.2 3.6 5.6 3.6 10c0 2.5 1.1 4.5 2.9 5.7v3.1c0 .7.5 1.2 1.2 1.2h1.6v-2.2h1.8V20h1.8v-2.2h1.8V20h1.6c.7 0 1.2-.5 1.2-1.2v-3.1c1.8-1.2 2.9-3.2 2.9-5.7 0-4.4-3.5-7.8-8.4-7.8ZM6.4 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM13.2 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM12 13.3l1.3 2.3h-2.6Z"/></svg></b></i><span data-i18n="lDeadly"></span></span>
+        <span data-lg="marked"><i style="background:var(--gray)"></i><span data-i18n="lMarked"></span></span>
+        <span data-lg="depot"><i style="background:var(--depot);border-radius:3px"></i><span data-i18n="lDepot"></span></span>
+        <span data-lg="clean"><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
+        <span data-lg="photo"><i class="lcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span data-i18n="lPhoto"></span></span>
       </div>
     </div>
     <div class="maprow">
@@ -753,11 +763,13 @@
           <div class="ovl-in">
             <h2 id="infoT" data-i18n="infoT"></h2>
             <p data-i18n="welP"></p>
-            <ol>
-              <li><span class="n" aria-hidden="true">1</span><span><b data-i18n="wel1L"></b> <span data-i18n="wel1"></span> <span data-i18n="wel1i"></span></span></li>
-              <li><span class="n" aria-hidden="true">2</span><span><b data-i18n="wel2L"></b> <span data-i18n="wel2"></span> <span data-i18n="wel2i"></span></span></li>
+            <ol class="steps info">
+              <li><span class="n" aria-hidden="true">1</span><b data-i18n="wel1L"></b><span class="st" data-i18n="wel1"></span><span class="winfo" data-i18n="wel1i"></span></li>
+              <li><span class="n" aria-hidden="true">2</span><b data-i18n="wel2L"></b><span class="st" data-i18n="wel2"></span><span class="winfo" data-i18n="wel2i"></span></li>
+              <li><span class="n" aria-hidden="true">3</span><b data-i18n="wel3L"></b><span class="st" data-i18n="wel3"></span><span class="winfo" data-i18n="wel3i"></span></li>
             </ol>
-            <p class="wlegend"><span data-i18n="welLg"></span> <span><i class="lo"></i><span data-i18n="welLgOpen"></span></span> <span><i class="lc"></i><span data-i18n="welLgClean"></span></span></p>
+            <p class="lgl" data-i18n="welLg"></p>
+            <div class="legend wlegend full" data-legend="open danger deadly marked depot clean photo"></div>
             <div class="acts"><button type="button" class="btn line" id="infoDemo" data-i18n="demoStart"></button></div>
             <div class="acts"><button type="button" class="btn red" id="infoHow" data-i18n="welHow"></button></div>
             <details class="a2hs">
@@ -772,15 +784,18 @@
         <div class="welbox" id="welBox" role="dialog" aria-labelledby="welT" tabindex="-1" hidden>
           <h3 id="welT" data-i18n="welT"></h3>
           <p data-i18n="welP"></p>
-          <ol>
-            <li><span class="n" aria-hidden="true">1</span><span><b data-i18n="wel1L"></b> <span data-i18n="wel1"></span>
+          <ol class="steps">
+            <li><span class="n" aria-hidden="true">1</span><b data-i18n="wel1L"></b><span class="st" data-i18n="wel1"></span>
               <button type="button" class="ibtn" aria-expanded="false" aria-controls="wel1i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button>
-              <span class="winfo" id="wel1i" data-i18n="wel1i" hidden></span></span></li>
-            <li><span class="n" aria-hidden="true">2</span><span><b data-i18n="wel2L"></b> <span data-i18n="wel2"></span>
+              <span class="winfo" id="wel1i" data-i18n="wel1i" hidden></span></li>
+            <li><span class="n" aria-hidden="true">2</span><b data-i18n="wel2L"></b><span class="st" data-i18n="wel2"></span>
               <button type="button" class="ibtn" aria-expanded="false" aria-controls="wel2i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button>
-              <span class="winfo" id="wel2i" data-i18n="wel2i" hidden></span></span></li>
+              <span class="winfo" id="wel2i" data-i18n="wel2i" hidden></span></li>
+            <li><span class="n" aria-hidden="true">3</span><b data-i18n="wel3L"></b><span class="st" data-i18n="wel3"></span>
+              <button type="button" class="ibtn" aria-expanded="false" aria-controls="wel3i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button>
+              <span class="winfo" id="wel3i" data-i18n="wel3i" hidden></span></li>
           </ol>
-          <p class="wlegend"><span data-i18n="welLg"></span> <span><i class="lo"></i><span data-i18n="welLgOpen"></span></span> <span><i class="lc"></i><span data-i18n="welLgClean"></span></span></p>
+          <div class="legend wlegend" data-legend="open danger depot clean:welLgClean" aria-label="Legende" data-i18n-aria="welLg"></div>
           <div class="acts">
             <button type="button" class="btn red" id="welGo" data-i18n="welGo"></button>
             <button type="button" class="btn line" id="welSkip" data-i18n="welSkip"></button>
@@ -1137,8 +1152,9 @@ const T = {
     pDepot: "Depots warten auf Abholung", pDepotS: "Depots",
     welT: "Schön, dat do do bes!",
     welP: "Hier räumen wir Köln zusammen auf, Stelle für Stelle. So machst du mit:",
-    wel1L: "Melden:", wel1: "Tipp auf die Stelle mit Müll.", wel1i: "Zoom rein, bis du die Straßen siehst. Geht ohne Konto.",
-    wel2L: "Wegräumen:", wel2: "Räum den Müll weg und hak die Stelle ab.", wel2i: "Mit Konto und Foto. Dafür bekommt dein Veedel Punkte.",
+    wel1L: "Melden", wel1: "Stelle antippen", wel1i: "Zoom rein und tipp genau auf die Stelle. Geht ohne Konto.",
+    wel2L: "Wegräumen", wel2: "mit Foto abhaken", wel2i: "Räum den Müll weg und hak die Stelle mit Foto ab. Ohne Konto markierst du sie nur als weggeräumt.",
+    wel3L: "Punkten", wel3: "mit Konto sammeln", wel3i: "Mit Konto und Foto sammelst du Punkte für dich und dein Veedel. Für eigene Meldungen und ohne Foto gibt es keine Punkte.",
     welLg: "Auf der Karte:", welLgOpen: "offen", welLgClean: "sauber", welSkip: "Überspringen", moreInfo: "Mehr dazu",
     demoTag: "Nur Vorschau", demoSkip: "Überspringen", demoStart: "Kurze Vorschau ansehen",
     demoNext: "Weiter", demoDone: "Fertig",
@@ -1338,8 +1354,9 @@ const T = {
     pDepot: "depots awaiting pick-up", pDepotS: "depots",
     welT: "Good to have you here!",
     welP: "Here we clean up Cologne together, one spot at a time. Here's how to join in:",
-    wel1L: "Report:", wel1: "Tap the spot with litter.", wel1i: "Zoom in until you can see the streets. No account needed.",
-    wel2L: "Clean up:", wel2: "Pick up the litter and check off the spot.", wel2i: "With an account and a photo. Your Veedel (Cologne for neighbourhood) earns points for it.",
+    wel1L: "Report", wel1: "tap the spot", wel1i: "Zoom in and tap exactly on the spot. No account needed.",
+    wel2L: "Clean up", wel2: "check off with a photo", wel2i: "Clean up the litter and check off the spot with a photo. Without an account you can only mark it as cleaned up.",
+    wel3L: "Score", wel3: "collect with an account", wel3i: "With an account and a photo you score for you and your Veedel (Cologne for neighbourhood). Your own reports don't count.",
     welLg: "On the map:", welLgOpen: "open", welLgClean: "clean", welSkip: "Skip", moreInfo: "More info",
     demoTag: "Preview only", demoSkip: "Skip", demoStart: "Watch a short preview",
     demoNext: "Next", demoDone: "Done",
@@ -1530,6 +1547,20 @@ const T = {
 let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
 const t = (k) => T[lang][k] ?? k;
 const $ = (id) => document.getElementById(id);
+// Legenden in Willkommens-Box und Info-Fenster: Einträge der Legende über der Karte kopieren (dieselben Symbole,
+// keine Nachbauten). data-legend nennt die Einträge (data-lg) in Reihenfolge.
+(function fillLegends() {
+  document.querySelectorAll("[data-legend]").forEach((box) => {
+    for (const item of box.dataset.legend.split(" ")) {
+      const [k, short] = item.split(":");   // „clean:welLgClean“: kürzere Beschriftung, gleiches Symbol
+      const src = document.querySelector('#mapLegend [data-lg="' + k + '"]');
+      if (!src) continue;
+      const c = src.cloneNode(true);
+      if (short) c.querySelector("[data-i18n]").dataset.i18n = short;
+      box.append(c);
+    }
+  });
+})();
 const isMobile = () => matchMedia("(max-width: 899px)").matches;
 
 // ---------- Kopfzeile und Menü ----------
@@ -1755,8 +1786,11 @@ $("welX").addEventListener("click", () => closeWelcome());
 $("welGo").addEventListener("click", () => { closeWelcome(false); startDemo(); });
 $("welSkip").addEventListener("click", () => closeWelcome());
 // „i“ klappt einen Satz Zusatzinfo auf und zu
+// In der Willkommens-Box ist immer nur eines offen: alle drei zusammen passen am Handy nicht ohne Scrollen.
 document.querySelectorAll(".ibtn").forEach((b) => b.addEventListener("click", () => {
   const open = b.getAttribute("aria-expanded") !== "true";
+  if (open && b.closest("#welBox")) $("welBox").querySelectorAll('.ibtn[aria-expanded="true"]').forEach((o) => {
+    o.setAttribute("aria-expanded", "false"); $(o.getAttribute("aria-controls")).hidden = true; });
   b.setAttribute("aria-expanded", String(open));
   $(b.getAttribute("aria-controls")).hidden = !open;
 }));
