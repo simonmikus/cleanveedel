@@ -13,7 +13,7 @@ Object.assign(T.de, {
   rtAroundMoved: "Umkreis um die Kartenmitte", rtRadius: "Umkreis ca. {m}",
   rtMoveHint: "Karte verschieben oder zoomen, um den Umkreis anzupassen (50 m bis 2 km).",
   rtAskT: "Möchtest du eine Route planen?", rtAskP: "Du wählst bis zu 20 Stellen in deiner Nähe und räumst sie nacheinander weg.",
-  rtAskYes: "Ja, Route planen", rtAskNo: "Nein, danke", rtRangeL: "Umkreis", rtWalk: "ca. {min} Min. zu Fuß bis zum Rand",
+  rtAskYes: "Ja, Route planen", rtAskNo: "Nein, danke",
   rtMore: "Mehr dazu",
   rtSum: "Stellen: {n} · mit Foto: {k} · ca. {km} km Luftlinie",
   rtPick: "Tippe auf Punkte in der Karte, um Stellen hinzuzufügen oder zu entfernen. Höchstens 20.",
@@ -64,7 +64,7 @@ Object.assign(T.en, {
   rtAroundMoved: "Radius around the map centre", rtRadius: "Radius approx. {m}",
   rtMoveHint: "Move or zoom the map to adjust the radius (50 m to 2 km).",
   rtAskT: "Would you like to plan a route?", rtAskP: "You pick up to 20 spots near you and clean them up one after another.",
-  rtAskYes: "Yes, plan a route", rtAskNo: "No, thanks", rtRangeL: "Radius", rtWalk: "approx. {min} min walk to the edge",
+  rtAskYes: "Yes, plan a route", rtAskNo: "No, thanks",
   rtMore: "More info",
   rtSum: "Spots: {n} · with photo: {k} · approx. {km} km as the crow flies",
   rtPick: "Tap dots on the map to add or remove spots. 20 at most.",
@@ -114,9 +114,6 @@ const ROUTE_MAX = 20, NOPHOTO_MAX = 10;
 // Umkreis: feste Stufen; dazwischen frei per Zoomen (Kreis bleibt gleich groß auf dem Bildschirm)
 const RADII = [100, 250, 500], RADIUS_START = 250, RADIUS_MIN = 50, RADIUS_MAX = 2000;
 // Stufen des Schiebereglers (Usability-Test 14.12.2026, B6); Gehzeit bis zum Rand mit 80 m pro Minute (4,8 km/h)
-const RANGE_STEPS = [50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000];
-const nearestStep = (m) => RANGE_STEPS.reduce((b, x, i) => (Math.abs(x - m) < Math.abs(RANGE_STEPS[b] - m) ? i : b), 0);
-const walkMin = (m) => Math.max(1, Math.round(m / 80));
 let planAsk = false;          // Starterfrage „Möchtest du eine Route planen?“ ist offen
 
 // ---------- Zwischenspeicher im Browser (IndexedDB), nur für die laufende Route ----------
@@ -634,25 +631,13 @@ function photoBox(which, label, blob) {
     blob ? null : el("span", { html: CAM_SVG, "aria-hidden": "true" }),
     el("span", { text: label }));
 }
-// Schieberegler für den Umkreis: beim Ziehen nur die Anzeige, beim Loslassen den Zoom setzen
-// (der setzt Umkreis und Vorschläge neu und zeichnet das Fenster neu).
-function rangeBox() {
-  const i = nearestStep(plan.radius);
-  const val = el("span", { className: "rtrv", text: tr("rtRadius", { m: fmtM(plan.radius) }) });
-  const ex = el("span", { className: "rtrx", text: tr("rtWalk", { min: walkMin(plan.radius) }) });
-  const input = el("input", { type: "range", id: "rtRange", min: "0", max: String(RANGE_STEPS.length - 1), step: "1", value: String(i),
-    "aria-label": t("rtRangeL"), "aria-valuetext": fmtM(RANGE_STEPS[i]),
-    on: {
-      input: (e) => { const m = RANGE_STEPS[+e.currentTarget.value]; val.textContent = tr("rtRadius", { m: fmtM(m) });
-        ex.textContent = tr("rtWalk", { min: walkMin(m) }); e.currentTarget.setAttribute("aria-valuetext", fmtM(m)); },
-      change: (e) => { zoomToRadius(RANGE_STEPS[+e.currentTarget.value]); if (e.currentTarget !== document.activeElement || isMobile()) collapsePlan(); }
-    } });
-  return el("div", { className: "rtrange" }, el("label", { htmlFor: "rtRange", className: "strong" }, val), input, ex);
-}
 // kleines „i“, klappt den Absatz mit der id auf und zu (Stil .ibtn aus index.html)
+// Das Fenster wird bei jeder Kartenbewegung neu gezeichnet: offene „i“ merken, sonst klappen sie dabei zu.
+const infoOpen = new Set();
 function infoBtn(id) {
-  return el("button", { type: "button", className: "ibtn", "aria-expanded": "false", "aria-controls": id, "aria-label": t("rtMore"), text: "i",
+  return el("button", { type: "button", className: "ibtn", "aria-expanded": String(infoOpen.has(id)), "aria-controls": id, "aria-label": t("rtMore"), text: "i",
     on: { click: (e) => { const b = e.currentTarget, open = b.getAttribute("aria-expanded") !== "true";
+      if (open) infoOpen.add(id); else infoOpen.delete(id);
       b.setAttribute("aria-expanded", String(open)); $(id).hidden = !open; } } });
 }
 function renderRoute() {
@@ -700,10 +685,10 @@ function renderRoute() {
         el("span", { className: "rtbar-go", text: t("rtNext") })),
       el("h2", { text: t("rtPlanT") }),
       el("p", { className: "dq", text: t(atLoc ? "rtAround" : plan.loc ? "rtAroundMoved" : "rtAroundMap") }),
-      rangeBox(),
+      el("p", { className: "strong", text: tr("rtRadius", { m: fmtM(plan.radius) }) }),   // Umkreis nur per Zoomen/Verschieben (Simon, 15.12.2026)
       el("p", { className: "strong", text: tr("rtSum", { n: sel.length, k: withPhoto, km: km(len) }),
         }, " ", infoBtn("rtInfo")),
-      el("p", { className: "winfo", id: "rtInfo", hidden: true,
+      el("p", { className: "winfo", id: "rtInfo", hidden: !infoOpen.has("rtInfo"),
         text: t("rtMoveHint") + " " + t("rtPick") + " " + tr("rtUntil", { time: fmtTime(expectedUntil()) }) }),
       ps.spot ? el("p", { className: "rtstart", text: tr("rtStart", { s: spotName(ps.spot) }) + " (" + t(ps.byLoc ? "rtStartLoc" : "rtStartMid") + ")" }) : null,
       ptsBox(sel.map((r) => r.id)));
@@ -713,7 +698,7 @@ function renderRoute() {
         el("button", { type: "button", className: "btn red", text: t("rtSave"), on: { click: (e) => saveRoute(e.currentTarget) } }),
         el("button", { type: "button", className: "linkbtn", text: t("cancel"), on: { click: cancelRoute } })));
     box.replaceChildren(...kids.filter((k) => k != null));   // ohne Startstelle ist ein Eintrag null (sonst Text „null“)
-    if (focusId && $(focusId)) $(focusId).focus({ preventScroll: true });   // Schieberegler per Tastatur: Fokus bleibt
+    if (focusId && $(focusId)) $(focusId).focus({ preventScroll: true });   // Tastatur: Fokus bleibt nach dem Neuzeichnen
     return;
   }
 
@@ -803,7 +788,9 @@ function setStartHere(i) {
 // „Diese Route bringt bis zu X Punkte“: nur die Datenbank rechnet (route_points_preview, Migration _17).
 // Der Browser zeigt nur die Zahl an. Ohne Antwort (Netz, Migration fehlt) bleibt der Hinweis weg.
 function ptsBox(ids) {
-  const box = el("div", { id: "rtPts", hidden: true }, el("p", { className: "rtpts" }), el("p", { className: "note", text: t("rtPtsNote") }));
+  // Erklärung hinter „i“, damit beim Planen weniger Text steht (Simon, 15.12.2026)
+  const box = el("div", { id: "rtPts", hidden: true }, el("p", { className: "rtpts" }, el("span"), " ", infoBtn("rtPtsInfo")),
+    el("p", { className: "winfo", id: "rtPtsInfo", hidden: !infoOpen.has("rtPtsInfo"), text: t("rtPtsNote") }));
   const key = [...ids].sort().join(",");
   if (pts.key === key && pts.val != null) fillPts(box, pts.val);
   else if (ids.length) {
@@ -814,7 +801,7 @@ function ptsBox(ids) {
 }
 function fillPts(box, x) {
   box.hidden = false;
-  box.firstChild.textContent = x === 1 ? t("rtPts1") : tr("rtPts", { x });
+  box.firstChild.firstChild.textContent = x === 1 ? t("rtPts1") : tr("rtPts", { x });
 }
 async function loadPts(ids, key) {
   try {
