@@ -1130,7 +1130,8 @@
 <div class="ovl-in">
 <section id="rangliste" class="wrap block">
   <h2 data-i18n="rankTitle" id="rankHead" tabindex="-1"></h2>
-  <p class="lead" data-i18n="rankLead"></p>
+  <p class="lead"><span data-i18n="rankLead"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="rankLeadi" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+  <p class="lead winfo" id="rankLeadi" data-info="rankLeadi" hidden></p>
   <div class="goal" id="rankGoal">
     <p class="goaln"><strong id="goalN">–</strong></p>
     <div class="goalbar" role="progressbar" aria-labelledby="goalN" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0"><div id="goalBar"></div></div>
@@ -1160,18 +1161,23 @@
 <dialog class="overlay faqdlg" id="faqDlg" aria-labelledby="faqT">
   <div class="ovl-in faq">
     <h2 id="faqT" data-i18n="faqTitle"></h2>
-    <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+    <details><summary data-i18n="q1"></summary><p><span data-i18n="a1"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a1i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a1i" data-info="a1i" hidden></div></details>
     <details id="q2d"><summary data-i18n="q2"></summary><p><span data-i18n="a2"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a2i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
       <div class="winfo" id="a2i" hidden><p data-i18n="a2more"></p><p data-i18n="a2tipsT"></p><ul class="tips" data-tips></ul></div></details>
-    <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+    <details><summary data-i18n="q3"></summary><p><span data-i18n="a3"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a3i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a3i" data-info="a3i" hidden></div></details>
     <details><summary data-i18n="q4"></summary><p><span data-i18n="a4"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a4i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
       <div class="winfo" id="a4i" data-info="a4i" hidden></div></details>
     <details><summary data-i18n="q5"></summary><div class="legend wlegend full" data-legend="open danger deadly marked:lgMarkedS depot clean:welLgClean photo:lgPhotoS"></div></details>
     <details><summary data-i18n="q6"></summary><p><span data-i18n="a6"></span> <a href="#hilfe" data-i18n="nHelp"></a> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a6i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
       <div class="winfo" id="a6i" data-info="a6i" hidden></div></details>
-    <details><summary data-i18n="q7"></summary><p data-i18n="a7"></p></details>
-    <details><summary data-i18n="q8"></summary><p data-i18n="a8"></p></details>
-    <details><summary data-i18n="q10"></summary><p data-i18n="a10"></p></details>
+    <details><summary data-i18n="q7"></summary><p><span data-i18n="a7"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a7i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a7i" data-info="a7i" hidden></div></details>
+    <details><summary data-i18n="q8"></summary><p><span data-i18n="a8"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a8i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a8i" data-info="a8i" hidden></div></details>
+    <details><summary data-i18n="q10"></summary><p><span data-i18n="a10"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a10i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a10i" data-info="a10i" hidden></div></details>
     <div class="ask">
       <p style="margin:0;font-weight:600" data-i18n="askL"></p>
       <p style="margin:0;color:var(--text)" data-i18n="askP"></p>
@@ -1440,7 +1446,7 @@ const T = {
     s3t: "Abhaken", s3: "Mit Konto hakst du mit Vorher-Nachher-Foto ab und sammelst Punkte. Die Stelle wird grün.",
     osmCrop: "© OpenStreetMap-Mitwirkende",
     rankTitle: "Welches Veedel räumt am meisten auf?",
-    rankLead: "Abgehakte Stellen der letzten 30 Tage. Deine Punkte sammelst du immer in deinem Profil. Zusätzlich zählt jede abgehakte Stelle für ein Veedel: das, in dem du aufgeräumt hast, oder dein eigenes. Das wählst du beim Abhaken.",
+    rankLead: "Abgehakte Stellen der letzten 30 Tage, je Veedel.", rankLeadi: "Deine Punkte sammelst du in deinem Profil. Jede abgehakte Stelle zählt zusätzlich für ein Veedel: das, in dem du aufgeräumt hast, oder dein eigenes. Das wählst du beim Abhaken.",
     rankEmpty: "Noch keine abgehakten Stellen in den letzten 30 Tagen. Dein Veedel kann das erste sein!",
     corners: "Stellen", corner: "Stelle", activeN: "Aktive",
     rankAll: "Alle Veedel zeigen", rankLess: "Nur die ersten 3 zeigen",
@@ -1448,12 +1454,12 @@ const T = {
     honorP: "Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei engagiertesten Aktiven vor und sagen mit einer Kleinigkeit Danke. Nur wer im Profil zustimmt, wird genannt.",
     faqTitle: "Fragen und Antworten",
     q1: "Brauche ich ein Konto?",
-    a1: "Melden geht ohne Konto. Räumst du ohne Konto weg, wird die Stelle grau markiert, bis jemand mit Konto sie kontrolliert. Mit Konto kannst du Fotos anhängen, Stellen abhaken und Punkte sammeln.",
+    a1: "Zum Melden nicht. Zum Abhaken mit Foto und für Punkte schon.", a1i: "Räumst du ohne Konto weg, wird die Stelle grau markiert, bis jemand mit Konto sie kontrolliert. Mit Konto kannst du auch Fotos anhängen.",
     q2: "Warum stehen manchmal Müllsäcke an der Straße?",
     a2: "Das sind Depots: gesammelte Säcke, die auf Abholung warten.",
     a2more: "Volle Säcke lassen sich viel leichter abholen als Müll, der verstreut in Büschen und am Straßenrand liegt. Ein Depot bleibt auf der Karte, bis es abgeholt ist; jedes Konto kann es als abgeholt markieren. Wir haben die AWB angefragt, damit Depots gezielt abgeholt werden.",
     q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
-    a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und hakt sie ab. Die Punkte bekommt die Person, die kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
+    a3: "Die Stelle wird grau. Jemand mit Konto kontrolliert sie vor Ort.", a3i: "Die Punkte bekommt, wer kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
     q4: "Wofür gibt es Punkte?",
     a4: "Für jede Stelle, die du mit Foto abhakst.",
     a4i: ["Mit Meldefoto reicht dein Nachher-Foto.",
@@ -1466,11 +1472,11 @@ const T = {
     a6: "Nicht anfassen. Als Gefahr melden.",
     a6i: "Bei akuter Gefahr: 110. Nach dem Melden zeigt dir die Seite, wo du die Stelle zusätzlich melden kannst.",
     q7: "Wohin mit dem gesammelten Müll?",
-    a7: "Kleine Mengen in einen öffentlichen Mülleimer oder deine eigene Restmülltonne. Größere Mengen gut verknotet als Depot an einer Stelle sammeln. Sperrmüll und Gefährliches nicht anfassen, sondern melden.",
+    a7: "Kleine Mengen in einen öffentlichen Mülleimer oder deine Restmülltonne, größere als Depot.", a7i: "Säcke gut verknoten und an einer Stelle sammeln. Sperrmüll und Gefährliches nicht anfassen, sondern melden.",
     q8: "Was ist eine Team-Route?",
-    a8: "Ihr sammelt zu mehreren eine Strecke ab. Eine Person plant die Route, teilt den Link und hakt die Stellen mit Fotos ab. Am Ende werden die Punkte unter allen mit Konto aufgeteilt.",
+    a8: "Ihr räumt zu mehreren eine Strecke auf und teilt euch die Punkte.", a8i: "Eine Person plant die Route, teilt den Link und hakt die Stellen mit Fotos ab. Geteilt wird unter allen mit Konto.",
     q10: "Eine Meldung stimmt nicht. Was tun?",
-    a10: "Liegt dort nichts, tipp mit Konto auf „Nichts da / Fake“. Bei Meldungen mit Foto braucht es dafür ein zweites Konto. Ist eine grüne Stelle doch nicht sauber, tipp auf „Hier ist nicht sauber“ und mach ein Foto.",
+    a10: "Liegt dort nichts: „Nichts da / Fake“. Ist eine grüne Stelle nicht sauber: „Hier ist nicht sauber“.", a10i: "Beides geht nur mit Konto. Bei Meldungen mit Foto braucht es ein zweites Konto. Für „Hier ist nicht sauber“ machst du ein Foto.",
     askL: "Deine Frage ist nicht dabei?", askP: "Schreib uns über das Kontaktformular.", askBtn: "Zum Kontakt",
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf - Zesamme för subbere Veedel!",
     about1: "Clean Veedel ist eine ehrenamtliche Initiative aus Köln, kostenlos und nicht kommerziell.",
@@ -1663,7 +1669,7 @@ const T = {
     s3t: "Check off", s3: "With an account you check off with a before-and-after photo and collect points. The spot turns green.",
     osmCrop: "© OpenStreetMap contributors",
     rankTitle: "Which Veedel cleans up the most?",
-    rankLead: "Checked-off spots in the last 30 days. Your points always stay in your profile. Each checked-off spot also counts for one Veedel: the one where you cleaned up, or your home Veedel. You choose when checking off.",
+    rankLead: "Checked-off spots in the last 30 days, per Veedel.", rankLeadi: "Your points stay in your profile. Each checked-off spot also counts for one Veedel: the one where you cleaned up, or your home Veedel. You choose when checking off.",
     rankEmpty: "No checked-off spots in the last 30 days yet. Your Veedel can be the first!",
     corners: "spots", corner: "spot", activeN: "active",
     rankAll: "Show all Veedel", rankLess: "Show top 3 only",
@@ -1671,12 +1677,12 @@ const T = {
     honorP: "There is no ranking of people. Once or twice a year we introduce the three most engaged members and give them a small thank you. Only people who agree to this in their profile are named.",
     faqTitle: "Questions and answers",
     q1: "Do I need an account?",
-    a1: "Reporting works without an account. If you clean up without an account, the spot is marked grey until someone with an account checks it. With an account you can add photos, check off spots and collect points.",
+    a1: "Not for reporting. For checking off with a photo and for points, yes.", a1i: "If you clean up without an account, the spot is marked grey until someone with an account checks it. With an account you can also add photos.",
     q2: "Why are there sometimes rubbish bags by the road?",
     a2: "Those are depots: collected bags waiting to be picked up.",
     a2more: "Full bags are much easier to collect than litter scattered in bushes and along the roadside. A depot stays on the map until it has been picked up; any account can mark it as picked up. We have asked the AWB (Cologne's waste company) to pick up depots specifically.",
     q3: "What happens if I tap “cleaned up” without an account?",
-    a3: "The spot is marked grey. Someone with an account checks it on site and checks it off. The person who checks gets the points. Unchecked, the spot is open again after 72 hours.",
+    a3: "The spot turns grey. Someone with an account checks it on site.", a3i: "Whoever checks it gets the points. Unchecked, the spot is open again after 72 hours.",
     q4: "What do I get points for?",
     a4: "For every spot you check off with a photo.",
     a4i: ["If the report has a photo, your after photo is enough.",
@@ -1689,11 +1695,11 @@ const T = {
     a6: "Don't touch it. Report it as a hazard.",
     a6i: "In acute danger: 110. After reporting, the site shows you where else you can report the spot.",
     q7: "Where do I put the collected litter?",
-    a7: "Small amounts go in a public litter bin or your own residual waste bin. Collect larger amounts, tied up well, as a depot in one place. Don't touch bulky waste or anything hazardous; report it instead.",
+    a7: "Small amounts in a public litter bin or your residual waste bin, larger amounts as a depot.", a7i: "Tie bags well and collect them in one place. Don't touch bulky waste or anything hazardous; report it instead.",
     q8: "What is a team route?",
-    a8: "Several of you clean up a route together. One person plans the route, shares the link and checks off the spots with photos. At the end the points are shared among everyone with an account.",
+    a8: "Several of you clean up a route together and share the points.", a8i: "One person plans the route, shares the link and checks off the spots with photos. Points are shared among everyone with an account.",
     q10: "A report is wrong. What can I do?",
-    a10: "If there is nothing there, tap “Nothing there / fake” (account needed). For reports with a photo, a second account is needed. If a green spot isn't clean after all, tap “Not clean here” and take a photo.",
+    a10: "Nothing there: “Nothing there / fake”. A green spot isn't clean: “Not clean here”.", a10i: "Both need an account. For reports with a photo, a second account is needed. For “Not clean here” you take a photo.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself - together for clean Veedel!",
     about1: "Clean Veedel is a volunteer initiative from Cologne, free and non-commercial.",
