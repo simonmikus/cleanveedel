@@ -90,6 +90,61 @@
   .depotbox p { margin: 0 0 6px; color: var(--text); }
   .depotbox .linkbtn { padding: 4px 0; color: var(--depot); font-weight: 600; }
   .depotbox .sheet-x { top: 2px; right: 2px; }
+  /* Material bei Kölle putzmunter (Simon, 16.12.2026): eine Zeile mit Link, an vier Stellen */
+  .matline { font-size: 14px; color: var(--text); }
+  .matline a { color: var(--ink); font-weight: 600; }
+  .howmat { margin: 20px 0 0; font-size: 16px; }
+  .faq p.matline { margin-top: 8px; }
+  .depotbox p.matline { margin: 4px 0 0; padding-top: 6px; border-top: 1px solid var(--line2); }
+  /* Event-Box (Entscheidung Simon, 16.12.2026): Bauart wie der Depot-Kasten, nach der Willkommens-Box, nie mit ihr zusammen */
+  .evbox { position: absolute; z-index: 570; left: 12px; top: 12px; width: 400px; max-width: calc(100% - 24px); max-height: calc(100% - 24px);
+    overflow: hidden; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: #fff; border-left: 5px solid var(--red);
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.4; }
+  .evbox:focus { outline: none; }
+  .evbox h3 { margin: 0 40px 4px 0; font-size: 17px; line-height: 1.25; }
+  .evbox .evhead { display: flex; gap: 10px; align-items: center; margin: 0 0 6px; }
+  .evbox .evhead p { margin: 0; }
+  .evbox .evwhen { font-weight: 700; color: var(--red); }
+  .evbox p { margin: 0 0 6px; color: var(--text); }
+  .evbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .evbox .acts .btn { min-height: 44px; height: auto; padding: 8px 14px; font-size: 14px; }
+  .evbox p.evsmall { margin: 0 0 2px; font-size: 13px; color: var(--muted); }
+  .evbox p.evsmall a { color: var(--ink); font-weight: 600; }
+  .evbox .sheet-x { top: 2px; right: 2px; }
+  /* kleiner Papagei: Bilder aus der Animation bei „So geht's“ (geklont), hüpft und flattert vor Freude */
+  .evparrot { flex: none; width: 60px; height: 60px; line-height: 0; pointer-events: none; }
+  .evparrot svg { display: block; width: 60px; height: 60px; shape-rendering: crispEdges; }
+  .evparrot .f { opacity: 0; }
+  .evparrot .fS { opacity: 1; }
+  .evparrot .hop, .evparrot .f { animation-duration: 1.8s; animation-iteration-count: infinite; animation-timing-function: step-end; }
+  .evparrot .hop { animation-name: cv-ev-hop; }
+  .evparrot .fS { animation-name: cv-ev-S; } .evparrot .fQ { animation-name: cv-ev-Q; }
+  .evparrot .fJ { animation-name: cv-ev-J; } .evparrot .fN { animation-name: cv-ev-N; }
+  @keyframes cv-ev-hop { 0% { transform: translateY(0); } 30% { transform: translateY(-4px); } 60% { transform: translateY(-2px); } 70% { transform: translateY(0); } }
+  @keyframes cv-ev-S { 0% { opacity: 1; } 15% { opacity: 0; } 70% { opacity: 1; } 85% { opacity: 0; } }
+  @keyframes cv-ev-Q { 0% { opacity: 0; } 15% { opacity: 1; } 30% { opacity: 0; } }
+  @keyframes cv-ev-J { 0% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0; } 60% { opacity: 1; } 70% { opacity: 0; } }
+  @keyframes cv-ev-N { 0% { opacity: 0; } 45% { opacity: 1; } 60% { opacity: 0; } 85% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .evparrot .hop, .evparrot .f { animation: none !important; } }
+  /* Kalender-Knopf links über dem Profil-Knopf, öffnet die Event-Box wieder */
+  .evbtn { position: absolute; z-index: 500; left: 10px; bottom: 82px; width: 44px; height: 44px; border-radius: 10px; padding: 0;
+    display: flex; align-items: center; justify-content: center; border: 0; background: #fff; color: var(--ink); cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--red), 0 2px 6px rgba(0,0,0,.2); }
+  .evbtn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .evbtn svg .f { fill: var(--red); stroke: none; }
+  .evbtn[aria-expanded="true"] { background: var(--ink); color: #fff; }
+  .evbtn[hidden] { display: none; }
+  body.demo-on .evbtn { display: none; }
+  /* Event-Pin: weißes Quadrat mit roter Kontur und Kalender, darunter Datum; nicht mit Meldungen zu verwechseln */
+  .evpin { display: flex; flex-direction: column; align-items: center; }
+  .evpin .evico { width: 40px; height: 40px; border-radius: 10px; background: #fff; border: 3px solid var(--red); box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  .evpin .evico svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .evpin .evico svg .f { fill: var(--red); stroke: none; }
+  .evpin .evlbl { margin-top: 3px; padding: 1px 6px; border-radius: 8px; background: var(--red); color: #fff; font: 700 11px/16px Inter, system-ui, sans-serif; white-space: nowrap; }
+  /* „Nicht anfassen.“ im Fenster „Müll melden“, sobald eine Gefahr gewählt ist */
+  .notouch { margin: -2px 0 0; padding: 6px 10px; border-radius: 8px; background: #FEF3C7; color: #111; font-weight: 700; font-size: 14px; }
+  .notouch[hidden] { display: none; }
   /* Willkommens-Box (Entscheidung Simon, 14.12.2026): gleiche Bauart wie der Depot-Kasten, einmal pro Sitzung */
   .welbox { position: absolute; z-index: 580; left: 12px; top: 12px; width: 400px; max-width: calc(100% - 24px); max-height: 60%;
     overflow: hidden; padding: 14px 16px 14px; border-radius: 12px; background: #fff; border-left: 5px solid var(--red);
@@ -630,6 +685,15 @@
   @media (max-width: 899px) {
     body.sheet-open:not(.rt-min) .profbtn { display: none; }   /* unteres Fenster offen */
     body.rt-min .profbtn { bottom: calc(var(--sheet-h, 90px) + 16px); }   /* über der Routen-Leiste, wie rechts */
+    body.sheet-open:not(.rt-min) .evbtn { display: none; }
+    body.rt-min .evbtn { bottom: calc(var(--sheet-h, 90px) + 68px); }
+    .evbox { left: calc(var(--strip, 0px) + 8px); right: calc(var(--strip, 0px) + 8px); top: 8px; width: auto; max-width: none;
+      max-height: calc(100% - 16px); padding: 8px 12px; }
+    .evbox .evhead { margin-bottom: 4px; gap: 8px; }
+    .evbox h3 { font-size: 16px; margin-bottom: 2px; }
+    .evbox p { margin-bottom: 4px; }
+    .evbox .evparrot, .evbox .evparrot svg { width: 56px; height: 56px; }
+    .evbox .acts { margin: 6px 0; }
   }
 
   /* ---------- Umschalter Karte / Luftbild NRW (Simon, 16.12.2026), unter den Zoom-Knöpfen ---------- */
@@ -804,6 +868,7 @@
         <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="0 0 50 70" aria-hidden="true" focusable="false"><defs><clipPath id="cvl-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvl-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvl-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath></defs><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" style="fill:var(--red)"/><g clip-path="url(#cvl-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:#fff" stroke-width="7" clip-path="url(#cvl-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:#fff" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvl-pin)"/><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--red)" stroke-width="1" stroke-linejoin="miter"/></svg><svg class="locx" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><defs><mask id="locm" maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="44"><rect width="44" height="44" fill="#fff"/><path transform="translate(13.5 6.5) scale(.34)" d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" fill="#000" stroke="#000" stroke-width="7"/></mask></defs><ellipse cx="22" cy="35.5" rx="8" ry="2.4"/><path class="sk" d="M5 5 39 39" mask="url(#locm)"/></svg></button>
         <button type="button" class="routebtn" id="routeBtn" aria-pressed="false" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><path class="rdash" d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7"/><path d="M17.5 9.5V1.6"/><path class="flag" d="M17.5 1.8h5l-1.6 2.1 1.6 2.1h-5z"/></svg></button>
         <button type="button" class="profbtn" id="profBtn" aria-label="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><clipPath id="profClip"><circle cx="12" cy="12" r="9.5"/></clipPath></defs><circle cx="12" cy="12" r="9.5"/><circle class="f" cx="12" cy="9.2" r="3.5"/><ellipse class="f" cx="12" cy="21.2" rx="7.2" ry="7" clip-path="url(#profClip)"/></svg></button>
+        <button type="button" class="evbtn" id="evBtn" aria-expanded="false" aria-controls="evBox" data-i18n-aria="evBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><rect class="f" x="13.5" y="13" width="4.5" height="4.5" rx=".8"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <div class="democard" id="demoCard" role="dialog" aria-labelledby="demoT" aria-describedby="demoP" tabindex="-1" hidden>
           <p class="demotag"><span class="demobadge" data-i18n="demoTag"></span> <span id="demoN"></span> <span class="demoacc" id="demoAcc" data-i18n="demoAcc" hidden></span></p>
@@ -868,7 +933,24 @@
           <h3 id="depotBoxT" data-i18n="depotBoxT"></h3>
           <p data-i18n="depotBoxP"></p>
           <button type="button" class="linkbtn" id="depotMore" data-i18n="depotMore"></button>
+          <p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p>
           <button type="button" class="sheet-x" id="depotBoxX" aria-label="Schließen" data-i18n-aria="close">×</button>
+        </div>
+        <!-- Event-Box (Entscheidung Simon, 16.12.2026): Texte und Datum stehen zentral in EVENT (Skript) -->
+        <div class="evbox" id="evBox" role="dialog" aria-labelledby="evT" tabindex="-1" hidden>
+          <h3 id="evT"></h3>
+          <div class="evhead">
+            <div class="evparrot" id="evParrot" aria-hidden="true"></div>
+            <div><p class="evwhen" id="evWhen"></p><p id="evWhere"></p></div>
+          </div>
+          <p id="evP"></p>
+          <div class="acts">
+            <button type="button" class="btn red" id="evCal"></button>
+            <button type="button" class="btn line" id="evMap"></button>
+          </div>
+          <p class="evsmall" id="evNote"></p>
+          <p class="evsmall"><span id="evRsvp1"></span> <a href="#kontakt" id="evRsvpL"></a> <span id="evRsvp2"></span></p>
+          <button type="button" class="sheet-x" id="evX" aria-label="Schließen" data-i18n-aria="close">×</button>
         </div>
       </div>
 
@@ -886,6 +968,7 @@
           <div class="cats" id="cats" role="group" aria-labelledby="catsL"></div>
           <p class="catq" id="dangersL" data-i18n="dangerL"></p>
           <div class="cats dangers" id="dangers" role="group" aria-labelledby="dangersL"></div>
+          <p class="notouch" id="noTouch" data-i18n="noTouch" hidden></p>
           <textarea id="desc" maxlength="500" rows="2"></textarea>
           <div class="field" id="newPhotoRow" hidden><span data-i18n="photoOpt"></span>
             <div class="row photobtns">
@@ -1055,6 +1138,7 @@
         <div class="txt"><h3><span>3</span> <b data-i18n="s3t"></b></h3><p data-i18n="s3"></p></div>
       </div>
     </div>
+    <p class="matline howmat"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p>
   </div>
 </section>
 <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
@@ -1101,7 +1185,8 @@
     <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
     <details><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
     <details><summary data-i18n="q6"></summary><p data-i18n="a6"></p></details>
-    <details><summary data-i18n="q7"></summary><p data-i18n="a7"></p></details>
+    <details><summary data-i18n="q11"></summary><p data-i18n="a11"></p></details>
+    <details><summary data-i18n="q7"></summary><p data-i18n="a7"></p><p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p></details>
     <details><summary data-i18n="q8"></summary><p data-i18n="a8"></p></details>
     <details><summary data-i18n="q9"></summary><p data-i18n="a9"></p></details>
     <details><summary data-i18n="q10"></summary><p data-i18n="a10"></p></details>
@@ -1214,6 +1299,8 @@ const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
 // ein weiterer Klick fragt „Hier Müll melden?“; der Kasten „Tippe auf einen Punkt …“ entfällt.
 // false: wie vorher (Hinweis „reinzoomen“, Tipp ab ZOOM_REPORT öffnet sofort das Melden, Kasten sichtbar).
 const CLICK_TO_REPORT = true;
+// Material für eigene Aktionen (Simon, 16.12.2026): auch in route.js genutzt; die drei Links im HTML tragen dieselbe Adresse
+const MAT_URL = "https://www.awbkoeln.de/koelle-putzmunter";
 // Zoom 18: ca. 0,4 m pro Bildschirmpixel. Ein Fingertipp trifft auf wenige Meter genau (Duplikat-Prüfung: 10 m),
 // und am Handy sind noch rund 130 m Straße zu sehen, genug zum Wiedererkennen. 17 wäre doppelt so ungenau.
 const ZOOM_CLICK = 18;
@@ -1253,6 +1340,9 @@ const T = {
     depotBoxT: "Depots richtig anlegen",
     depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
     depotMore: "Mehr dazu", depotWhat: "Was ist ein Depot?",
+    matP: "Größere Aktion geplant? Meld sie bei Kölle putzmunter an. Die AWB stellt kostenlos Säcke und Handschuhe und holt den Müll ab.",
+    matLink: "Material bei Kölle putzmunter bestellen",
+    evBtn: "Aufräumaktion anzeigen", noTouch: "Nicht anfassen.",
     a2tipsT: "So legst du ein Depot richtig an:",
     depotTips: [
       "Säcke fest zuknoten. Essensreste extra gut einpacken, sonst reißen Ratten, Krähen oder Füchse sie auf.",
@@ -1379,6 +1469,8 @@ const T = {
     a9: "Punkte gibt es nur mit Foto. Keine Punkte gibt es für eigene Meldungen und, nach dem ersten Mal, für Stellen derselben meldenden Person. Bei Team-Routen wird geteilt.",
     q10: "Eine Meldung stimmt nicht. Was tun?",
     a10: "Liegt dort nichts, tipp mit Konto auf „Nichts da / Fake“. Bei Meldungen mit Foto braucht es dafür ein zweites Konto. Ist eine grüne Stelle doch nicht sauber, tipp auf „Hier ist nicht sauber“ und mach ein Foto.",
+    q11: "Worauf muss ich beim Sammeln achten?",
+    a11: "Trag Handschuhe. Spritzen, Scherben, Chemikalien und Giftköder nicht anfassen, sondern als Gefahr melden. Bleib auf Gehweg und Grünflächen und achte auf den Verkehr. Kinder sammeln nur mit Begleitung. Füll Säcke nur so, dass du sie gut tragen kannst, und wasch dir danach die Hände. Du sammelst auf eigene Verantwortung.",
     askL: "Deine Frage ist nicht dabei?", askP: "Schreib uns über das Kontaktformular.", askBtn: "Zum Kontakt",
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf - Zesamme för subbere Veedel!",
     about1: "Clean Veedel ist eine ehrenamtliche Initiative aus Köln, kostenlos und nicht kommerziell.",
@@ -1458,6 +1550,9 @@ const T = {
     welLangA: "DE – Seite auf Deutsch umstellen",
     depotBoxT: "Setting up depots properly",
     depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
+    matP: "Planning a bigger clean-up? Register it with Kölle putzmunter. The city's waste service AWB provides bags and gloves free of charge and collects the litter.",
+    matLink: "Order supplies from Kölle putzmunter (German)",
+    evBtn: "Show clean-up event", noTouch: "Do not touch.",
     depotMore: "Learn more", depotWhat: "What is a depot?",
     a2tipsT: "How to set up a depot properly:",
     depotTips: [
@@ -1585,6 +1680,8 @@ const T = {
     a9: "Points only come with a photo. There are no points for your own reports or, after the first time, for spots from the same reporter. On team routes points are shared.",
     q10: "A report is wrong. What can I do?",
     a10: "If there is nothing there, tap “Nothing there / fake” (account needed). For reports with a photo, a second account is needed. If a green spot isn't clean after all, tap “Not clean here” and take a photo.",
+    q11: "What should I watch out for when collecting litter?",
+    a11: "Wear gloves. Don't touch syringes, broken glass, chemicals or poison bait; report them as a hazard instead. Stay on pavements and green spaces and watch out for traffic. Children only collect when accompanied by an adult. Only fill bags so they are easy to carry, and wash your hands afterwards. You collect at your own risk.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself - together for clean Veedel!",
     about1: "Clean Veedel is a volunteer initiative from Cologne, free and non-commercial.",
@@ -1879,6 +1976,7 @@ function setDepots(on) {
   draw();
   setPill("pillDepot", on);
   $("depotBox").hidden = !on;
+  if (on) { $("evBox").hidden = true; $("evBtn").setAttribute("aria-expanded", "false"); }   // gleicher Platz: nie beide
 }
 $("pillDepot").addEventListener("click", () => setDepots(!showDepot));
 $("depotBoxX").addEventListener("click", () => { $("depotBox").hidden = true; });
@@ -1892,12 +1990,14 @@ let welReturn = null;
 function openWelcome() {
   welReturn = document.activeElement;
   $("depotBox").hidden = true;
+  $("evBox").hidden = true;            // nie zusammen mit der Event-Box
   $("welBox").hidden = false;
   $("welBox").focus({ preventScroll: true });
 }
 function closeWelcome(focusBack = true) {
   if ($("welBox").hidden) return;
   $("welBox").hidden = true;
+  setTimeout(maybeShowEvent, 0);       // danach die Event-Box (nicht, wenn „Los geht's“ gerade die Vorschau startet)
   if (!focusBack) return;
   const back = welReturn && document.contains(welReturn) && welReturn !== document.body ? welReturn : $("infoBtn");
   back.focus({ preventScroll: true });
@@ -1936,6 +2036,7 @@ function startDemo() {
   demoOn = true; demoStep = 0; demoReturn = document.activeElement;
   closePanel();
   $("depotBox").hidden = true;
+  $("evBox").hidden = true;
   demoLL = map.getCenter();
   demoLayer = L.layerGroup().addTo(map);
   document.body.classList.add("demo-on");
@@ -2011,7 +2112,8 @@ function endDemo(focusBack = true) {
   renderAuth();                        // Melde-Fenster wieder wie für dieses Konto bzw. ohne Konto
   $("demoCard").hidden = true;
   document.body.classList.remove("demo-on", "demo-panel");
-  if (!focusBack) return;
+  maybeShowEvent();                    // Vorschau aus der Willkommens-Box: danach die Event-Box
+  if (!focusBack || !$("evBox").hidden) return;
   const back = demoReturn && document.contains(demoReturn) && demoReturn !== document.body && !demoReturn.closest("[hidden]") ? demoReturn : $("infoBtn");
   back.focus({ preventScroll: true });
 }
@@ -2035,11 +2137,166 @@ $("infoHow").addEventListener("click", () => { $("infoDlg").close(); goHowTo(); 
 function goHowTo() { openPage("sogehts"); }
 $("welLang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 $("welBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeWelcome(); } });
+// ---------- Event-Box (Entscheidung Simon, 16.12.2026) ----------
+// Alles zum Event steht hier: Datum, Ort, Texte DE/EN. Für ein neues Event nur EVENT ersetzen (neue id, damit eine
+// in dieser Sitzung geschlossene Box für das neue Event wieder erscheint); EVENT = null blendet alles aus.
+// start/end mit der Berliner Zeitverschiebung angeben (Winter +01:00, Sommer +02:00): daraus entstehen die Uhrzeiten
+// in der Kalenderdatei (TZID=Europe/Berlin) und das Ende der Anzeige.
+// Ablauf: beim ersten Besuch erst die Willkommens-Box, nach dem Schließen (oder nach der Vorschau) die Event-Box,
+// nie beide zugleich. Geschlossen bleibt sie für die Sitzung zu (sessionStorage, kein Cookie, kein localStorage).
+// Der Kalender-Knopf an der Karte öffnet sie wieder. Ab dem Ende verschwinden Box, Knopf und Pin von selbst.
+// Keine Anfrage an Dritte: die .ics-Datei entsteht im Browser, der Pin nutzt die vorhandenen Kartenkacheln.
+const EVENT = {
+  id: "2027-01-10-helmholtzplatz",
+  start: "2027-01-10T13:00:00+01:00",
+  end: "2027-01-10T15:30:00+01:00",
+  lat: 50.95475, lng: 6.90432,          // Ecke Nonniweg/Helmholtzstraße (OSM-Knoten 34028726), Nordostecke des Helmholtzplatzes
+  zoom: 17,
+  url: "https://cleanveedel.de",
+  de: {
+    title: "Aufräumaktion zum Jahresbeginn",
+    when: "So, 10. Januar · 13:00–15:30 Uhr",
+    where: "Treffpunkt Helmholtzplatz, Ecke Nonniweg/Helmholtzstraße, Ehrenfeld",
+    text: "Handschuhe, Säcke und Zangen sind da. Einfach kommen, gern mit Familie und Freunden.",
+    cal: "Im Kalender speichern", map: "Auf der Karte zeigen",
+    note: "Eine Mitmach-Aktion zum Clean Veedel Launch. Teilnahme auf eigene Verantwortung, Kinder nur mit Begleitung.",
+    rsvp1: "Kommst du?", rsvpLink: "Kurze Nachricht hilft bei der Planung.", rsvp2: "Wir freuen uns auf dich!",
+    pin: "10.1. · 13 Uhr", icsLoc: "Helmholtzplatz, Ecke Nonniweg/Helmholtzstraße, 50825 Köln-Ehrenfeld",
+    file: "clean-veedel-aufraeumaktion.ics"
+  },
+  en: {
+    title: "New Year clean-up",
+    when: "Sun, 10 January · 1–3:30 pm",
+    where: "Meeting point: Helmholtzplatz, corner of Nonniweg/Helmholtzstraße, Ehrenfeld",
+    text: "Gloves, bags and litter pickers are provided. Just come along, and feel free to bring family and friends.",
+    cal: "Save to calendar", map: "Show on map",
+    note: "A join-in event for the Clean Veedel launch. Take part at your own risk; children only when accompanied.",
+    rsvp1: "Coming?", rsvpLink: "A short message helps us plan.", rsvp2: "We look forward to seeing you!",
+    pin: "10 Jan · 1 pm", icsLoc: "Helmholtzplatz, corner of Nonniweg/Helmholtzstraße, 50825 Cologne-Ehrenfeld",
+    file: "clean-veedel-clean-up.ics"
+  }
+};
+const EV_KEY = "cv-event-closed";
+const EV_CAL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><rect class="f" x="13.5" y="13" width="4.5" height="4.5" rx=".8"/></svg>';
+let evPin = null, evReturn = null;
+const evActive = () => !!EVENT && Date.now() < Date.parse(EVENT.end);
+const evT = (k) => (EVENT[lang] || EVENT.de)[k];
+function evClosed() { try { return sessionStorage.getItem(EV_KEY) === EVENT.id; } catch (e) { return false; } }
+function renderEvent() {
+  if (!EVENT) return;
+  for (const [id, k] of [["evT", "title"], ["evWhen", "when"], ["evWhere", "where"], ["evP", "text"], ["evCal", "cal"],
+    ["evMap", "map"], ["evNote", "note"], ["evRsvp1", "rsvp1"], ["evRsvpL", "rsvpLink"], ["evRsvp2", "rsvp2"]]) $(id).textContent = evT(k);
+  if (evPin) evPin.setIcon(evIcon());
+}
+function openEvent(focus = true) {
+  if (!evActive() || !$("welBox").hidden || demoOn) return;
+  $("depotBox").hidden = true;
+  evReturn = document.activeElement;
+  $("evBox").hidden = false;
+  $("evBtn").setAttribute("aria-expanded", "true");
+  if (focus) $("evBox").focus({ preventScroll: true });
+}
+function closeEvent(focusBack = true) {
+  if ($("evBox").hidden) return;
+  $("evBox").hidden = true;
+  $("evBtn").setAttribute("aria-expanded", "false");
+  try { sessionStorage.setItem(EV_KEY, EVENT.id); } catch (e) { /* gesperrt: bleibt bis zum Neuladen zu */ }
+  if (!focusBack) return;
+  const back = evReturn && document.contains(evReturn) && evReturn !== document.body && !evReturn.closest("[hidden]") ? evReturn : $("evBtn");
+  (back.hidden ? $("infoBtn") : back).focus({ preventScroll: true });
+}
+// nach der Willkommens-Box bzw. der Vorschau: einmal pro Sitzung von selbst
+function maybeShowEvent() { if (evActive() && !evClosed() && !/^#team=/.test(location.hash)) openEvent(); }
+// .ics im Browser erzeugen (RFC 5545): Ortszeit mit TZID=Europe/Berlin und passender VTIMEZONE, Zeilen mit CRLF
+function icsText(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function icsFold(line) {   // höchstens 75 Bytes pro Zeile, Fortsetzung mit Leerzeichen; Umlaute zählen doppelt
+  const enc = new TextEncoder(), out = [];
+  let cur = "", n = 0;
+  for (const ch of line) {
+    const b = enc.encode(ch).length;
+    if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; n = 0; }
+    cur += ch; n += b;
+  }
+  out.push(cur);
+  return out.join("\r\n ");
+}
+function buildIcs() {
+  const local = (iso) => iso.slice(0, 19).replace(/[-:]/g, "");   // "2027-01-10T13:00:00+01:00" → "20270110T130000"
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clean Veedel//Event//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VTIMEZONE", "TZID:Europe/Berlin",
+    "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
+    "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
+    "END:VTIMEZONE",
+    "BEGIN:VEVENT", "UID:" + EVENT.id + "@cleanveedel.de", "DTSTAMP:" + stamp,
+    "DTSTART;TZID=Europe/Berlin:" + local(EVENT.start), "DTEND;TZID=Europe/Berlin:" + local(EVENT.end),
+    "SUMMARY:" + icsText(evT("title") + " · Clean Veedel"), "LOCATION:" + icsText(evT("icsLoc")),
+    "GEO:" + EVENT.lat + ";" + EVENT.lng,
+    "DESCRIPTION:" + icsText(evT("text") + "\n" + evT("note") + "\n" + EVENT.url), "URL:" + EVENT.url,
+    "END:VEVENT", "END:VCALENDAR"];
+  return lines.map(icsFold).join("\r\n") + "\r\n";
+}
+function saveIcs() {
+  const url = URL.createObjectURL(new Blob([buildIcs()], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = evT("file");
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function evIcon() {
+  const lbl = document.createElement("span");
+  lbl.className = "evlbl"; lbl.textContent = evT("pin");
+  return L.divIcon({ className: "evpin", html: '<span class="evico">' + EV_CAL_SVG + "</span>" + lbl.outerHTML, iconSize: [90, 62], iconAnchor: [45, 20] });
+}
+function showEventOnMap() {
+  if (!evActive()) return;
+  if (!evPin) {
+    evPin = L.marker([EVENT.lat, EVENT.lng], { icon: evIcon(), zIndexOffset: 2000, title: evT("title"), alt: evT("title") }).addTo(map);
+    evPin.on("click", () => openEvent());
+  }
+  if (isMobile()) closeEvent(false);   // am Handy verdeckt die Box sonst die Stelle
+  map.flyTo([EVENT.lat, EVENT.lng], EVENT.zoom, { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1.2 });
+}
+// kleiner Papagei: Einzelbilder aus der Animation bei „So geht's“ klonen (stehen, ducken, springen, flattern)
+(function evParrot() {
+  const src = document.querySelector("#dlg-sogehts .parrot svg");
+  if (!src) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "-5 4 20 20"); svg.setAttribute("focusable", "false");
+  const hop = document.createElementNS(NS, "g"); hop.setAttribute("class", "hop");
+  for (const [from, to] of [["vS", "fS"], ["vQ", "fQ"], ["vJ", "fJ"], ["vN", "fN"]]) {
+    const g = src.querySelector("g." + from);
+    if (!g) continue;
+    const c = document.createElementNS(NS, "g"); c.setAttribute("class", "f " + to);
+    for (const k of g.children) c.append(k.cloneNode(true));
+    hop.append(c);
+  }
+  svg.append(hop);
+  $("evParrot").append(svg);
+})();
+function syncEvent() {
+  const on = evActive();
+  $("evBtn").hidden = !on;
+  if (on) return;
+  $("evBox").hidden = true;
+  if (evPin) { map.removeLayer(evPin); evPin = null; }
+}
+$("evX").addEventListener("click", () => closeEvent());
+$("evBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeEvent(); } });
+$("evBtn").addEventListener("click", () => { if ($("evBox").hidden) { closeWelcome(false); openEvent(); } else closeEvent(); });
+$("evCal").addEventListener("click", saveIcs);
+$("evMap").addEventListener("click", showEventOnMap);
+$("evRsvpL").addEventListener("click", () => { if (isMobile()) closeEvent(false); });
+renderEvent();
+syncEvent();
+setInterval(syncEvent, 60000);   // offene Seite: verschwindet zum Ende von selbst
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncEvent(); });
 (function firstWelcome() {
   if (/^#team=|^#anmelden$/.test(location.hash)) return;
   let seen = false;
   try { seen = sessionStorage.getItem(WEL_KEY) === "1"; sessionStorage.setItem(WEL_KEY, "1"); } catch (e) { /* gesperrt: einfach zeigen */ }
-  if (!seen) openWelcome();
+  if (!seen) openWelcome(); else maybeShowEvent();
 })();
 // „Mehr dazu“ / „Was ist ein Depot?“: zu „Fragen“ springen und q2 aufklappen
 function openDepotFaq() {
@@ -2839,11 +3096,14 @@ function renderToggles(boxId, values, set) {
     b.addEventListener("click", () => {
       if (set.has(v)) set.delete(v); else set.add(v);
       b.setAttribute("aria-pressed", String(set.has(v)));
+      if (set === newCats) syncNoTouch();
     });
     return b;
   }));
 }
-function renderNewChips() { renderToggles("cats", CATEGORIES, newCats); renderToggles("dangers", DEADLY, newCats); }
+// Gefahr gewählt (Scherben, Gefahr, Lebensgefahr): kurzer Satz „Nicht anfassen.“ (Simon, 16.12.2026)
+function syncNoTouch() { $("noTouch").hidden = !DANGERS.some((d) => newCats.has(d)); }
+function renderNewChips() { renderToggles("cats", CATEGORIES, newCats); renderToggles("dangers", DEADLY, newCats); syncNoTouch(); }
 function renderAddChips() { renderToggles("addCats", CATEGORIES, addCats); renderToggles("addDangers", DEADLY, addCats); }
 
 // Doppelte Meldung (unter 10 m, 24 h): „Meldung erweitern“ öffnet die vorhandene Meldung
@@ -3263,6 +3523,7 @@ function applyLang() {
   setAerial(aerialOn);   // setzt Quellenangabe und passt die Fußleiste an (Slogan wechselt die Länge)
   renderNewChips();
   renderAddChips();
+  renderEvent();
   renderChips("topics", "topic", TOPICS, "t_", true);
   renderTips();
   renderGoal();
@@ -3282,6 +3543,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
-<script src="assets/route.js?v=20261215d"></script>
+<script src="assets/route.js?v=20261216a"></script>
 </body>
 </html>
