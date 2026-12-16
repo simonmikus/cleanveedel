@@ -10,6 +10,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Nur nachweislich Getestetes als erledigt melden. Sagen, was getestet ist und was nicht.
 * Sicherheitsregeln (RLS, Edge Functions, Punkte) und Impressum/Datenschutz zusätzlich unabhängig prüfen lassen.
 * Kritik klar und kompakt, mit Umsetzungsvorschlag. Keine Beschönigungen.
+* Feste Regel für Texte (Simon, 16.12.2026): Zu viel Text schreckt ab. Sichtbar höchstens ca. 20 Wörter pro
+  Antwort/Hinweis, Rest hinter ein i. Kleine Fenster scrollen nie.
 * Kleine, nachvollziehbare Commits. Vor dem Push zeigen, was sich ändert.
 
 ## Feste Entscheidungen (nicht neu diskutieren ohne neuen Grund)
@@ -107,6 +109,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   wilder Müll: „Sag's uns“ (https://sags-uns.stadt-koeln.de/, Kategorie „Wilder Müll“). Geprüft 13.12.2026 auf
   stadt-koeln.de (Produkt 20153, Artikel 73279) und sags-uns.stadt-koeln.de/kategorien; vor Launch erneut prüfen.
   Ort nur als Koordinaten + Veedel zum Kopieren (keine Adresssuche bei Dritten), nichts wird an Behörden gesendet.
+  Seit 16.12.2026 ersetzt durch den Kasten „Auch hier melden?“ (s. „Hilfe & Nummern“).
 * Willkommens-Box und Texte (Entscheidung Simon, 14.12.2026, Branch `texte-willkommen`): Kompakte Box über der Karte
   (Bauart wie „Depots richtig anlegen“, X 44 × 44 px), Titel, Satz, drei Schritte Melden/Wegräumen/Sehen, Konto-Satz,
   Knöpfe „Los geht's“ (schließt) und „So geht's“ (springt). Daneben Knopf „EN“/„DE“, schaltet die ganze Seite um.
@@ -214,6 +217,26 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   vergessen“ danach live getestet (Mail kam, neues Passwort, Anmeldung klappt).
   Mails im Postfach (kontakt@): 12 Monate nach dem letzten Austausch, dann von Hand löschen (Simon, 16.12.2026,
   Datenschutz Abschnitt 6).
+* Hilfe & Nummern, kurze Texte (Entscheidung Simon, 16.12.2026, Branch `hilfe-und-kurze-texte`):
+  Menüpunkt „Hilfe & Nummern“ (EN „Help & numbers“), Overlay `dlg-hilfe` (`#hilfe`, `openPage("hilfe")`), Zeilen aus
+  `HELP` in `index.html`. Drei Blöcke Müll (Kopflinie grau), Gefahr (orange), Notruf (rot); jede Zeile Name links,
+  Aktion rechts, optional „i“, kein Fließtext; darunter klein „Clean Veedel ersetzt keinen Notruf.“ Externe Links neuer
+  Tab, `rel="noopener"`. Sag's uns immer `https://sags-uns.stadt-koeln.de/report`.
+  Jede Telefonnummer der Seite ist ein Knopf mit Rückfrage (`callDlg`: „{Nummer} anrufen?“, wer das ist, Fokus auf
+  „Abbrechen“, erst „Anrufen“ ist der `tel:`-Link); Nummern zentral in `PHONES`. `format-detection telephone=no`,
+  damit iOS Nummern im Text nicht selbst verlinkt.
+  Gefahr melden: Wer „Gefahr“ oder „Giftköder / Lebensgefahr“ wählt, sieht zuerst nur „Akute Gefahr? Notruf 112“ und
+  „Weiter melden“ (einmal pro Formular; Scherben nicht). „Scherben, Spritzen“ im Overlay startet die nächste Meldung
+  mit „Gefahr“.
+  Nach jedem Melden (nicht nur Gefahr) kleines Fenster „Auch hier melden?“ mit höchstens zwei Zeilen je nach
+  Kategorie (Lebensgefahr → Polizei 110/0221 229-0; Gefahr → Ordnungsamt/112; Scherben → „Nicht anfassen.“ + Sag's uns;
+  Sperrmüll → Sag's uns; sonst „Viel Müll?“ + Sag's uns), dazu „Alle Nummern“, „Ort kopieren“, „Nein danke“.
+  Für die meldende Person später per Knopf im Pin-Fenster: mit Konto Gefahr-Meldungen aus der DB
+  (`my_danger_reports`), alle anderen nur im selben Seitenaufruf (kein Browser-Speicher, keine Migration).
+  Depot-Kasten: drei Zeilen „Säcke zuknoten / Wege frei lassen / kein Sperrmüll, nichts Gefährliches“, „i“ öffnet
+  „Hilfe & Nummern“. Fragen: q9 entfällt (in q4), a5 ist die Legende (geklont, kurze Beschriftungen `lgMarkedS`,
+  `lgPhotoS`), lange Teile hinter dem „i“ (`data-info`, Listen als Array).
+  Kopfzeile: enge Stufe 900–1279 px, noch enger 900–1099 px, damit sechs Menüpunkte in eine Zeile passen.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
