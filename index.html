@@ -2507,6 +2507,8 @@ function photoFig(path, label) {
   const f = document.createElement("figure");
   const img = document.createElement("img");
   img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
+  // Foto fehlt (z. B. Konto gelöscht, Entscheidung Simon 16.12.2026): Bild samt Beschriftung ausblenden statt kaputtem Symbol
+  img.addEventListener("error", () => f.remove());
   const cap = document.createElement("figcaption");
   cap.textContent = label;
   f.append(img, cap);
