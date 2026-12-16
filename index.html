@@ -155,7 +155,7 @@
   .helpbtn { position: absolute; z-index: 500; right: 10px; top: 216px; width: 44px; height: 44px; border-radius: 10px;
     border: 2px solid var(--text); background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); padding: 0;
     display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; }
-  .helpbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .helpbtn svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }   /* größer (Simon, 16.12.2026) */
   .helpbtn svg .dot { fill: currentColor; stroke: none; }
   dialog.overlay { border: 0; padding: 0; border-radius: 16px; width: min(440px, calc(100% - 24px)); max-height: calc(100svh - 48px);
     background: #fff; color: var(--ink); box-shadow: 0 10px 40px rgba(0,0,0,.3); font-size: 15px; line-height: 1.45; }
@@ -245,8 +245,6 @@
   .leaflet-touch .leaflet-bar { border: 0; box-shadow: none; }
   .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 42px; font-size: 22px; border-radius: 10px !important;
     border: 1px solid var(--input); margin-bottom: 6px; color: var(--ink); }
-  .leaflet-control-attribution { font-size: 11px; background: rgba(255,255,255,.85) !important; color: var(--text); }
-  .leaflet-control-attribution a { color: var(--text); }
 
   .pin { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
     border: 3px solid #fff; color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
@@ -612,6 +610,28 @@
     body.sheet-open .locate, body.sheet-open .routebtn, body.sheet-open .helpbtn { right: 402px; }
   }
 
+  /* ---------- Profil-Knopf und Fußleiste (Entscheidung Simon, 15.12.2026) ---------- */
+  :root { --foot-h: calc(31px + env(safe-area-inset-bottom)); }   /* 30 px Leiste + 1 px rote Linie */
+  .mapwrap { height: calc(100svh - var(--head-h) - var(--foot-h)); height: calc(100dvh - var(--head-h) - var(--foot-h)); }
+  .mapfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 30px; box-sizing: content-box;
+    padding: 0 12px env(safe-area-inset-bottom); border-top: 1px solid var(--red); background: #fff;
+    font-size: 12px; line-height: 1; color: var(--text); white-space: nowrap; overflow: hidden; }
+  .mapfoot .fslogan[hidden] { display: none; }
+  .mapfoot .fslogan { font: 500 13px/1 var(--brand); color: var(--text); letter-spacing: .01em; }   /* Schrift wie die Wortmarke (Montserrat) */
+  .mapfoot .fosm { margin-left: auto; }
+  .mapfoot a { color: var(--text); }
+  .profbtn { position: absolute; z-index: 500; left: 10px; bottom: 30px; width: 44px; height: 44px; border-radius: 10px; padding: 0;
+    display: flex; align-items: center; justify-content: center; border: 0; background: #fff; color: var(--ink); cursor: pointer;   /* Symbol schwarz wie Info (Simon, 16.12.2026), Kontur bleibt rot */
+    box-shadow: inset 0 0 0 1px var(--red), 0 2px 6px rgba(0,0,0,.2); }
+  .profbtn svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }   /* größer (Simon, 16.12.2026) */
+  .profbtn svg .f { fill: currentColor; stroke: none; }   /* Person gefüllt im Kreis (Vorlage Simon, 16.12.2026) */
+  body.demo-on .profbtn { display: none; }                  /* Demo-Karte sitzt unten links */
+  .intro { left: 64px !important; }                         /* Kasten „Tippe auf einen Punkt“ rechts neben dem Knopf */
+  @media (max-width: 899px) {
+    body.sheet-open:not(.rt-min) .profbtn { display: none; }   /* unteres Fenster offen */
+    body.rt-min .profbtn { bottom: calc(var(--sheet-h, 90px) + 16px); }   /* über der Routen-Leiste, wie rechts */
+  }
+
   /* ---------- Smartphone ---------- */
   @media (max-width: 899px) {
     /* scroll-padding-top: 0 stand hier, als die Kopfzeile am Handy beim Zoomen wegklappte. Seit 13.12.2026 bleibt sie
@@ -728,7 +748,6 @@
     <a class="brand" href="#karte" aria-label="Clean Veedel"><svg class="mark" width="27" height="38" viewBox="0 0 50 70" overflow="visible" style="overflow:visible" aria-hidden="true" focusable="false"><defs><clipPath id="cvh-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvh-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvh-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath><linearGradient id="cvh-g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="46" y2="68"><stop offset="0" style="stop-color:var(--logo-light)"/><stop offset=".5" style="stop-color:var(--red)"/><stop offset="1" style="stop-color:var(--logo-dark)"/></linearGradient><filter id="cvh-sh" x="-25%" y="-25%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><g transform="translate(1.8 3)" opacity=".38" filter="url(#cvh-sh)"><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-shadow)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:var(--logo-shadow)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></g><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--logo-dark)" stroke-width="1" stroke-linejoin="miter"/><g clip-path="url(#cvh-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" clip-path="url(#cvh-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:url(#cvh-g)" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvh-pin)"/></svg><span class="w1">clean</span><span class="w2">veedel</span><span class="test" data-i18n="beta"></span></a>
     <nav class="nav" id="nav" aria-label="Hauptmenü">
       <div class="links">
-        <a href="#karte"><span data-i18n="nMap"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></a>
         <a href="#sogehts"><span data-i18n="nHow"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></a>
         <a href="#rangliste"><span data-i18n="nRank"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></a>
         <a href="#fragen"><span data-i18n="nFaq"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></a>
@@ -775,6 +794,7 @@
         <div id="map" role="application" aria-label="Karte"></div>
         <button type="button" class="locate" id="locate" data-i18n-aria="locate"><svg width="22" height="31" viewBox="0 0 50 70" aria-hidden="true" focusable="false"><defs><clipPath id="cvl-pin"><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z"/></clipPath><clipPath id="cvl-ct"><path d="M-138.756 -226.388 L194.577 272.499 L-54.867 439.166 L-388.2 -59.722 Z"/></clipPath><clipPath id="cvl-cb"><path d="M197.778 -208.998 L-135.556 289.89 L-384.999 123.223 L-51.666 -375.664 Z"/></clipPath></defs><path d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" style="fill:var(--red)"/><g clip-path="url(#cvl-ct)"><path d="M20.53 3.97 A21.5 21.5 0 0 0 7.123 36.944 L25 63.7" fill="none" style="stroke:#fff" stroke-width="7" clip-path="url(#cvl-cb)"/></g><path d="M25 25 L31.111 34.146 L56.111 -3.27" fill="none" style="stroke:#fff" stroke-width="7" stroke-linejoin="miter" clip-path="url(#cvl-pin)"/><path d="M25 69.1 L45.371 38.611 A24.5 24.5 0 1 0 4.629 38.611 Z" fill="none" style="stroke:var(--red)" stroke-width="1" stroke-linejoin="miter"/></svg><svg class="locx" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><defs><mask id="locm" maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="44"><rect width="44" height="44" fill="#fff"/><path transform="translate(13.5 6.5) scale(.34)" d="M25 70 L45.787 38.889 A25 25 0 1 0 4.213 38.889 Z" fill="#000" stroke="#000" stroke-width="7"/></mask></defs><ellipse cx="22" cy="35.5" rx="8" ry="2.4"/><path class="sk" d="M5 5 39 39" mask="url(#locm)"/></svg></button>
         <button type="button" class="routebtn" id="routeBtn" aria-pressed="false" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><path class="rdash" d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7"/><path d="M17.5 9.5V1.6"/><path class="flag" d="M17.5 1.8h5l-1.6 2.1 1.6 2.1h-5z"/></svg></button>
+        <button type="button" class="profbtn" id="profBtn" aria-label="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><clipPath id="profClip"><circle cx="12" cy="12" r="9.5"/></clipPath></defs><circle cx="12" cy="12" r="9.5"/><circle class="f" cx="12" cy="9.2" r="3.5"/><ellipse class="f" cx="12" cy="21.2" rx="7.2" ry="7" clip-path="url(#profClip)"/></svg></button>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <div class="democard" id="demoCard" role="dialog" aria-labelledby="demoT" aria-describedby="demoP" tabindex="-1" hidden>
           <p class="demotag"><span class="demobadge" data-i18n="demoTag"></span> <span id="demoN"></span> <span class="demoacc" id="demoAcc" data-i18n="demoAcc" hidden></span></p>
@@ -789,7 +809,7 @@
         </div>
         <div class="intro" id="intro"><p data-i18n="introMobile"></p><button type="button" class="sheet-x" id="introX" aria-label="Schließen" data-i18n-aria="close">×</button></div>
         <div class="toast" id="toast" role="status" hidden></div>
-        <button type="button" class="helpbtn" id="infoBtn" data-i18n-aria="infoBtn" aria-haspopup="dialog" aria-controls="infoDlg"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle class="dot" cx="12" cy="7.4" r="1.3"/></svg></button>
+        <button type="button" class="helpbtn" id="infoBtn" data-i18n-aria="infoBtn" aria-haspopup="dialog" aria-controls="infoDlg"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle class="dot" cx="12.2" cy="7.2" r="1.45"/><path class="dot" d="M9.6 10h3.6v6.1h1.4v1.5H9.4v-1.5h1.5v-4.6H9.6z"/></svg></button>
         <!-- Overlay (wiederverwendbar: Info, in Teil B auch Fragen). Schließen: X, Klick daneben, Esc. -->
         <dialog class="overlay" id="infoDlg" aria-labelledby="infoT">
           <div class="ovl-in">
@@ -977,6 +997,10 @@
           <button type="button" class="linkbtn" data-close data-i18n="close"></button>
         </div>
       </aside>
+    </div>
+    <div class="mapfoot" id="mapFoot">
+      <span class="fslogan" id="footSlogan" data-i18n="footSlogan"></span>
+      <span class="fosm">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></span>
     </div>
   </div>
 </section>
@@ -1189,8 +1213,8 @@ const REPORT_COLS = "id,lat,lng,category,categories,danger,deadly,description,ph
 const T = {
   de: {
     beta: "Testversion",
-    nMap: "Karte", nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nAbout: "Über uns", nContact: "Kontakt",
-    login: "Anmelden", profile: "Profil",
+    nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nAbout: "Über uns", nContact: "Kontakt",
+    login: "Anmelden", profile: "Profil", footSlogan: "Zusammen für saubere Veedel.",
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Stellen diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
@@ -1394,8 +1418,8 @@ const T = {
   },
   en: {
     beta: "Test version",
-    nMap: "Map", nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nAbout: "About us", nContact: "Contact",
-    login: "Sign in", profile: "Profile",
+    nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nAbout: "About us", nContact: "Contact",
+    login: "Sign in", profile: "Profile", footSlogan: "Together for clean Veedel.",
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
@@ -1635,14 +1659,14 @@ $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => 
 // ---------- Karte ----------
 const map = L.map("map", { zoomControl: false, attributionControl: false }).setView([50.9375, 6.9603], 12);
 L.control.zoom({ position: "topright" }).addTo(map);
-const attribution = L.control.attribution({ position: "bottomright", prefix: false }).addTo(map);
-let attrText = "";
-function setAttribution() {
-  if (attrText) attribution.removeAttribution(attrText);
-  attrText = '© <a href="https://www.openstreetmap.org/copyright">' +
-    (lang === "de" ? "OpenStreetMap-Mitwirkende" : "OpenStreetMap contributors") + "</a>";
-  attribution.addAttribution(attrText);
+// Quellenangabe steht in der Fußleiste unter der Karte (#mapFoot), nicht mehr auf der Karte (Simon, 15.12.2026).
+// Passt der Slogan nicht mit in die Zeile, wird er ausgeblendet; die Quellenangabe bleibt immer.
+function fitFoot() {
+  const f = $("mapFoot"), sl = $("footSlogan");
+  sl.hidden = false;
+  if (f.scrollWidth > f.clientWidth + 1) sl.hidden = true;
 }
+addEventListener("resize", fitFoot);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 map.setMaxBounds([[50.75, 6.65], [51.17, 7.30]]);
 map.setMinZoom(11);
@@ -2027,6 +2051,7 @@ addEventListener("popstate", () => {
 document.querySelectorAll('a[href^="#"]').forEach((a) => {
   const h = a.getAttribute("href");
   if (pageOf(h)) a.addEventListener("click", (e) => { e.preventDefault(); h === "#fragen" ? openFaq() : openPage(h.slice(1)); });
+  // Logo (#karte): schließt Overlays, die Karte ist die Hauptseite (Menüpunkt „Karte“ entfällt, Simon 15.12.2026)
   else if (h === "#karte") a.addEventListener("click", (e) => { e.preventDefault(); if (isMobile()) setMenu(false); closePages(); });
 });
 // Aufruf mit Adresse (z. B. cleanveedel.de/#kontakt): die Karte als Eintrag davor, damit Schließen zur Karte führt
@@ -2145,6 +2170,8 @@ async function loadMe() {
 function renderAuth() {
   const on = !!CV.user;
   $("login").textContent = t(on ? "profile" : "login");
+  // Profil-Knopf auf der Karte: immer Personen-Symbol (Simon, 15.12.2026); Ziel und Beschriftung je nach Anmeldung
+  $("profBtn").setAttribute("aria-label", t(on ? "profile" : "login"));
   document.body.classList.toggle("signed-in", on);
   $("newText").textContent = t(on ? "newTextAcc" : "newText");
   $("newPhotoRow").hidden = !on;
@@ -2153,6 +2180,7 @@ function renderAuth() {
   if (r) openPin(r);
 }
 
+$("profBtn").addEventListener("click", () => { if (CV.user) location.href = "profil.html"; else openAuth(); });
 $("login").addEventListener("click", (e) => {
   e.stopPropagation();
   setMenu(false);
@@ -3173,7 +3201,7 @@ function applyLang() {
   $("welLang").lang = lang === "de" ? "en" : "de";
   $("welLang").setAttribute("aria-label", t("welLangA"));
   setMenu(menuOpen);
-  setAttribution();
+  fitFoot();
   renderNewChips();
   renderAddChips();
   renderChips("topics", "topic", TOPICS, "t_", true);

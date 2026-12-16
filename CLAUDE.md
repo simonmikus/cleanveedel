@@ -179,6 +179,15 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   rechts über der Karte (380 px), nur wenn etwas offen ist; Zoom-, Standort-, Routen- und Info-Knopf rücken dann
   nach links, eine verdeckte Stelle wird daneben geschoben, Routenkreis und Demo richten sich nach der freien Fläche.
   Papagei sitzt direkt hinter der Überschrift „So geht's“ in derselben Reihe (Wunsch Simon).
+* Profil-Knopf und Fußleiste (Entscheidung Simon, 15.12.2026, Branch `profil-fussleiste`): Menüpunkt „Karte“ entfällt
+  (Overlays schließen über X, Zurück-Taste, Esc und Klick aufs Logo). Profil-Knopf `#profBtn` unten links auf der Karte,
+  44 × 44 px, 10 px Radius, weiß, feine rote Kontur, immer Personen-Symbol (seit 16.12.2026 schwarz wie Info, 34 px) (Simon, 15.12.2026, statt Anfangs-
+  buchstabe; seit 16.12.2026 gefüllte Person im Kreisring nach Simons Vorlage, eigene SVG-Zeichnung): abgemeldet öffnet er „Anmelden“, angemeldet führt er zu profil.html; `aria-label` „Anmelden“/„Profil“ (EN „Sign in“/„Profile“).
+  „Anmelden“ im Menü bleibt. Info-Knopf: „i“ mit Serifen wie das internationale Info-Zeichen (Simon, 16.12.2026). Ausgeblendet während der Demo und am Handy bei offenem unterem Fenster, über der
+  Routen-Leiste angehoben wie die Knöpfe rechts. Fußleiste `#mapFoot` unter der Karte: 30 px, weiß, oben 1 px rote
+  Linie, links Slogan in der Schrift der Wortmarke (Montserrat 500, 13 px, `--text`) „Zusammen für saubere Veedel.“ (EN „Together for clean Veedel.“), rechts „© OpenStreetMap“ mit
+  Link; ersetzt die Leaflet-Quellenangabe. Platz für den iPhone-Rand (`env(safe-area-inset-bottom)`, `--foot-h`);
+  passt die Zeile nicht, wird der Slogan ausgeblendet (`fitFoot()`), die Quellenangabe bleibt.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
