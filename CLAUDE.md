@@ -181,7 +181,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Papagei sitzt direkt hinter der Überschrift „So geht's“ in derselben Reihe (Wunsch Simon).
 * Profil-Knopf und Fußleiste (Entscheidung Simon, 15.12.2026, Branch `profil-fussleiste`): Menüpunkt „Karte“ entfällt
   (Overlays schließen über X, Zurück-Taste, Esc und Klick aufs Logo). Profil-Knopf `#profBtn` unten links auf der Karte,
-  44 × 44 px, 10 px Radius, weiß, feine rote Kontur, immer Personen-Symbol in Rot (Simon, 15.12.2026, statt Anfangs-
+  44 × 44 px, 10 px Radius, weiß, feine rote Kontur, immer Personen-Symbol (seit 16.12.2026 schwarz wie Info, 34 px) (Simon, 15.12.2026, statt Anfangs-
   buchstabe; seit 16.12.2026 gefüllte Person im Kreisring nach Simons Vorlage, eigene SVG-Zeichnung): abgemeldet öffnet er „Anmelden“, angemeldet führt er zu profil.html; `aria-label` „Anmelden“/„Profil“ (EN „Sign in“/„Profile“).
   „Anmelden“ im Menü bleibt. Info-Knopf: „i“ mit Serifen wie das internationale Info-Zeichen (Simon, 16.12.2026). Ausgeblendet während der Demo und am Handy bei offenem unterem Fenster, über der
   Routen-Leiste angehoben wie die Knöpfe rechts. Fußleiste `#mapFoot` unter der Karte: 30 px, weiß, oben 1 px rote
