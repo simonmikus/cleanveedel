@@ -214,6 +214,29 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   vergessen“ danach live getestet (Mail kam, neues Passwort, Anmeldung klappt).
   Mails im Postfach (kontakt@): 12 Monate nach dem letzten Austausch, dann von Hand löschen (Simon, 16.12.2026,
   Datenschutz Abschnitt 6).
+* Event-Box und Kölle putzmunter (Entscheidung Simon, 16.12.2026, Branch `event-putzmunter`):
+  Event-Box über der Karte, Bauart wie der Depot-Kasten (X 44 × 44, kein Scrollen auf 360 × 640), Texte DE wörtlich
+  von Simon, EN sinngemäß. Alles zum Event steht zentral in der Konstante `EVENT` in `index.html` (id, start/end mit
+  Berliner Zeitverschiebung, Ort, Koordinaten, Texte DE/EN); neues Event = `EVENT` ersetzen mit neuer id, `null` blendet
+  alles aus. Erstes Event: „Aufräumaktion zum Jahresbeginn“, So 10.01.2027, 13:00–15:30, Treffpunkt Helmholtzplatz,
+  Ecke Nonniweg/Helmholtzstraße (OSM-Knoten 34028726, 50.95475 / 6.90432). Reihenfolge: beim ersten Besuch erst die
+  Willkommens-Box, nach dem Schließen (oder nach der Vorschau über „Los geht's“) die Event-Box, nie beide zugleich;
+  auch der Depot-Kasten blendet sie aus (gleicher Platz). Geschlossen bleibt sie für die Sitzung zu (sessionStorage
+  `cv-event-closed` = Event-id), nicht über `#team=`-Links. Kalender-Knopf `#evBtn` links über dem Profil-Knopf öffnet sie
+  wieder. „Im Kalender speichern“ erzeugt die .ics im Browser (TZID=Europe/Berlin mit VTIMEZONE, keine Anfrage).
+  „Auf der Karte zeigen“ fliegt auf Zoom 17 und setzt einen Event-Pin (weißes Quadrat mit roter Kontur, Kalender,
+  Datum darunter); am Handy schließt die Box dabei. Rückmeldung „Kurze Nachricht …“ führt zum Kontakt-Overlay
+  (`#kontakt`), freiwillig. Ab `EVENT.end` (10.01.2027 15:30 Berliner Zeit) verschwinden Box, Knopf und Pin von selbst
+  (auch bei offener Seite, Prüfung jede Minute und beim Zurückkehren in den Tab). Kleiner Papagei in der Box: Einzelbilder
+  der „So geht's“-Animation (geklont, nicht nachgebaut), hüpft und flattert, bei `prefers-reduced-motion` still.
+  Kein Logo von Kölle putzmunter. Bekannt: Am Handy (360 × 640) deckt die offene Box den Standort-Knopf ab (ca. 70 %
+  der Kartenhöhe, Texte nicht gekürzt).
+  Material für eigene Aktionen: Satz „Größere Aktion geplant? …“ mit Link „Material bei Kölle putzmunter bestellen“
+  (https://www.awbkoeln.de/koelle-putzmunter, neuer Tab, `rel="noopener"`, Konstante `MAT_URL`) in der Antwort zu q7
+  „Wohin mit dem gesammelten Müll?“ (eine Frage „Brauche ich Ausrüstung?“ gibt es nicht), unter den Schritten in
+  „So geht's“, beim Planen der Route hinter dem „i“ und im Depot-Kasten.
+  Sicherheit: neue Frage q11 „Worauf muss ich beim Sammeln achten?“ (nach q6, Text wörtlich von Simon). Im Fenster
+  „Müll melden“ steht „Nicht anfassen.“, sobald Scherben, Gefahr oder Giftköder/Lebensgefahr gewählt ist.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
