@@ -5,13 +5,15 @@
 // Das Wort tippt die Person im Profil ein; hier wird es noch einmal geprüft, damit kein Aufruf aus Versehen löscht.
 //
 // Ablauf:
-//   1. Person aus dem Zugangsschlüssel bestimmen (nie aus dem Body).
+//   1. Person aus dem Zugangsschlüssel bestimmen (nie aus dem Body). Die Anmeldung dieser Sitzung darf höchstens
+//      REAUTH_MIN Minuten her sein (Claim „amr“, bleibt beim Erneuern des Schlüssels gleich), sonst 403 „reauth“:
+//      ein gestohlener, älterer Zugangsschlüssel reicht nicht (Entscheidung Simon, 16.12.2026).
 //   2. public.account_delete_prepare(uid): Liste aller Fotos, Verweise auf sie lösen (Migration 20261216_18).
 //   3. Fotos über die Storage-API löschen. Schlägt das fehl, bleibt das Konto bestehen (erneut versuchen möglich).
 //      Danach Schritt 2 und 3 noch einmal: fängt Fotos ab, die in der Zwischenzeit hochgeladen wurden
 //      (Supabase lehnt das Löschen eines Kontos ab, das noch Dateien besitzt).
 //   4. Konto löschen (auth.admin.deleteUser, endgültig); die Datenbank räumt über die Fremdschlüssel auf.
-// Fehlercodes: auth, confirm, prepare, photos, delete (Fotos schon gelöscht, Konto noch da).
+// Fehlercodes: auth, reauth, confirm, prepare, photos, delete (Fotos schon gelöscht, Konto noch da).
 //
 // "Verify JWT" aus (wie submit-report), weil sonst die CORS-Vorabfrage (OPTIONS, ohne Anmeldung) scheitert.
 // Die Anmeldung prüft die Funktion selbst (auth.getUser). Keine eigenen Secrets nötig:
@@ -27,6 +29,25 @@ const ALLOWED_ORIGINS = [
 const CONFIRM_WORDS = ["LÖSCHEN", "DELETE"];
 const BUCKET = "photos";
 const CHUNK = 100;   // Dateien je Löschaufruf
+const REAUTH_MIN = 15;
+// Nur Anmeldearten, die Passwort oder Zugriff aufs Postfach verlangen. Nicht „totp“: einen zweiten Faktor könnte
+// sich ein Angreifer mit gestohlenem Schlüssel selbst anlegen und so eine frische Zeit bekommen (Prüfung 16.12.2026).
+const FRESH_METHODS = ["password", "recovery", "otp", "magiclink", "email/signup"];
+
+// Zeitpunkt der Anmeldung dieser Sitzung (Sekunden) aus dem Claim „amr“ des schon geprüften Schlüssels
+function authTime(jwt: string): number {
+  try {
+    let b = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    b += "=".repeat((4 - (b.length % 4)) % 4);
+    const amr = JSON.parse(atob(b)).amr;
+    if (!Array.isArray(amr)) return 0;
+    return Math.max(0, ...amr
+      .filter((a: { method?: unknown }) => FRESH_METHODS.includes(String(a?.method)))
+      .map((a: { timestamp?: unknown }) => Number(a?.timestamp) || 0));
+  } catch {
+    return 0;
+  }
+}
 
 function corsHeaders(origin: string) {
   return {
@@ -61,6 +82,7 @@ Deno.serve(async (req) => {
   const { data: who, error: whoErr } = await db.auth.getUser(jwt);
   const uid = who?.user?.id;
   if (whoErr || !uid) return reply(401, { error: "auth" });
+  if (Date.now() / 1000 - authTime(jwt) > REAUTH_MIN * 60) return reply(403, { error: "reauth" });
 
   // 2. + 3. Fotos bestimmen, Verweise lösen, Dateien löschen; zweiter Durchgang für Uploads in der Zwischenzeit
   let total = 0;

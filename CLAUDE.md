@@ -205,7 +205,14 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   bleiben, Bild wird auf der Seite ausgeblendet). Bekannte Folgen (Prüfung 16.12.2026, belassen): Fake-Abhakung des
   gelöschten Kontos verschwindet, die Meldung bleibt ausgeblendet, `restore_report` geht dann nicht („not_fake“);
   wieder einblenden nur per Hand. Vom Konto abgehakte Stellen bleiben bis zur Archivierung grün ohne Abhakung.
-  Keine erneute Anmeldung vor dem Löschen (ein gestohlener Zugangsschlüssel reicht), offen für Simon.
+  Erneute Anmeldung vor dem Löschen (Simon, 16.12.2026): Die Edge Function verlangt, dass die Anmeldung dieser
+  Sitzung höchstens 15 Minuten her ist (JWT-Claim `amr`, nur Arten password/recovery/otp/magiclink/email/signup,
+  nicht totp), sonst 403 `reauth`. Profil zeigt dann „Neu anmelden“: meldet ab, `index.html#anmelden` öffnet das
+  Anmeldefenster, danach zurück zu `profil.html#loeschen` (sessionStorage `cv-return`, 10 Minuten gültig, nur dieses
+  Ziel). Damit die Sperre hält, im Dashboard: „Secure password change“ an (sonst setzt ein gestohlener Schlüssel ein
+  neues Passwort und meldet sich frisch an) und MFA/TOTP aus; danach „Passwort vergessen“ erneut testen.
+  Mails im Postfach (kontakt@): 12 Monate nach dem letzten Austausch, dann von Hand löschen (Simon, 16.12.2026,
+  Datenschutz Abschnitt 6).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
