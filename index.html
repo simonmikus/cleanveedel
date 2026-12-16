@@ -632,6 +632,15 @@
     body.rt-min .profbtn { bottom: calc(var(--sheet-h, 90px) + 16px); }   /* über der Routen-Leiste, wie rechts */
   }
 
+  /* ---------- Umschalter Karte / Luftbild NRW (Simon, 16.12.2026), unter den Zoom-Knöpfen ---------- */
+  .leaflet-touch .layerctl { border: 0; box-shadow: none; }
+  .layerbtn { width: 44px; height: 44px; border-radius: 10px; padding: 0; display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 1px solid var(--input); color: var(--ink); cursor: pointer; }
+  .layerbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .layerbtn svg .l3 { display: none; }
+  .layerbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  body.aerial .leaflet-container { background: var(--text); }   /* dunkel statt hellgrau, solange Luftbild-Kacheln laden */
+
   /* ---------- Smartphone ---------- */
   @media (max-width: 899px) {
     /* scroll-padding-top: 0 stand hier, als die Kopfzeile am Handy beim Zoomen wegklappte. Seit 13.12.2026 bleibt sie
@@ -1000,7 +1009,7 @@
     </div>
     <div class="mapfoot" id="mapFoot">
       <span class="fslogan" id="footSlogan" data-i18n="footSlogan"></span>
-      <span class="fosm">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></span>
+      <span class="fosm" id="footSrc">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></span>
     </div>
   </div>
 </section>
@@ -1236,7 +1245,7 @@ const T = {
     demo4T: "Gemeldet", demo4P: "Nach dem Abschicken zeigt der rote Punkt allen: Hier liegt noch Müll.",
     demo5T: "2. Wegräumen", demo5P: "Müll weg? Dann hak die Stelle ab. Hier machst du das Nachher-Foto.",
     demo6T: "Sauber!", demo6P: "Die Stelle wird grün. Deine Punkte siehst du in deinem Profil.",
-    welGo: "Los geht's", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", infoT: "Kurz erklärt",
+    welGo: "Los geht's", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", aerialBtn: "Luftbild", infoT: "Kurz erklärt",
     a2hsT: "Als App auf den Startbildschirm", a2hsP: "Dann ist Clean Veedel mit einem Tipp da, ohne die Adresse zu tippen.",
     a2hsAndroid: "(Chrome): Menü ⋮ antippen, dann „Zum Startbildschirm hinzufügen“.",
     a2hsIos: "(Safari): Teilen-Symbol antippen, dann „Zum Home-Bildschirm“.",
@@ -1441,7 +1450,7 @@ const T = {
     demo4T: "Reported", demo4P: "Once sent, the red dot shows everyone: there's still litter here.",
     demo5T: "2. Clean up", demo5P: "Litter gone? Then check off the spot. This is where you take the after photo.",
     demo6T: "Clean!", demo6P: "The spot turns green. You can see your points in your profile.",
-    welGo: "Let's go", welHow: "How it works", infoBtn: "Info and quick guide", infoT: "In short",
+    welGo: "Let's go", welHow: "How it works", infoBtn: "Info and quick guide", aerialBtn: "Aerial view", infoT: "In short",
     a2hsT: "Add to your home screen", a2hsP: "Then Clean Veedel is one tap away, no need to type the address.",
     a2hsAndroid: "(Chrome): tap the menu ⋮, then “Add to Home screen”.",
     a2hsIos: "(Safari): tap the Share icon, then “Add to Home Screen”.",
@@ -1667,7 +1676,44 @@ function fitFoot() {
   if (f.scrollWidth > f.clientWidth + 1) sl.hidden = true;
 }
 addEventListener("resize", fitFoot);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+// Hintergrund: Straßenkarte (OSM) oder Luftbild NRW (Entscheidung Simon, 16.12.2026).
+// Luftbild: amtliche Orthophotos Geobasis NRW, WMTS im Web-Mercator-Raster EPSG_3857_16, Lizenz dl-de/zero-2-0,
+// kostenlos, kein Schlüssel. TileMatrix 00 entspricht Leaflet-Zoom 5. Dazu die Beschriftung (Straßennamen) desselben Dienstes.
+// Kacheln vom Land werden erst geladen, wenn jemand umschaltet; die Wahl gilt nur für den Seitenaufruf (kein Speicher).
+const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+const NrwLayer = L.TileLayer.extend({
+  getTileUrl(c) { return this._url.replace("{m}", String(c.z - 5).padStart(2, "0")).replace("{x}", c.x).replace("{y}", c.y); }
+});
+const NRW = "https://www.wmts.nrw.de/geobasis/";
+const aerialLayer = L.layerGroup([
+  new NrwLayer(NRW + "wmts_nw_dop/tiles/nw_dop/EPSG_3857_16/{m}/{x}/{y}", { maxZoom: 19, minZoom: 5 }),
+  new NrwLayer(NRW + "wmts_nw_dop_overlay/tiles/nw_dop_overlay/EPSG_3857_16/{m}/{x}/{y}.png", { maxZoom: 19, minZoom: 5 }),
+]);
+let aerialOn = false;
+const SRC_OSM = '© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>';
+const SRC_NRW = '© <a href="https://www.bezreg-koeln.nrw.de/geobasis-nrw" rel="noopener">Geobasis NRW</a>';
+function setAerial(on) {
+  aerialOn = on;
+  if (on) { map.removeLayer(osmLayer); aerialLayer.addTo(map); }
+  else { map.removeLayer(aerialLayer); osmLayer.addTo(map); }
+  document.body.classList.toggle("aerial", on);
+  $("footSrc").innerHTML = on ? SRC_NRW : SRC_OSM;
+  const b = $("layerBtn");
+  if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); }
+  fitFoot();
+}
+const LayerCtl = L.Control.extend({
+  options: { position: "topright" },
+  onAdd() {
+    const d = L.DomUtil.create("div", "leaflet-bar layerctl");
+    d.innerHTML = '<button type="button" id="layerBtn" class="layerbtn" aria-pressed="false" data-i18n-aria="aerialBtn" aria-label="Luftbild">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" class="l3"/></svg></button>';
+    L.DomEvent.disableClickPropagation(d);
+    d.firstChild.addEventListener("click", () => setAerial(!aerialOn));
+    return d;
+  },
+});
+new LayerCtl().addTo(map);
 map.setMaxBounds([[50.75, 6.65], [51.17, 7.30]]);
 map.setMinZoom(11);
 
@@ -3201,7 +3247,7 @@ function applyLang() {
   $("welLang").lang = lang === "de" ? "en" : "de";
   $("welLang").setAttribute("aria-label", t("welLangA"));
   setMenu(menuOpen);
-  fitFoot();
+  setAerial(aerialOn);   // setzt Quellenangabe und passt die Fußleiste an (Slogan wechselt die Länge)
   renderNewChips();
   renderAddChips();
   renderChips("topics", "topic", TOPICS, "t_", true);
