@@ -692,8 +692,11 @@ function renderRoute() {
       el("p", { className: "strong", text: tr("rtRadius", { m: fmtM(plan.radius) }) }),   // Umkreis nur per Zoomen/Verschieben (Simon, 15.12.2026)
       el("p", { className: "strong", text: tr("rtSum", { n: sel.length, k: withPhoto, km: km(len) }),
         }, " ", infoBtn("rtInfo")),
-      el("p", { className: "winfo", id: "rtInfo", hidden: !infoOpen.has("rtInfo"),
-        text: t("rtMoveHint") + " " + t("rtPick") + " " + tr("rtUntil", { time: fmtTime(expectedUntil()) }) }),
+      el("div", { className: "winfo", id: "rtInfo", hidden: !infoOpen.has("rtInfo") },
+        el("p", { text: t("rtMoveHint") + " " + t("rtPick") + " " + tr("rtUntil", { time: fmtTime(expectedUntil()) }) }),
+        // Jede gespeicherte Route kann Team-Route werden: Material bei Kölle putzmunter (Simon, 16.12.2026)
+        el("p", { className: "matline" }, t("matP") + " ",
+          el("a", { href: MAT_URL, target: "_blank", rel: "noopener", text: t("matLink") }))),
       ps.spot ? el("p", { className: "rtstart", text: tr("rtStart", { s: spotName(ps.spot) }) + " (" + t(ps.byLoc ? "rtStartLoc" : "rtStartMid") + ")" }) : null,
       ptsBox(sel.map((r) => r.id)));
     if (sel.length - withPhoto > NOPHOTO_MAX) kids.push(el("p", { className: "note warn", text: t("rtNoPhotoWarn") }));
