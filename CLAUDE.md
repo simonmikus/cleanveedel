@@ -182,8 +182,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Profil-Knopf und Fußleiste (Entscheidung Simon, 15.12.2026, Branch `profil-fussleiste`): Menüpunkt „Karte“ entfällt
   (Overlays schließen über X, Zurück-Taste, Esc und Klick aufs Logo). Profil-Knopf `#profBtn` unten links auf der Karte,
   44 × 44 px, 10 px Radius, weiß, feine rote Kontur, immer Personen-Symbol in Rot (Simon, 15.12.2026, statt Anfangs-
-  buchstabe): abgemeldet öffnet er „Anmelden“, angemeldet führt er zu profil.html; `aria-label` „Anmelden“/„Profil“ (EN „Sign in“/„Profile“).
-  „Anmelden“ im Menü bleibt. Ausgeblendet während der Demo und am Handy bei offenem unterem Fenster, über der
+  buchstabe; seit 16.12.2026 gefüllte Person im Kreisring nach Simons Vorlage, eigene SVG-Zeichnung): abgemeldet öffnet er „Anmelden“, angemeldet führt er zu profil.html; `aria-label` „Anmelden“/„Profil“ (EN „Sign in“/„Profile“).
+  „Anmelden“ im Menü bleibt. Info-Knopf: „i“ mit Serifen wie das internationale Info-Zeichen (Simon, 16.12.2026). Ausgeblendet während der Demo und am Handy bei offenem unterem Fenster, über der
   Routen-Leiste angehoben wie die Knöpfe rechts. Fußleiste `#mapFoot` unter der Karte: 30 px, weiß, oben 1 px rote
   Linie, links Slogan in der Schrift der Wortmarke (Montserrat 500, 13 px, `--text`) „Zusammen für saubere Veedel.“ (EN „Together for clean Veedel.“), rechts „© OpenStreetMap“ mit
   Link; ersetzt die Leaflet-Quellenangabe. Platz für den iPhone-Rand (`env(safe-area-inset-bottom)`, `--foot-h`);
