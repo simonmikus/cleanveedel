@@ -210,7 +210,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   nicht totp), sonst 403 `reauth`. Profil zeigt dann „Neu anmelden“: meldet ab, `index.html#anmelden` öffnet das
   Anmeldefenster, danach zurück zu `profil.html#loeschen` (sessionStorage `cv-return`, 10 Minuten gültig, nur dieses
   Ziel). Damit die Sperre hält, im Dashboard: „Secure password change“ an (sonst setzt ein gestohlener Schlüssel ein
-  neues Passwort und meldet sich frisch an) und MFA/TOTP aus; danach „Passwort vergessen“ erneut testen.
+  neues Passwort und meldet sich frisch an) und MFA/TOTP aus. Beides erledigt von Simon (16.12.2026), „Passwort
+  vergessen“ danach live getestet (Mail kam, neues Passwort, Anmeldung klappt).
   Mails im Postfach (kontakt@): 12 Monate nach dem letzten Austausch, dann von Hand löschen (Simon, 16.12.2026,
   Datenschutz Abschnitt 6).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
