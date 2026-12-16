@@ -188,6 +188,13 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Linie, links Slogan in der Schrift der Wortmarke (Montserrat 500, 13 px, `--text`) „Zusammen für saubere Veedel.“ (EN „Together for clean Veedel.“), rechts „© OpenStreetMap“ mit
   Link; ersetzt die Leaflet-Quellenangabe. Platz für den iPhone-Rand (`env(safe-area-inset-bottom)`, `--foot-h`);
   passt die Zeile nicht, wird der Slogan ausgeblendet (`fitFoot()`), die Quellenangabe bleibt.
+* Luftbild NRW (Entscheidung Simon, 16.12.2026, Branch `luftbild-nrw`): Knopf `#layerBtn` unter den Zoom-Knöpfen
+  (Leaflet-Control oben rechts, `aria-pressed`, an = dunkel) schaltet zwischen Straßenkarte (OSM) und Luftbild um.
+  Luftbild = amtliche Orthophotos Geobasis NRW (WMTS `wmts_nw_dop`, Raster `EPSG_3857_16`, TileMatrix = Zoom − 5)
+  plus Straßennamen (`wmts_nw_dop_overlay`), Lizenz „Datenlizenz Deutschland – Zero 2.0“, kostenlos, kein Schlüssel,
+  keine Cookies (geprüft 16.12.2026). Kacheln vom Land erst nach dem Umschalten; Wahl gilt nur für den Seitenaufruf
+  (kein Speicher). Fußleiste zeigt dann „© Geobasis NRW“ (Link bezreg-koeln.nrw.de/geobasis-nrw) statt OSM.
+  Datenschutzerklärung DE/EN Abschnitt 7 ergänzt (Stand 16.12.2026).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
