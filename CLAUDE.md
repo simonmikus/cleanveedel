@@ -195,6 +195,25 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   keine Cookies (geprüft 16.12.2026). Kacheln vom Land erst nach dem Umschalten; Wahl gilt nur für den Seitenaufruf
   (kein Speicher). Fußleiste zeigt dann „© Geobasis NRW“ (Link bezreg-koeln.nrw.de/geobasis-nrw) statt OSM.
   Datenschutzerklärung DE/EN Abschnitt 7 ergänzt (Stand 16.12.2026).
+* Konto löschen (Entscheidung Simon, 16.12.2026, Branch `konto-loeschen`): im Profil Kasten „Konto löschen“, Fenster mit
+  Liste, was gelöscht wird; Knopf erst aktiv nach Eintippen von „LÖSCHEN“ (Server prüft das Wort erneut, EN „DELETE“).
+  Edge Function `delete-account` (Verify JWT aus, Person nur aus dem Zugangsschlüssel): `account_delete_prepare(uid)`
+  (Migration `_18`, nur service_role) listet alle Fotos (owner_id oder eigener Ordner), löst Meldefoto/Ergänzungsfoto,
+  löscht Ergänzungen nur mit Foto; Dateien über die Storage-API löschen (zwei Durchgänge), dann `deleteUser(uid, false)`;
+  den Rest erledigen die Fremdschlüssel. Entscheidung A: alle Fotos werden gelöscht, auch das Meldefoto offener Stellen
+  (Stelle gilt dann als ohne Foto). Abgehakte Stellen anderer mit diesem Meldefoto als Vorher-Foto bleiben (Punkte
+  bleiben, Bild wird auf der Seite ausgeblendet). Bekannte Folgen (Prüfung 16.12.2026, belassen): Fake-Abhakung des
+  gelöschten Kontos verschwindet, die Meldung bleibt ausgeblendet, `restore_report` geht dann nicht („not_fake“);
+  wieder einblenden nur per Hand. Vom Konto abgehakte Stellen bleiben bis zur Archivierung grün ohne Abhakung.
+  Erneute Anmeldung vor dem Löschen (Simon, 16.12.2026): Die Edge Function verlangt, dass die Anmeldung dieser
+  Sitzung höchstens 15 Minuten her ist (JWT-Claim `amr`, nur Arten password/recovery/otp/magiclink/email/signup,
+  nicht totp), sonst 403 `reauth`. Profil zeigt dann „Neu anmelden“: meldet ab, `index.html#anmelden` öffnet das
+  Anmeldefenster, danach zurück zu `profil.html#loeschen` (sessionStorage `cv-return`, 10 Minuten gültig, nur dieses
+  Ziel). Damit die Sperre hält, im Dashboard: „Secure password change“ an (sonst setzt ein gestohlener Schlüssel ein
+  neues Passwort und meldet sich frisch an) und MFA/TOTP aus. Beides erledigt von Simon (16.12.2026), „Passwort
+  vergessen“ danach live getestet (Mail kam, neues Passwort, Anmeldung klappt).
+  Mails im Postfach (kontakt@): 12 Monate nach dem letzten Austausch, dann von Hand löschen (Simon, 16.12.2026,
+  Datenschutz Abschnitt 6).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -268,6 +287,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   ausgeführt (06.12.2026), Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` bestanden. Edge Function `submit-report` Version 9 deployt (06.12.2026).
   `20261212_17_routenpunkte_eigene_gefahr` (Punkte-Vorschau, eigene Gefahr-Meldungen, nur lesende Funktionen) ist
   NOCH NICHT ausgeführt; Test `routenpunkte_test.sql`. Ohne sie fehlen nur Punktehinweis und Kasten im Pin-Fenster später.
+  `20261216_18_konto_loeschen` (Konto löschen) NOCH NICHT ausgeführt; Test `konto_loeschen_test.sql`. Edge Function
+  `delete-account` NOCH NICHT deployt (Verify JWT aus). Ohne beide scheitert nur der Knopf „Konto löschen“ mit Hinweis.
 * Skripte `assets/cv.js` und `assets/route.js` werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).

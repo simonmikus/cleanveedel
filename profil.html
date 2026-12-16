@@ -103,6 +103,17 @@
   .logout { align-self: center; height: 36px; padding: 0 18px; border-radius: 18px; border: 1px solid var(--input); background: transparent;
     font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
   .foot { margin: 0; font-size: 12px; color: var(--muted); text-align: center; }
+  /* Konto löschen (Entscheidung Simon, 16.12.2026): Bestätigung durch Eintippen von „LÖSCHEN“ */
+  .delbox h2 { color: var(--red); }
+  #delDone a { color: var(--red); font-weight: 600; }
+  .btn.redline { background: #fff; color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
+  #delDlg { width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 16px; padding: 20px; }
+  #delDlg::backdrop { background: rgba(0,0,0,.45); }
+  #delDlg h2 { margin: 0 0 10px; font: 700 20px/1.25 Montserrat, system-ui, sans-serif; color: var(--ink); }
+  #delDlg ul { margin: 0 0 10px; padding-left: 20px; font-size: 15px; line-height: 1.45; }
+  #delDlg p { font-size: 15px; line-height: 1.45; margin: 0 0 10px; }
+  #delDlg .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  #delWord { text-transform: uppercase; letter-spacing: .05em; }
   .foot a { color: var(--muted); }
 </style>
 </head>
@@ -184,8 +195,50 @@
   </section>
 
   <button class="logout" id="logout" type="button" hidden>Abmelden</button>
+
+  <section class="card delbox" id="delBox" hidden>
+    <h2>Konto löschen</h2>
+    <p class="hint">Löscht dein Konto, deine Punkte und alle deine Fotos endgültig. Das lässt sich nicht rückgängig machen.</p>
+    <p><button class="btn redline" id="delOpen" type="button" aria-haspopup="dialog" aria-controls="delDlg">Konto löschen …</button></p>
+  </section>
+  <section class="card" id="delDone" hidden>
+    <h2>Dein Konto ist gelöscht</h2>
+    <p class="hint">Danke, dass du mitgemacht hast. Melden geht weiter ohne Konto. <a href="./">Zur Karte</a></p>
+  </section>
   <p class="foot">Es gibt keine öffentliche Rangliste für Personen. · <a href="datenschutz.html">Datenschutz</a></p>
 </main>
+
+<dialog id="delDlg" aria-labelledby="delT">
+  <form id="delForm" novalidate>
+    <h2 id="delT">Konto endgültig löschen?</h2>
+    <p>Gelöscht werden:</p>
+    <ul>
+      <li>dein Konto mit Name und E-Mail-Adresse,</li>
+      <li>deine Punkte und deine abgehakten Stellen; sie zählen danach nicht mehr in der Rangliste und für „aktiv“,</li>
+      <li>alle deine Fotos, auch von Stellen, die noch offen sind,</li>
+      <li>deine Teilnahme an Team-Routen; eine laufende eigene Team-Route wird vorher abgeschlossen.</li>
+    </ul>
+    <p>Deine Meldungen bleiben auf der Karte, aber ohne Foto und ohne Bezug zu dir.
+      Wir können nichts wiederherstellen.</p>
+    <div id="delReauth" hidden>
+      <p><strong>Zur Sicherheit: Bitte melde dich neu an.</strong> Dafür wirst du abgemeldet. Nach dem Anmelden
+        bringen wir dich hierher zurück, dann hast du 15 Minuten Zeit, dein Konto zu löschen.</p>
+      <div class="row">
+        <button class="btn red" id="delLogin" type="button">Neu anmelden</button>
+        <button class="btn light" id="delCancel2" type="button">Abbrechen</button>
+      </div>
+    </div>
+    <div id="delConfirm">
+    <label class="field">Tippe zur Bestätigung LÖSCHEN ein
+      <input id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
+    <div class="row">
+      <button class="btn red" id="delGo" type="submit" disabled>Konto endgültig löschen</button>
+      <button class="btn light" id="delCancel" type="button">Abbrechen</button>
+    </div>
+    </div>
+    <p class="msg" id="delMsg" role="status"></p>
+  </form>
+</dialog>
 
 <script src="assets/cv.js?v=20261206c"></script>
 <script>
@@ -202,7 +255,7 @@ let me = null;
 
 function show(on) {
   $("out").hidden = on;
-  for (const id of ["in", "badgeBox", "kinds", "veedel", "orgBox", "shareBox", "honorBox", "edit", "logout"]) $(id).hidden = !on;
+  for (const id of ["in", "badgeBox", "kinds", "veedel", "orgBox", "shareBox", "honorBox", "edit", "logout", "delBox"]) $(id).hidden = !on;
 }
 
 function icon(path) {
@@ -265,6 +318,8 @@ async function load() {
     for (const s of list) { const o = document.createElement("option"); o.value = o.textContent = s.name; $("eHome").append(o); }
   }
   render();
+  // Zurück vom erneuten Anmelden: Fenster „Konto löschen“ gleich wieder öffnen
+  if (location.hash === "#loeschen") { history.replaceState(null, "", location.pathname); openDel(); }
 }
 
 async function save(fields) {
@@ -308,6 +363,81 @@ $("shareBtn").addEventListener("click", async () => {
 });
 
 $("logout").addEventListener("click", async () => { await CV.signOut(); location.href = "./"; });
+
+// Konto löschen: Fenster mit Liste, Knopf erst aktiv, wenn LÖSCHEN eingetippt ist. Gelöscht wird auf dem
+// Server (Edge Function delete-account), der das Wort noch einmal prüft und die Person aus der Anmeldung bestimmt.
+const DEL_WORD = "LÖSCHEN";
+const REAUTH_MIN = 15;              // wie in der Edge Function delete-account
+const FRESH = ["password", "recovery", "otp", "magiclink", "email/signup"];   // wie FRESH_METHODS in der Edge Function
+const RET_KEY = "cv-return";        // sessionStorage: nach dem Anmelden zurück zum Löschen (kein Cookie, nur diese Sitzung)
+const delOk = () => $("delWord").value.trim().toUpperCase() === DEL_WORD;
+// Anmeldezeitpunkt dieser Sitzung (Claim „amr“); entscheidet nur, was das Fenster zeigt, prüfen tut der Server
+async function authAge() {
+  try {
+    let b = (await CV.token()).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    b += "=".repeat((4 - (b.length % 4)) % 4);
+    const amr = (JSON.parse(atob(b)).amr || []).filter((a) => FRESH.includes(String(a && a.method)));
+    return Date.now() / 1000 - Math.max(0, ...amr.map((a) => Number(a.timestamp) || 0));
+  } catch (e) { return Infinity; }
+}
+function delStep(reauth) {
+  $("delReauth").hidden = !reauth; $("delConfirm").hidden = reauth;
+  (reauth ? $("delLogin") : $("delWord")).focus();
+}
+async function openDel() {
+  $("delWord").value = ""; $("delGo").disabled = true; $("delMsg").textContent = ""; $("delMsg").className = "msg";
+  $("delDlg").showModal();
+  delStep(await authAge() > REAUTH_MIN * 60 - 60);   // eine Minute Puffer
+}
+$("delOpen").addEventListener("click", openDel);
+$("delCancel2").addEventListener("click", () => $("delDlg").close());
+$("delLogin").addEventListener("click", async () => {
+  sessionStorage.setItem(RET_KEY, "loeschen:" + Date.now());   // gilt 10 Minuten (index.html)
+  await CV.signOut();
+  location.href = "./#anmelden";
+});
+let delBusy = false;   // während der Anfrage lässt sich das Fenster nicht schließen (sonst wirkt es wie Abbrechen)
+$("delCancel").addEventListener("click", () => { if (!delBusy) $("delDlg").close(); });
+$("delDlg").addEventListener("click", (e) => { if (e.target === $("delDlg") && !delBusy) $("delDlg").close(); });
+$("delDlg").addEventListener("cancel", (e) => { if (delBusy) e.preventDefault(); });
+$("delWord").addEventListener("input", () => { $("delGo").disabled = !delOk(); });
+$("delForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!delOk()) return;
+  const m = $("delMsg");
+  $("delGo").disabled = true; $("delCancel").disabled = true; delBusy = true;
+  m.textContent = "Wird gelöscht …"; m.className = "msg";
+  try {
+    await CV.api("/functions/v1/delete-account", { method: "POST", body: JSON.stringify({ confirm: DEL_WORD }) });
+  } catch (err) {
+    delBusy = false;
+    if (err.status === 403 && err.message === "reauth") {
+      $("delCancel").disabled = false; m.textContent = ""; delStep(true);
+      return;
+    }
+    if (err.status === 401) {
+      m.textContent = "Deine Anmeldung ist abgelaufen. Bitte melde dich neu an und versuche es noch einmal.";
+    } else if (!err.status) {
+      // Keine Antwort (Netz): der Server hat vielleicht schon gelöscht
+      m.textContent = "Wir konnten nicht prüfen, ob die Löschung geklappt hat. Bitte lade die Seite neu.";
+    } else {
+      m.textContent = "Das hat nicht geklappt. Dein Konto besteht noch. Versuche es später noch einmal oder schreibe an kontakt@cleanveedel.de.";
+    }
+    m.className = "msg err";
+    $("delGo").disabled = !delOk(); $("delCancel").disabled = false;
+    if (!err.status) $("delGo").disabled = true;   // vielleicht schon gelöscht: nicht erneut senden, Seite neu laden
+    if (err.status === 401) { $("delGo").disabled = true; setTimeout(() => { $("delDlg").close(); show(false); }, 2500); }
+    return;
+  }
+  delBusy = false;
+  await CV.signOut();
+  $("delDlg").close();
+  show(false);
+  $("out").hidden = true;
+  $("delDone").hidden = false;
+  $("delDone").querySelector("h2").setAttribute("tabindex", "-1");
+  $("delDone").querySelector("h2").focus();
+});
 
 load();
 </script>

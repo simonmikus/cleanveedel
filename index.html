@@ -1247,8 +1247,8 @@ const T = {
     demo6T: "Sauber!", demo6P: "Die Stelle wird grün. Deine Punkte siehst du in deinem Profil.",
     welGo: "Los geht's", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", aerialBtn: "Luftbild", infoT: "Kurz erklärt",
     a2hsT: "Als App auf den Startbildschirm", a2hsP: "Dann ist Clean Veedel mit einem Tipp da, ohne die Adresse zu tippen.",
-    a2hsAndroid: "(Chrome): Menü ⋮ antippen, dann „Zum Startbildschirm hinzufügen“.",
-    a2hsIos: "(Safari): Teilen-Symbol antippen, dann „Zum Home-Bildschirm“.",
+    a2hsAndroid: "(Chrome): Menü ⋮ antippen, dann „Zum Startbildschirm hinzufügen“ und „Installieren“.",
+    a2hsIos: "(Safari): Teilen-Symbol (Quadrat mit Pfeil, ggf. hinter „•••“) antippen, nach unten wischen, „Zum Home-Bildschirm“, dann „Hinzufügen“.",
     welLangA: "EN – switch page to English",
     depotBoxT: "Depots richtig anlegen",
     depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
@@ -1401,6 +1401,7 @@ const T = {
     aWrong: "E-Mail oder Passwort stimmt nicht.", aExists: "Zu dieser E-Mail gibt es schon ein Konto.",
     aWeak: "Das Passwort ist zu kurz (mind. 8 Zeichen).", aName2: "Bitte gib einen Namen mit 2 bis 30 Zeichen ein.",
     aHello: "Willkommen, du bist angemeldet.",
+    aReauth: "Melde dich zur Sicherheit neu an. Danach geht es zurück zu „Konto löschen“.",
     aForgot: "Passwort vergessen?", aBack: "Zurück zum Anmelden", aSendLink: "Link schicken", aSetPass: "Passwort speichern",
     aForgotInfo: "Gib die E-Mail deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.",
     aLinkSent: "Wenn es zu dieser E-Mail ein Konto gibt, kommt gleich eine Mail mit Link. Schau auch im Spam-Ordner nach.",
@@ -1452,8 +1453,8 @@ const T = {
     demo6T: "Clean!", demo6P: "The spot turns green. You can see your points in your profile.",
     welGo: "Let's go", welHow: "How it works", infoBtn: "Info and quick guide", aerialBtn: "Aerial view", infoT: "In short",
     a2hsT: "Add to your home screen", a2hsP: "Then Clean Veedel is one tap away, no need to type the address.",
-    a2hsAndroid: "(Chrome): tap the menu ⋮, then “Add to Home screen”.",
-    a2hsIos: "(Safari): tap the Share icon, then “Add to Home Screen”.",
+    a2hsAndroid: "(Chrome): tap the menu ⋮, then “Add to Home screen” and “Install”.",
+    a2hsIos: "(Safari): tap the Share icon (square with arrow, possibly behind “•••”), scroll down, “Add to Home Screen”, then “Add”.",
     welLangA: "DE – Seite auf Deutsch umstellen",
     depotBoxT: "Setting up depots properly",
     depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
@@ -1606,6 +1607,7 @@ const T = {
     aWrong: "E-mail or password is wrong.", aExists: "There is already an account for this e-mail.",
     aWeak: "The password is too short (min. 8 characters).", aName2: "Please enter a name with 2 to 30 characters.",
     aHello: "Welcome, you are signed in.",
+    aReauth: "Please sign in again for security. You will then return to “Delete account”.",
     aForgot: "Forgot password?", aBack: "Back to sign in", aSendLink: "Send link", aSetPass: "Save password",
     aForgotInfo: "Enter the e-mail of your account. We will send you a link to set a new password.",
     aLinkSent: "If there is an account for this e-mail, a mail with a link is on its way. Please also check your spam folder.",
@@ -2034,7 +2036,7 @@ function goHowTo() { openPage("sogehts"); }
 $("welLang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 $("welBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeWelcome(); } });
 (function firstWelcome() {
-  if (/^#team=/.test(location.hash)) return;
+  if (/^#team=|^#anmelden$/.test(location.hash)) return;
   let seen = false;
   try { seen = sessionStorage.getItem(WEL_KEY) === "1"; sessionStorage.setItem(WEL_KEY, "1"); } catch (e) { /* gesperrt: einfach zeigen */ }
   if (!seen) openWelcome();
@@ -2270,6 +2272,7 @@ function passHint() {
 }
 $("aPass").addEventListener("input", passHint);
 // Anmelden, Registrieren und „Passwort vergessen“ prüft Supabase Auth mit Turnstile
+const RET_KEY = "cv-return";   // sessionStorage, gesetzt von profil.html („Neu anmelden“ vor dem Löschen)
 function showAuth(mode) {
   setAuthMode(mode);
   $("authDlg").showModal();
@@ -2282,7 +2285,7 @@ $("aForgot").addEventListener("click", () => { setAuthMode("forgot"); $("aMail")
 $("aBack").addEventListener("click", () => setAuthMode("login"));
 $("aClose").addEventListener("click", () => $("authDlg").close());
 // Fenster zu ohne gespeichertes Passwort: Sitzung aus dem Link verwerfen
-$("authDlg").addEventListener("close", () => { if (authMode === "newpass") CV.discardRecovery(); });
+$("authDlg").addEventListener("close", () => { if (authMode === "newpass") CV.discardRecovery(); sessionStorage.removeItem(RET_KEY); });
 $("authForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("aMail").value.trim(), pass = $("aPass").value, name = $("aName").value.trim();
@@ -2315,8 +2318,10 @@ $("authForm").addEventListener("submit", async (e) => {
     }
     if (authMode === "login") await CV.signIn(email, pass, tsTok);
     else await CV.signUp(email, pass, name, tsTok);
+    const ret = authMode === "login" && /^loeschen:(\d+)$/.exec(sessionStorage.getItem(RET_KEY) || "");
     $("authDlg").close();
     $("authForm").reset();
+    if (ret && Date.now() - Number(ret[1]) < 600000) { location.href = "profil.html#loeschen"; return; }   // nur dieses Ziel, 10 Min.
     toast(t("aHello"));
   } catch (err) {
     const c = (err.code || "") + " " + err.message;
@@ -2339,6 +2344,12 @@ CV.consumeAuthLink().then((kind) => {
   if (kind === "recovery") { showAuth("newpass"); $("aPass").focus(); }
   else if (kind === "error") { showAuth("forgot"); $("aMsg").textContent = t("aLinkBad"); $("aMsg").className = "msg err"; }
 });
+// Erneut anmelden vor dem Löschen des Kontos (aus profil.html): Anmelden öffnen, danach zurück (RET_KEY)
+if (location.hash === "#anmelden") {
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!CV.user) { showAuth("login"); $("aMsg").textContent = t("aReauth"); $("aMsg").className = "msg"; }
+  else sessionStorage.removeItem(RET_KEY);
+}
 
 // ---------- Seitenleiste / Fenster von unten ----------
 let draft = null;
@@ -2507,6 +2518,8 @@ function photoFig(path, label) {
   const f = document.createElement("figure");
   const img = document.createElement("img");
   img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
+  // Foto fehlt (z. B. Konto gelöscht, Entscheidung Simon 16.12.2026): Bild samt Beschriftung ausblenden statt kaputtem Symbol
+  img.addEventListener("error", () => f.remove());
   const cap = document.createElement("figcaption");
   cap.textContent = label;
   f.append(img, cap);
