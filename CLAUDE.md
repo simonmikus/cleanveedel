@@ -234,10 +234,13 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   der „So geht's“-Animation (geklont, nicht nachgebaut), hüpft und flattert, bei `prefers-reduced-motion` still.
   Kein Logo von Kölle putzmunter. Bekannt: Am Handy (360 × 640) deckt die offene Box den Standort-Knopf ab (ca. 70 %
   der Kartenhöhe, Texte nicht gekürzt).
-  Material für eigene Aktionen: Satz „Größere Aktion geplant? …“ mit Link „Material bei Kölle putzmunter bestellen“
-  (https://www.awbkoeln.de/koelle-putzmunter, neuer Tab, `rel="noopener"`, Konstante `MAT_URL`) in der Antwort zu q7
-  „Wohin mit dem gesammelten Müll?“ (eine Frage „Brauche ich Ausrüstung?“ gibt es nicht), unter den Schritten in
-  „So geht's“, beim Planen der Route hinter dem „i“ und im Depot-Kasten.
+  Material (geändert 17.12.2026, Branch `material-awb`): Satz „Säcke gibt's kostenlos bei der AWB, auch ohne Aktion.“
+  mit zwei Links „Material bestellen“ (`MAT_URL` = https://www.awbkoeln.de/putzmunter/material-bestellen, Bestellung
+  ohne eigene Aktion) und „Größere Aktion anmelden“ (`REG_URL` = …/koelle-putzmunter/aktion-anmelden), neuer Tab,
+  `rel="noopener"`; in q7 hinter dem „i“, unter den Schritten in „So geht's“ und beim Planen der Route hinter dem „i“,
+  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeilen „Material holen“ (Bestellen) und „Säcke abholen
+  lassen“ (Mail an `AWB_PICKUP_MAIL` = putzmunter@awbkoeln.de; laut AWB-Seite holt die AWB gesammelten Müll ab, wenn man
+  schreibt, wo er steht; Depot-„i“ führt dorthin). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
   Sicherheit: neue Frage q11 „Worauf muss ich beim Sammeln achten?“ (nach q6, Text wörtlich von Simon). Im Fenster
   „Müll melden“ steht „Nicht anfassen.“, sobald Scherben, Gefahr oder Giftköder/Lebensgefahr gewählt ist.
 * Hilfe & Nummern, kurze Texte (Entscheidung Simon, 16.12.2026, Branch `hilfe-und-kurze-texte`):
