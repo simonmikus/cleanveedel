@@ -772,6 +772,9 @@
   @media (max-width: 899px) {
     /* scroll-padding-top: 0 stand hier, als die Kopfzeile am Handy beim Zoomen wegklappte. Seit 13.12.2026 bleibt sie
        stehen (sticky): ohne Abstand landeten Überschriften nach einem Menüklick unter ihr (Fund Simon, 15.12.2026). */
+    /* Das Menü (.nav, position: fixed) steckt in der Kopfzeile. Safari am iPhone schneidet es mit overflow: hidden vermutlich
+       an deren Unterkante ab: nur der halbe Punkt „So geht’s“ war zu sehen und zu treffen (Fund Simon, iPhone 15, 17.12.2026). */
+    .site { overflow: visible; max-height: none; }
     .wrap { padding: 0 16px; }
     .head { height: 56px; gap: 8px; }
     /* Wortbildmarke etwas kleiner (Wunsch Simon, 13.12.2026), damit die Türme der Skyline nicht hineinragen */
