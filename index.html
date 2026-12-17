@@ -107,16 +107,18 @@
   /* Event-Box (Entscheidung Simon, 16.12.2026): Bauart wie der Depot-Kasten, nach der Willkommens-Box, nie mit ihr zusammen */
   .evbox { position: absolute; z-index: 570; left: 12px; top: 12px; width: 400px; max-width: calc(100% - 24px); max-height: calc(100% - 24px);
     overflow: hidden; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: #fff; border-left: 5px solid var(--red);
-    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.4; }
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.55; }
   .evbox:focus { outline: none; }
   .evbox h3 { margin: 0 40px 4px 0; font-size: 17px; line-height: 1.25; }
-  .evbox .evhead { display: flex; gap: 10px; align-items: center; margin: 0 0 6px; }
+  .evbox .evhead { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; }
   .evbox .evhead p { margin: 0; }
   .evbox .evwhen { font-weight: 700; color: var(--red); }
-  .evbox p { margin: 0 0 6px; color: var(--text); }
-  .evbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .evbox p { margin: 0 0 8px; color: var(--text); }
+  .evbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
   .evbox .acts .btn { min-height: 44px; height: auto; padding: 8px 14px; font-size: 14px; }
-  .evbox p.evsmall { margin: 0 0 2px; font-size: 13px; color: var(--muted); }
+  .evbox p.evsmall { margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .evbox .evfine { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }   /* Kleingedrucktes vom Rest getrennt (Simon, 17.12.2026) */
+  .evbox .evfine p.evsmall:last-child { margin-bottom: 0; }
   .evbox p.evsmall a { color: var(--ink); font-weight: 600; }
   .evbox .sheet-x { top: 2px; right: 2px; }
   /* kleiner Papagei: Bilder aus der Animation bei „So geht's“ (geklont), hüpft und flattert vor Freude */
@@ -154,9 +156,9 @@
   .notouch { margin: -2px 0 0; padding: 6px 10px; border-radius: 8px; background: #FEF3C7; color: #111; font-weight: 700; font-size: 14px; }
   .notouch[hidden] { display: none; }
   /* Willkommens-Box (Entscheidung Simon, 14.12.2026): gleiche Bauart wie der Depot-Kasten, einmal pro Sitzung */
-  .welbox { position: absolute; z-index: 580; left: 12px; top: 12px; width: 400px; max-width: calc(100% - 24px); max-height: 60%;
+  .welbox { position: absolute; z-index: 580; left: 12px; top: 12px; width: 400px; max-width: calc(100% - 24px); max-height: calc(100% - 24px);
     overflow: hidden; padding: 14px 16px 14px; border-radius: 12px; background: #fff; border-left: 5px solid var(--red);
-    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 15px; line-height: 1.4; box-sizing: border-box; }
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 15px; line-height: 1.5; box-sizing: border-box; }
   .welbox:focus { outline: none; }
   .welbox h3 { margin: 0 92px 4px 0; font-size: 17px; line-height: 1.3; }
   .welbox p { margin: 0 0 8px; color: var(--text); }
@@ -188,10 +190,11 @@
   ol.steps li .ibtn { justify-self: end; margin: 0; }
   ol.steps li .winfo { grid-column: 2 / -1; margin-top: 4px; font-size: 14px; color: var(--text); }
   /* Willkommens-Box eng (Handy und Desktop): mit offenem „i“ höchstens 60 % der Kartenhöhe, ohne Scrollen */
-  .welbox p { margin-bottom: 4px; }
-  .welbox ol.steps { gap: 7px !important; margin-bottom: 8px !important; }
-  .welbox .legend.wlegend { gap: 4px 10px; margin-bottom: 4px; }
-  .welbox .acts { margin-top: 4px; }
+  /* mehr Luft (Simon, 17.12.2026): darf dafür höher werden als 60 %, abgeschnitten wird nie */
+  .welbox p { margin-bottom: 8px; }
+  .welbox ol.steps { gap: 10px !important; margin-bottom: 10px !important; }
+  .welbox .legend.wlegend { gap: 6px 12px; margin-bottom: 8px; }
+  .welbox .acts { margin-top: 8px; }
   /* Demo-Ablauf (B2): Karte unten auf der Karte, nur Vorschau, nichts wird gespeichert */
   .democard { position: absolute; z-index: 590; left: 12px; bottom: 26px; width: 420px; max-width: calc(100% - 24px); padding: 14px 16px;
     border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.22); font-size: 14px; line-height: 1.4; }
@@ -748,11 +751,12 @@
     body.rt-min .evbtn { bottom: calc(var(--sheet-h, 90px) + 68px); }
     .evbox { left: calc(var(--strip, 0px) + 8px); right: calc(var(--strip, 0px) + 8px); top: 8px; width: auto; max-width: none;
       max-height: calc(100% - 16px); padding: 8px 12px; }
-    .evbox .evhead { margin-bottom: 4px; gap: 8px; }
-    .evbox h3 { font-size: 16px; margin-bottom: 2px; }
-    .evbox p { margin-bottom: 4px; }
+    .evbox .evhead { margin-bottom: 6px; gap: 8px; }
+    .evbox h3 { font-size: 16px; margin-bottom: 4px; }
+    .evbox p { margin-bottom: 6px; }
+    .evbox .evfine { margin-top: 10px; padding-top: 8px; }
     .evbox .evparrot, .evbox .evparrot svg { width: 56px; height: 56px; }
-    .evbox .acts { margin: 6px 0; }
+    .evbox .acts { margin: 8px 0 0; }
   }
 
   /* ---------- Umschalter Karte / Luftbild NRW (Simon, 16.12.2026), unter den Zoom-Knöpfen ---------- */
@@ -812,8 +816,8 @@
     .locate, .routebtn, .helpbtn { right: calc(var(--strip) + 10px); }
     .depotbox, .intro { left: calc(var(--strip) + 8px); }
     .welbox { left: calc(var(--strip) + 8px); right: calc(var(--strip) + 8px); width: auto; max-width: none;
-      padding: 8px 12px; font-size: 14px; line-height: 1.35; }
-    .welbox h3 { font-size: 16px; margin: 0 84px 2px 0; }
+      padding: 10px 12px; font-size: 14px; line-height: 1.45; max-height: calc(100% - 16px); }
+    .welbox h3 { font-size: 16px; margin: 0 84px 4px 0; }
     /* flach, damit er bei einzeiligem Titel nicht in die erste Textzeile ragt; Trefferfläche bleibt 44 px hoch */
     .welbox .wlang { top: 4px; height: 24px; right: 46px; min-width: 38px; padding: 0 6px; }
     .welbox .wlang::after { inset: -4px 0 -16px; }   /* Box schneidet oben ab: Fläche nach unten verlängert, 44 px */
@@ -1007,8 +1011,10 @@
             <button type="button" class="btn red" id="evCal"></button>
             <button type="button" class="btn line" id="evMap"></button>
           </div>
-          <p class="evsmall" id="evNote"></p>
-          <p class="evsmall"><span id="evRsvp1"></span> <a href="#kontakt" id="evRsvpL"></a> <span id="evRsvp2"></span></p>
+          <div class="evfine">
+            <p class="evsmall" id="evNote"></p>
+            <p class="evsmall"><span id="evRsvp1"></span> <span aria-hidden="true">👉</span>&nbsp;<a href="#kontakt" id="evRsvpL"></a> <span id="evRsvp2"></span></p>
+          </div>
           <button type="button" class="sheet-x" id="evX" aria-label="Schließen" data-i18n-aria="close">×</button>
         </div>
       </div>
@@ -1415,8 +1421,8 @@ const T = {
     goalText: "{n} von {goal} Aktiven",
     activeExpl: "Aktiv ist, wer in den letzten 30 Tagen mindestens eine Stelle mit Vorher-Nachher-Foto abgehakt hat, allein oder in einer Team-Route. Unser Ziel für den Pilot: 200 Aktive.",
     pDepot: "Depots warten auf Abholung", pDepotS: "Depots",
-    welT: "Schön, dat do do bes!",
-    welP: "Hier räumen wir Köln zusammen auf, Stelle für Stelle. So machst du mit:",
+    welT: "Schön, dat do do bes!\u00a0👋",
+    welP: "Hier räumen wir Köln zusammen auf, Stelle für Stelle. So machst du mit:\u00a0👇",
     wel1L: "Melden", wel1: "Stelle antippen", wel1i: "Zoom rein und tipp genau auf die Stelle. Geht ohne Konto.",
     wel2L: "Wegräumen", wel2: "mit Foto abhaken", wel2i: "Räum den Müll weg und hak die Stelle mit Foto ab. Ohne Konto markierst du sie nur als weggeräumt.",
     wel3L: "Punkten", wel3: "mit Konto sammeln", wel3i: "Mit Konto und Foto sammelst du Punkte für dich und dein Veedel. Für eigene Meldungen und ohne Foto gibt es keine Punkte.",
@@ -1646,8 +1652,8 @@ const T = {
     goalText: "{n} of {goal} active members",
     activeExpl: "Active means you checked off at least one spot with a before and after photo in the last 30 days, alone or on a team route. Our goal for the pilot: 200 active members.",
     pDepot: "depots awaiting pick-up", pDepotS: "depots",
-    welT: "Good to have you here!",
-    welP: "Here we clean up Cologne together, one spot at a time. Here's how to join in:",
+    welT: "Good to have you here!\u00a0👋",
+    welP: "Here we clean up Cologne together, one spot at a time. Here's how to join in:\u00a0👇",
     wel1L: "Report", wel1: "tap the spot", wel1i: "Zoom in and tap exactly on the spot. No account needed.",
     wel2L: "Clean up", wel2: "check off with a photo", wel2i: "Clean up the litter and check off the spot with a photo. Without an account you can only mark it as cleaned up.",
     wel3L: "Score", wel3: "collect with an account", wel3i: "With an account and a photo you score for you and your Veedel (Cologne for neighbourhood). Your own reports don't count.",
@@ -2293,7 +2299,7 @@ const EVENT = {
   zoom: 17,
   url: "https://cleanveedel.de",
   de: {
-    title: "Aufräumaktion zum Jahresbeginn",
+    title: "Ein guter Start beginnt gemeinsam\u00a0❤️",
     when: "So, 10. Januar · 13:00–15:30 Uhr",
     where: "Treffpunkt Helmholtzplatz, Ecke Nonniweg/Helmholtzstraße, Ehrenfeld",
     text: "Handschuhe, Säcke und Zangen sind da. Einfach kommen, gern mit Familie und Freunden.",
@@ -2304,7 +2310,7 @@ const EVENT = {
     file: "clean-veedel-aufraeumaktion.ics"
   },
   en: {
-    title: "New Year clean-up",
+    title: "A good start begins together\u00a0❤️",
     when: "Sun, 10 January · 1–3:30 pm",
     where: "Meeting point: Helmholtzplatz, corner of Nonniweg/Helmholtzstraße, Ehrenfeld",
     text: "Gloves, bags and litter pickers are provided. Just come along, and feel free to bring family and friends.",
