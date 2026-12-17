@@ -26,7 +26,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Ausnahme Schriften: Montserrat und Inter liegen als Dateien im Repo, nie von Google Fonts laden.
 * Deutsch und Englisch, Smartphone zuerst, keine Cookies, kein localStorage für Tracking, keine Banner.
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
-  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf und Favicon gefüllt rot. Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
+  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf gefüllt rot. Favicon und App-Symbole (`favicon-32.png`, `apple-touch-icon.png`, `icon-192/512.png`, SVG-Favicon) zeigen seit 18.12.2026 das 3D-Logo mit Schatten (Simon), Symbole weiß hinterlegt, Verweise mit `?v=2`; neu erzeugen per Chrome headless aus `cleanveedel-logo-3d-schatten.svg`. Anmeldefenster: Wort-Bildmarke (Bildmarke aus der Kopfzeile geklont). Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
 * Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
   Gefahr rot-gelb gestreift mit „!“ im weißen Kreis, Lebensgefahr (Giftköder, Sturmschäden u. Ä.) zusätzlich mit
   schwarzem Totenkopf (SVG, kein Emoji) (Entscheidung 06.12.2026, ersetzt „gelb mit ⚠“): Vorrang vor „offen“
@@ -166,7 +166,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „i“ bleiben beim Neuzeichnen offen. Kopfzeile: `scroll-padding-top: 0` am Handy entfernt (stammte aus der Zeit, als
   die Kopfzeile beim Zoomen wegklappte); Sprungziele landen jetzt überall unter der Kopfzeile (`--head-h` + 8 px).
   Über uns: Titel „Köln räumt selbst auf - Zesamme för subbere Veedel!“, Absätze about1–about4 wörtlich von Simon,
-  klein am Ende „Der Code ist offen. Wir nutzen keine Cookies.“ (`aboutFoot`); `aboutFree` und das alte „Weil du dein
+  klein und kursiv am Ende „Wir nutzen keine Cookies.“ (`aboutFoot`; „Der Code ist offen.“ entfällt, Simon 18.12.2026); `aboutFree` und das alte „Weil du dein
   Veedel liebst.“ entfallen. Ziel g3: „Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft“.
 * Karte als Hauptseite, Abschnitte als Overlays (Entscheidung Simon, 15.12.2026, Variante A, Branch `karte-overlays`):
   Kein Seitenscrollen mehr. Die Karte füllt Breite und Höhe unter der Kopfzeile (100dvh − `--head-h`), Handy und
@@ -238,9 +238,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   mit zwei Links „Material bestellen“ (`MAT_URL` = https://www.awbkoeln.de/putzmunter/material-bestellen, Bestellung
   ohne eigene Aktion) und „Größere Aktion anmelden“ (`REG_URL` = …/koelle-putzmunter/aktion-anmelden), neuer Tab,
   `rel="noopener"`; in q7 hinter dem „i“, unter den Schritten in „So geht's“ und beim Planen der Route hinter dem „i“,
-  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeilen „Material holen“ (Bestellen) und „Säcke abholen
-  lassen“ (Mail an `AWB_PICKUP_MAIL` = putzmunter@awbkoeln.de; laut AWB-Seite holt die AWB gesammelten Müll ab, wenn man
-  schreibt, wo er steht; Depot-„i“ führt dorthin). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
+  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeile „Material holen“ (Bestellen). Die Zeile „Säcke abholen
+  lassen“ (Mail an putzmunter@awbkoeln.de) ist entfallen (Simon, 18.12.2026). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
   Mehr Luft (Simon, 17.12.2026): Willkommens- und Event-Box mit größerem Zeilenabstand; Kleingedrucktes der Event-Box
   durch eine Linie von den Knöpfen getrennt, 👉 vor dem Link „Kurze Nachricht …“. Willkommens-Box vereinzelt mit Emojis
   (👋 im Titel, 👇 vor den Schritten, sonst keine, damit sie wirken). Dafür darf die Willkommens-Box am Handy höher werden
@@ -268,6 +267,13 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „Hilfe & Nummern“. Fragen: q9 entfällt (in q4), a5 ist die Legende (geklont, kurze Beschriftungen `lgMarkedS`,
   `lgPhotoS`), lange Teile hinter dem „i“ (`data-info`, Listen als Array).
   Kopfzeile: enge Stufe 900–1279 px, noch enger 900–1099 px, damit sechs Menüpunkte in eine Zeile passen.
+* Gefahr-Zeilen in „Hilfe & Nummern“ (Simon, 18.12.2026, Branch `hilfe-gefahr-symbole`): Symbol vor dem Namen
+  (eigene SVG in `HICO`, kein Emoji): „Scherben, Spritzen“ Biogefahr, „Giftköder“ Totenkopf (`SKULL_SVG`),
+  „Blindgänger, Munition“ Explosion. Die Knöpfe im Block Gefahr haben einen schwarz-gelben Warnrand (`.hact.hz`).
+  „Scherben, Spritzen“: Knopf „Gefahr melden“, „Nicht anfassen. Verletzungs- und Infektionsgefahr.“ hinter dem „i“.
+  Im Fenster „Müll melden“ steht bei Scherben oder Gefahr „Nicht anfassen. Verletzungs- und Infektionsgefahr.“,
+  bei nur Giftköder/Lebensgefahr weiter „Nicht anfassen.“
+  Block Müll: „Bestellen“ und „Anmelden“ mit grünem Rahmen (`.hact.g`), „Wertstoff-Center“ mit gelbem (`.hact.y`).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
