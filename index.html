@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clean Veedel – Müll in Köln melden und wegräumen</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-gefuellt-rot-transparent.svg">
@@ -56,15 +57,22 @@
     font-weight: 600; font-size: 15px; }
   .burger { display: none; width: 48px; height: 48px; border: 0; background: none; margin-left: auto;
     align-items: center; justify-content: center; }
-  /* Mittlere Breite: alles in einer Zeile, etwas enger (sonst rutscht „Kontakt“ in eine zweite Zeile) */
-  @media (min-width: 900px) and (max-width: 1023px) {
+  /* Mittlere Breite: alles in einer Zeile, etwas enger (sonst rutscht „Kontakt“ in eine zweite Zeile; seit „Hilfe & Nummern“ bis 1279 px) */
+  @media (min-width: 900px) and (max-width: 1279px) {
     .head { gap: 16px; }
     .brand { font-size: 22px; }
     .nav { gap: 14px; }
     .nav .links { gap: 12px; flex-wrap: nowrap; }
     .nav .links a { font-size: 14px; white-space: nowrap; }
     .nav-foot { gap: 10px; }
-    .login { padding: 0 16px; }
+    .login { padding: 0 16px; white-space: nowrap; }
+  }
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .head { gap: 12px; }
+    .nav { gap: 10px; }
+    .nav .links { gap: 10px; }
+    .nav .links a { font-size: 13px; }
+    .login { padding: 0 12px; font-size: 14px; }
   }
 
   .pills { border-top: 1px solid var(--line2); }
@@ -156,7 +164,7 @@
   .welbox p { margin: 0 0 8px; color: var(--text); }
   .ovl-in ol, .welbox ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
   .ovl-in li, .welbox li { display: flex; gap: 8px; align-items: baseline; color: var(--text); }
-  .ovl-in li .n, .welbox li .n { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #fff;
+  .ovl-in li:not(.ranklist > li) .n, .welbox li .n { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #fff;
     font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; transform: translateY(-1px); }
   .ovl-in .acts, .welbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .ovl-in .acts .btn, .welbox .acts .btn { min-height: 44px; padding: 8px 16px; }
@@ -294,7 +302,11 @@
   .intro { position: absolute; z-index: 500; left: 12px; right: 12px; bottom: 26px; margin: 0; padding: 12px 14px;
     border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; }
   /* Nach dem Melden einer Gefahr: nur Titel und Behörden-Kasten */
-  #p-pin.govonly > :not(#pinBadge, #pinTitle, #pinMeta, #govBox, [data-close]) { display: none !important; }
+  #p-pin.govonly > :not(#pinBadge, #pinTitle, #govBox) { display: none !important; }
+  #p-pin.govonly #pinTitle { font-size: 18px; margin-bottom: 0; }
+  #p-pin.govonly .govbox { gap: 6px; padding: 10px 12px; }
+  .govh { margin: 0; font-size: 16px; color: var(--ink); }
+  #p-pin:not(.govonly) #govH, #p-pin.govonly #govBtn { display: none; }
   .toast { position: absolute; z-index: 600; left: 50%; top: 16px; transform: translateX(-50%); background: var(--ink); color: #fff;
     padding: 10px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; box-shadow: 0 4px 14px rgba(0,0,0,.2);
     width: max-content; max-width: calc(100% - 120px); text-align: center; }
@@ -546,6 +558,53 @@
   .govbody .govtel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin: 4px 8px 0 0;
     border-radius: 22px; background: #fff; border: 1.5px solid var(--red); color: var(--red); font-weight: 600; text-decoration: none; }
   .govbody .govplace { font-variant-numeric: tabular-nums; user-select: all; }
+  /* Zeilen „Name links, Aktion rechts, optional i“: Hilfe & Nummern und Kasten „Auch hier melden?“ (Simon, 16.12.2026) */
+  .hrows { list-style: none; margin: 0; padding: 0; }
+  .hrows .hrow { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; column-gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--line2); }
+  .hrow:last-child { border-bottom: 0; }
+  .hrow .hn { min-width: 0; color: var(--ink); font-size: 15px; line-height: 1.3; }
+  .hrow .hn .ibtn { margin-left: 6px; }
+  .hrow .ha { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .hrow .winfo { grid-column: 1 / -1; margin: 0 0 4px; font-size: 14px; color: var(--text); }
+  .hact { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border-radius: 20px; background: #fff;
+    border: 1.5px solid var(--red); color: var(--red); font: 600 14px/1.2 inherit;
+    text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .hact.txt { white-space: normal; text-align: right; max-width: 190px; border-color: var(--depot); color: var(--depot); }
+  .hact svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+  .hblock { margin: 0 0 10px; }
+  .hblock h3 { margin: 0 0 2px; padding-top: 6px; border-top: 4px solid var(--hc, var(--gray)); font-size: 15px; color: var(--ink); }
+  .hfoot { margin: 6px 0 0 !important; font-size: 13px; color: var(--muted) !important; }
+  dialog.helpdlg { width: min(520px, calc(100% - 24px)); }
+  .helpdlg .ovl-in { padding: 14px 16px; }
+  .helpdlg .ovl-in h2 { margin-bottom: 4px; }
+  /* Rückfrage vor jedem Anruf */
+  dialog.calldlg { width: min(340px, calc(100% - 32px)); }
+  .calldlg .ovl-in h2 { margin-right: 0; font-variant-numeric: tabular-nums; }
+  .calldlg .acts .btn { flex: 1 1 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  /* Gefahr melden: zuerst der Hinweis 112, dann das Formular */
+  .sos { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #FDECEE; border: 2px solid var(--red); }
+  .sos p { margin: 0; font-weight: 700; color: var(--red); font-size: 17px; }
+  .sos .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sos .btn { flex: 1 1 120px; min-height: 44px; padding: 0 12px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  #p-new.sos-on > :not(h2, #sosBox, .privnote) { display: none !important; }
+  .govnote { margin: 0; font-size: 13px; color: var(--muted); }
+  .govlinks { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  .govend { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .govend .btn { flex: none; height: 44px; padding: 0 18px; }
+  .govbody { gap: 6px !important; }
+  .govbody .linkbtn { min-height: 40px; padding: 0; align-self: flex-start; }
+  .depotbox .dlines { margin: 0 0 4px; padding: 0; list-style: none; color: var(--text); }
+  .depotbox .dlines li { display: block; }
+  .faq .winfo ul { margin: 6px 0 0; padding-left: 18px; }
+  .faq .winfo li { display: list-item; list-style: disc; margin: 2px 0; }
+  .faq details .winfo p { margin: 6px 0 0; }
+  .faq .legend.wlegend { margin: 10px 0 0; }
+  @media (max-width: 899px) {
+    .hrow .hn { font-size: 14px; }
+    .hact { font-size: 13px; padding: 0 10px; min-height: 38px; }
+    .helpdlg .ovl-in { padding: 12px 14px; }
+    .hblock { margin-bottom: 6px; }
+  }
   .rmk { position: relative; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 12px;
     font: 700 12px/1 Inter, system-ui, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
   .rmk.on, .rmk.num { background: var(--ink); color: #fff; }
@@ -828,6 +887,7 @@
         <a href="#sogehts"><span data-i18n="nHow"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></a>
         <a href="#rangliste"><span data-i18n="nRank"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></a>
         <a href="#fragen"><span data-i18n="nFaq"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></a>
+        <a href="#hilfe"><span data-i18n="nHelp"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
         <a href="#ueber"><span data-i18n="nAbout"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></a>
         <a href="#kontakt"><span data-i18n="nContact"></span><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
       </div>
@@ -935,9 +995,8 @@
         </div>
         <div class="depotbox" id="depotBox" role="note" aria-labelledby="depotBoxT" hidden>
           <h3 id="depotBoxT" data-i18n="depotBoxT"></h3>
-          <p data-i18n="depotBoxP"></p>
+          <ul class="dlines"><li data-i18n="depotL1"></li><li data-i18n="depotL2"></li><li><span data-i18n="depotL3"></span> <button type="button" class="ibtn" id="depotHelp" aria-label="Hilfe &amp; Nummern" data-i18n-aria="nHelp">i</button></li></ul>
           <button type="button" class="linkbtn" id="depotMore" data-i18n="depotMore"></button>
-          <p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p>
           <button type="button" class="sheet-x" id="depotBoxX" aria-label="Schließen" data-i18n-aria="close">×</button>
         </div>
         <!-- Event-Box (Entscheidung Simon, 16.12.2026): Texte und Datum stehen zentral in EVENT (Skript) -->
@@ -969,6 +1028,10 @@
 
         <form id="p-new" hidden novalidate>
           <h2 data-i18n="newTitle"></h2>
+          <div class="sos" id="sosBox" hidden>
+            <p data-i18n="sosQ"></p>
+            <div class="row" id="sosRow"></div>
+          </div>
           <p id="newText"></p>
           <p class="catq" id="catsL" data-i18n="what"></p>
           <div class="cats" id="cats" role="group" aria-labelledby="catsL"></div>
@@ -1010,6 +1073,7 @@
           <div class="hist" id="pinHist"></div>
           <div class="govbox" id="govBox" hidden>
             <button type="button" class="btn line" id="govBtn" aria-expanded="false" aria-controls="govBody" data-i18n="govQ"></button>
+            <h3 class="govh" id="govH" data-i18n="govQ"></h3>
             <div class="govbody" id="govBody" hidden></div>
           </div>
           <button type="button" class="btn line" id="moreBtn" aria-expanded="false" aria-controls="moreBox" data-i18n="moreBtn" hidden></button>
@@ -1144,7 +1208,7 @@
         <div class="txt"><h3><span>3</span> <b data-i18n="s3t"></b></h3><p data-i18n="s3"></p></div>
       </div>
     </div>
-    <p class="matline howmat"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p>
+    <p class="matline howmat"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a> · <a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p>
   </div>
 </section>
 <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
@@ -1155,7 +1219,8 @@
 <div class="ovl-in">
 <section id="rangliste" class="wrap block">
   <h2 data-i18n="rankTitle" id="rankHead" tabindex="-1"></h2>
-  <p class="lead" data-i18n="rankLead"></p>
+  <p class="lead"><span data-i18n="rankLead"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="rankLeadi" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+  <p class="lead winfo" id="rankLeadi" data-info="rankLeadi" hidden></p>
   <div class="goal" id="rankGoal">
     <p class="goaln"><strong id="goalN">–</strong></p>
     <div class="goalbar" role="progressbar" aria-labelledby="goalN" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0"><div id="goalBar"></div></div>
@@ -1185,23 +1250,52 @@
 <dialog class="overlay faqdlg" id="faqDlg" aria-labelledby="faqT">
   <div class="ovl-in faq">
     <h2 id="faqT" data-i18n="faqTitle"></h2>
-    <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
-    <details id="q2d"><summary data-i18n="q2"></summary><p data-i18n="a2"></p><p data-i18n="a2tipsT"></p><ul class="tips" data-tips></ul></details>
-    <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
-    <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
-    <details><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
-    <details><summary data-i18n="q6"></summary><p data-i18n="a6"></p></details>
-    <details><summary data-i18n="q11"></summary><p data-i18n="a11"></p></details>
-    <details><summary data-i18n="q7"></summary><p data-i18n="a7"></p><p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p></details>
-    <details><summary data-i18n="q8"></summary><p data-i18n="a8"></p></details>
-    <details><summary data-i18n="q9"></summary><p data-i18n="a9"></p></details>
-    <details><summary data-i18n="q10"></summary><p data-i18n="a10"></p></details>
+    <details><summary data-i18n="q1"></summary><p><span data-i18n="a1"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a1i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a1i" data-info="a1i" hidden></div></details>
+    <details id="q2d"><summary data-i18n="q2"></summary><p><span data-i18n="a2"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a2i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a2i" hidden><p data-i18n="a2more"></p><p data-i18n="a2tipsT"></p><ul class="tips" data-tips></ul></div></details>
+    <details><summary data-i18n="q3"></summary><p><span data-i18n="a3"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a3i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a3i" data-info="a3i" hidden></div></details>
+    <details><summary data-i18n="q4"></summary><p><span data-i18n="a4"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a4i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a4i" data-info="a4i" hidden></div></details>
+    <details><summary data-i18n="q5"></summary><div class="legend wlegend full" data-legend="open danger deadly marked:lgMarkedS depot clean:welLgClean photo:lgPhotoS"></div></details>
+    <details><summary data-i18n="q6"></summary><p><span data-i18n="a6"></span> <a href="#hilfe" data-i18n="nHelp"></a> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a6i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a6i" data-info="a6i" hidden></div></details>
+    <details><summary data-i18n="q11"></summary><p><span data-i18n="a11"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a11i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a11i" data-info="a11i" hidden></div></details>
+    <details><summary data-i18n="q7"></summary><p><span data-i18n="a7"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a7i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a7i" hidden><p data-info="a7i"></p><p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a> · <a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p></div></details>
+    <details><summary data-i18n="q8"></summary><p><span data-i18n="a8"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a8i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a8i" data-info="a8i" hidden></div></details>
+    <details><summary data-i18n="q10"></summary><p><span data-i18n="a10"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a10i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+      <div class="winfo" id="a10i" data-info="a10i" hidden></div></details>
     <div class="ask">
       <p style="margin:0;font-weight:600" data-i18n="askL"></p>
       <p style="margin:0;color:var(--text)" data-i18n="askP"></p>
       <button type="button" class="btn" id="askBtn" data-i18n="askBtn"></button>
     </div>
     <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
+  </div>
+</dialog>
+
+<!-- Hilfe & Nummern (Simon, 16.12.2026): drei Blöcke Müll, Gefahr, Notruf. Zeilen erzeugt renderHelp() aus HELP. -->
+<dialog class="overlay helpdlg" id="dlg-hilfe" aria-labelledby="helpHead">
+  <div class="ovl-in">
+    <h2 id="helpHead" data-i18n="nHelp" tabindex="-1"></h2>
+    <div id="helpBody"></div>
+    <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
+  </div>
+</dialog>
+
+<!-- Jede Telefonnummer erst nach Rückfrage (Simon, 16.12.2026). Fokus auf „Abbrechen“. -->
+<dialog class="overlay calldlg" id="callDlg" aria-labelledby="callT" aria-describedby="callWho">
+  <div class="ovl-in">
+    <h2 id="callT"></h2>
+    <p id="callWho"></p>
+    <div class="acts">
+      <button type="button" class="btn line" id="callNo" data-i18n="cancel" autofocus></button>
+      <a class="btn red" id="callYes" href="#" data-i18n="callYes"></a>
+    </div>
   </div>
 </dialog>
 
@@ -1306,7 +1400,10 @@ const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
 // false: wie vorher (Hinweis „reinzoomen“, Tipp ab ZOOM_REPORT öffnet sofort das Melden, Kasten sichtbar).
 const CLICK_TO_REPORT = true;
 // Material für eigene Aktionen (Simon, 16.12.2026): auch in route.js genutzt; die drei Links im HTML tragen dieselbe Adresse
-const MAT_URL = "https://www.awbkoeln.de/koelle-putzmunter";
+// Material ohne eigene Aktion (Materialbestellung) und Aktion anmelden, geprüft 17.12.2026 (HTTP 200)
+const MAT_URL = "https://www.awbkoeln.de/putzmunter/material-bestellen";
+const REG_URL = "https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden";
+const AWB_PICKUP_MAIL = "putzmunter@awbkoeln.de";
 // Zoom 18: ca. 0,4 m pro Bildschirmpixel. Ein Fingertipp trifft auf wenige Meter genau (Duplikat-Prüfung: 10 m),
 // und am Handy sind noch rund 130 m Straße zu sehen, genug zum Wiedererkennen. 17 wäre doppelt so ungenau.
 const ZOOM_CLICK = 18;
@@ -1315,7 +1412,7 @@ const REPORT_COLS = "id,lat,lng,category,categories,danger,deadly,description,ph
 const T = {
   de: {
     beta: "Testversion",
-    nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nAbout: "Über uns", nContact: "Kontakt",
+    nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nHelp: "Hilfe & Nummern", nAbout: "Über uns", nContact: "Kontakt",
     login: "Anmelden", profile: "Profil", footSlogan: "Zusammen für saubere Veedel.",
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Stellen diese Woche sauber", pCleanS: "sauber",
@@ -1344,10 +1441,10 @@ const T = {
     a2hsIos: "(Safari): Teilen-Symbol (Quadrat mit Pfeil, ggf. hinter „•••“) antippen, nach unten wischen, „Zum Home-Bildschirm“, dann „Hinzufügen“.",
     welLangA: "EN – switch page to English",
     depotBoxT: "Depots richtig anlegen",
-    depotBoxP: "Säcke fest zuknoten und gut sichtbar an einer Stelle sammeln, Wege und Einfahrten frei lassen. Kein Sperrmüll, nichts Gefährliches. Den Pin genau bei den Säcken setzen.",
+    depotL1: "Säcke zuknoten", depotL2: "Wege frei lassen", depotL3: "kein Sperrmüll, nichts Gefährliches",
     depotMore: "Mehr dazu", depotWhat: "Was ist ein Depot?",
-    matP: "Größere Aktion geplant? Meld sie bei Kölle putzmunter an. Die AWB stellt kostenlos Säcke und Handschuhe und holt den Müll ab.",
-    matLink: "Material bei Kölle putzmunter bestellen",
+    matP: "Säcke gibt's kostenlos bei der AWB, auch ohne Aktion.",
+    matLink: "Material bestellen", matReg: "Größere Aktion anmelden",
     evBtn: "Aufräumaktion anzeigen", noTouch: "Nicht anfassen.",
     a2tipsT: "So legst du ein Depot richtig an:",
     depotTips: [
@@ -1361,7 +1458,7 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und hak die Stelle ab, wenn sie wieder sauber ist.",
     fTrash: "Müll",
-    lOpen: "offen", lDanger: "Gefahr", lDeadly: "Lebensgefahr", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
+    lOpen: "offen", lDanger: "Gefahr", lDeadly: "Lebensgefahr", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", lgMarkedS: "markiert", lgPhotoS: "mit Foto", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoom rein und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
@@ -1448,7 +1545,7 @@ const T = {
     s3t: "Abhaken", s3: "Mit Konto hakst du mit Vorher-Nachher-Foto ab und sammelst Punkte. Die Stelle wird grün.",
     osmCrop: "© OpenStreetMap-Mitwirkende",
     rankTitle: "Welches Veedel räumt am meisten auf?",
-    rankLead: "Abgehakte Stellen der letzten 30 Tage. Deine Punkte sammelst du immer in deinem Profil. Zusätzlich zählt jede abgehakte Stelle für ein Veedel: das, in dem du aufgeräumt hast, oder dein eigenes. Das wählst du beim Abhaken.",
+    rankLead: "Abgehakte Stellen der letzten 30 Tage, je Veedel.", rankLeadi: "Deine Punkte sammelst du in deinem Profil. Jede abgehakte Stelle zählt zusätzlich für ein Veedel: das, in dem du aufgeräumt hast, oder dein eigenes. Das wählst du beim Abhaken.",
     rankEmpty: "Noch keine abgehakten Stellen in den letzten 30 Tagen. Dein Veedel kann das erste sein!",
     corners: "Stellen", corner: "Stelle", activeN: "Aktive",
     rankAll: "Alle Veedel zeigen", rankLess: "Nur die ersten 3 zeigen",
@@ -1456,27 +1553,32 @@ const T = {
     honorP: "Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei engagiertesten Aktiven vor und sagen mit einer Kleinigkeit Danke. Nur wer im Profil zustimmt, wird genannt.",
     faqTitle: "Fragen und Antworten",
     q1: "Brauche ich ein Konto?",
-    a1: "Melden geht ohne Konto. Räumst du ohne Konto weg, wird die Stelle grau markiert, bis jemand mit Konto sie kontrolliert. Mit Konto kannst du Fotos anhängen, Stellen abhaken und Punkte sammeln.",
+    a1: "Zum Melden nicht. Zum Abhaken mit Foto und für Punkte schon.", a1i: "Räumst du ohne Konto weg, wird die Stelle grau markiert, bis jemand mit Konto sie kontrolliert. Mit Konto kannst du auch Fotos anhängen.",
     q2: "Warum stehen manchmal Müllsäcke an der Straße?",
-    a2: "Das sind Depots. Hier warten Säcke mit gesammeltem Müll auf die Abholung. Volle Säcke lassen sich viel leichter abholen als Müll, der verstreut in Büschen und am Straßenrand liegt. Ein Depot bleibt auf der Karte, bis es abgeholt ist; jedes Konto kann es als abgeholt markieren. Wir haben die AWB angefragt, damit Depots gezielt abgeholt werden.",
+    a2: "Das sind Depots: gesammelte Säcke, die auf Abholung warten.",
+    a2more: "Volle Säcke lassen sich viel leichter abholen als Müll, der verstreut in Büschen und am Straßenrand liegt. Ein Depot bleibt auf der Karte, bis es abgeholt ist; jedes Konto kann es als abgeholt markieren. Wir haben die AWB angefragt, damit Depots gezielt abgeholt werden.",
     q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
-    a3: "Die Stelle wird grau markiert. Jemand mit Konto kontrolliert sie vor Ort und hakt sie ab. Die Punkte bekommt die Person, die kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
+    a3: "Die Stelle wird grau. Jemand mit Konto kontrolliert sie vor Ort.", a3i: "Die Punkte bekommt, wer kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
     q4: "Wofür gibt es Punkte?",
-    a4: "Für abgehakte Stellen mit Vorher-Nachher-Foto. Wurde die Stelle mit Foto gemeldet, reicht dein Nachher-Foto. Wer ohne Foto abhakt, bekommt keine Punkte. Die Punkte sammelst du in deinem Profil. Zusätzlich zählt jede abgehakte Stelle in der Rangliste für das Veedel, in dem du aufgeräumt hast, oder dein eigenes. Räumst du eine Stelle weg, die du selbst gemeldet hast, gibt es keinen Punkt. Melden zwei andere Konten mit Foto, dass eine Stelle doch nicht sauber ist, wird sie wieder offen und die Punkte dafür werden abgezogen. Dieselbe meldende Person bringt dir nur beim ersten Mal Punkte. Bei Team-Routen werden die Punkte unter allen Teilnehmenden mit Konto geteilt. Eine öffentliche Rangliste für Personen gibt es nicht.",
+    a4: "Für jede Stelle, die du mit Foto abhakst.",
+    a4i: ["Mit Meldefoto reicht dein Nachher-Foto.",
+      "Keine Punkte ohne Foto, für eigene Meldungen und ab dem 2. Mal für dieselbe meldende Person.",
+      "Team-Route: Punkte werden geteilt.",
+      "Wird eine Stelle wieder offen, werden die Punkte abgezogen.",
+      "Rangliste nur für Veedel, nie für Personen."],
     q5: "Was bedeuten die Punkte auf der Karte?",
-    a5: "Rot: Hier liegt Müll. Grau: Jemand hat ohne Konto weggeräumt, das muss noch kontrolliert werden. Orange mit „D“: Gesammelte Säcke warten auf Abholung. Grün: sauber, der Punkt bleibt eine Woche. Rot-gelb gestreift: Gefahr, z. B. Scherben. Mit Totenkopf: Lebensgefahr, z. B. Giftköder. Ein Kamera-Symbol zeigt, dass ein Foto dabei ist.",
     q6: "Was mache ich bei Scherben, Spritzen oder Giftködern?",
-    a6: "Spritzen und Giftköder nicht anfassen. Melde die Stelle als Gefahr. Danach zeigt dir die Seite, wo du sie zusätzlich bei der Stadt oder der Polizei melden kannst. Bei akuter Gefahr: 110.",
+    a6: "Nicht anfassen. Als Gefahr melden.",
+    a6i: "Bei akuter Gefahr: 110. Nach dem Melden zeigt dir die Seite, wo du die Stelle zusätzlich melden kannst.",
     q7: "Wohin mit dem gesammelten Müll?",
-    a7: "Kleine Mengen in einen öffentlichen Mülleimer oder deine eigene Restmülltonne. Größere Mengen gut verknotet als Depot an einer Stelle sammeln. Sperrmüll und Gefährliches nicht anfassen, sondern melden.",
+    a7: "Kleine Mengen in einen öffentlichen Mülleimer oder deine Restmülltonne, größere als Depot.", a7i: "Säcke gut verknoten und an einer Stelle sammeln. Sperrmüll und Gefährliches nicht anfassen, sondern melden.",
     q8: "Was ist eine Team-Route?",
-    a8: "Ihr sammelt zu mehreren eine Strecke ab. Eine Person plant die Route, teilt den Link und hakt die Stellen mit Fotos ab. Am Ende werden die Punkte unter allen mit Konto aufgeteilt.",
-    q9: "Warum habe ich keinen Punkt bekommen?",
-    a9: "Punkte gibt es nur mit Foto. Keine Punkte gibt es für eigene Meldungen und, nach dem ersten Mal, für Stellen derselben meldenden Person. Bei Team-Routen wird geteilt.",
+    a8: "Ihr räumt zu mehreren eine Strecke auf und teilt euch die Punkte.", a8i: "Eine Person plant die Route, teilt den Link und hakt die Stellen mit Fotos ab. Geteilt wird unter allen mit Konto.",
     q10: "Eine Meldung stimmt nicht. Was tun?",
-    a10: "Liegt dort nichts, tipp mit Konto auf „Nichts da / Fake“. Bei Meldungen mit Foto braucht es dafür ein zweites Konto. Ist eine grüne Stelle doch nicht sauber, tipp auf „Hier ist nicht sauber“ und mach ein Foto.",
+    a10: "Liegt dort nichts: „Nichts da / Fake“. Ist eine grüne Stelle nicht sauber: „Hier ist nicht sauber“.", a10i: "Beides geht nur mit Konto. Bei Meldungen mit Foto braucht es ein zweites Konto. Für „Hier ist nicht sauber“ machst du ein Foto.",
     q11: "Worauf muss ich beim Sammeln achten?",
-    a11: "Trag Handschuhe. Spritzen, Scherben, Chemikalien und Giftköder nicht anfassen, sondern als Gefahr melden. Bleib auf Gehweg und Grünflächen und achte auf den Verkehr. Kinder sammeln nur mit Begleitung. Füll Säcke nur so, dass du sie gut tragen kannst, und wasch dir danach die Hände. Du sammelst auf eigene Verantwortung.",
+    a11: "Trag Handschuhe. Spritzen, Scherben, Chemikalien und Giftköder nicht anfassen, sondern als Gefahr melden. Du sammelst auf eigene Verantwortung.",
+    a11i: "Bleib auf Gehweg und Grünflächen und achte auf den Verkehr. Kinder sammeln nur mit Begleitung. Füll Säcke nur so, dass du sie gut tragen kannst, und wasch dir danach die Hände.",
     askL: "Deine Frage ist nicht dabei?", askP: "Schreib uns über das Kontaktformular.", askBtn: "Zum Kontakt",
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf - Zesamme för subbere Veedel!",
     about1: "Clean Veedel ist eine ehrenamtliche Initiative aus Köln, kostenlos und nicht kommerziell.",
@@ -1510,23 +1612,38 @@ const T = {
     aMailBad: "Bitte gib eine gültige E-Mail-Adresse ein.",
     aOtherAcc: "Achtung: Gerade bist du als {mail} angemeldet. Nach dem Speichern bist du mit dem Konto aus dem Link angemeldet.",
     descL: "Beschreibung (freiwillig, bitte keine Namen)",
-    govQ: "Auch bei der Behörde melden?",
-    govIntro: "Clean Veedel schickt nichts an Behörden. Wenn du willst, melde die Stelle zusätzlich selbst:",
-    govPolT: "Giftköder / Lebensgefahr: Polizei",
-    govPolP: "Akute Gefahr: 110. Sonst Polizei Köln, dort Anzeige erstatten (empfiehlt die Stadt Köln bei Giftködern).",
-    govPolTel: "Polizei Köln 0221 229-0",
-    govOrdT: "Akute Gefahr im öffentlichen Raum: Ordnungsamt",
-    govOrdP: "Einsatzleitzentrale des Ordnungsdienstes. Im Notfall 110 oder Feuerwehr 112.",
-    govOrdTel: "Ordnungsamt 0221 221-32000",
-    govSagT: "Wilder Müll / Scherben: „Sag's uns“ der Stadt Köln",
-    govSagP: "Kategorie „Wilder Müll“ (in Grünanlagen: „Kölner Grün“). Die Stadt bittet um Straße mit Hausnummer.",
-    govSagLink: "Zu „Sag's uns“ (neues Fenster)",
-    govPlace: "Ort der Meldung:", govCopy: "Ort kopieren", govCopied: "Ort kopiert.",
-    govCopyErr: "Kopieren ging nicht. Bitte den Text markieren und kopieren."
+    govQ: "Auch hier melden?",
+    gDeadly: "Giftköder: Polizei", gDanger: "Gefahr: Ordnungsamt", gGlass: "Scherben: Nicht anfassen.",
+    gBulky: "Die AWB holt wilden Sperrmüll ab.", gTrash: "Viel Müll?", gTrashA: "Auch bei Sag's uns melden",
+    acute110: "110 (akut)", acute112: "akut 112",
+    govNote: "Clean Veedel schickt nichts weiter.", govAll: "Alle Nummern: Hilfe & Nummern", govNo: "Nein danke",
+    govCopy: "Ort kopieren", govCopied: "Ort kopiert.",
+    govCopyErr: "Kopieren ging nicht. Bitte den Text markieren und kopieren.",
+    // Hilfe & Nummern (Simon, 16.12.2026)
+    hTrashT: "Müll", hDangerT: "Gefahr", hSosT: "Notruf",
+    hWild: "Wilder Müll", hWildI: "Kategorie „Wilder Müll“. Oder per AWB-App bzw. wildermuell@awbkoeln.de.", actSags: "Sag's uns",
+    hBulky: "Sperrmüll abholen lassen", hBulkyI: "Bis 3 m³ kostenlos, Termin online, ca. 3 Wochen Vorlauf.", actBulky: "Termin",
+    hSelf: "Selbst wegbringen", hSelfI: "Ossendorf und Gremberghoven. Haushaltsübliche Mengen kostenlos.", actSelf: "Wertstoff-Center",
+    hMat: "Material holen", hMatI: "Säcke kostenlos von der AWB, auch ohne eigene Aktion. Handschuhe, wenn vorrätig.", actMat: "Bestellen",
+    hAction: "Aktion mit Material", hActionI: "Die AWB stellt Säcke (Handschuhe, wenn vorrätig) und holt den Müll ab.", actAction: "Anmelden",
+    hPick: "Säcke abholen lassen", hPickI: "Schreib der AWB an putzmunter@awbkoeln.de, wo die Säcke stehen. Sie holt sie ab.", actPick: "Mail",
+    hAwb: "AWB allgemein",
+    hGlass: "Scherben, Spritzen", hGlassA: "Nicht anfassen · als Gefahr melden",
+    hBait: "Giftköder", hBaitI: "Nicht anfassen. Akut: 110.",
+    hUxo: "Blindgänger, Munition", hUxoI: "Nicht berühren, Abstand halten. Nicht erreichbar: Polizei 0221 229-0.",
+    hFire: "Feuerwehr, Rettungsdienst", hFireI: "Auch bei Öl oder Chemikalien im Gewässer.",
+    hPolice: "Polizei", hPoison: "Vergiftung bei Kindern", hNoSos: "Clean Veedel ersetzt keinen Notruf.",
+    newTab: "öffnet in neuem Tab",
+    callQ: "{n} anrufen?", callYes: "Anrufen",
+    whoAwb: "Abfallwirtschaftsbetriebe Köln (AWB), Kundenberatung.", whoPol: "Polizei Köln, keine Notrufnummer.",
+    whoOrd: "Ordnungsamt Köln, Einsatzleitzentrale.", who112: "Notruf: Feuerwehr und Rettungsdienst.",
+    who110: "Notruf: Polizei.", whoGiz: "Giftnotruf Berlin, rund um die Uhr.",
+    sosQ: "Akute Gefahr?", sosCall: "Notruf 112", sosGo: "Weiter melden",
+    dangerWhere: "Zoom rein und tipp auf die Stelle der Gefahr."
   },
   en: {
     beta: "Test version",
-    nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nAbout: "About us", nContact: "Contact",
+    nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nHelp: "Help & numbers", nAbout: "About us", nContact: "Contact",
     login: "Sign in", profile: "Profile", footSlogan: "Together for clean Veedel.",
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
@@ -1555,9 +1672,9 @@ const T = {
     a2hsIos: "(Safari): tap the Share icon (square with arrow, possibly behind “•••”), scroll down, “Add to Home Screen”, then “Add”.",
     welLangA: "DE – Seite auf Deutsch umstellen",
     depotBoxT: "Setting up depots properly",
-    depotBoxP: "Tie bags tightly and collect them in one clearly visible place, keeping paths and driveways clear. No bulky waste, nothing hazardous. Put the pin exactly where the bags are.",
-    matP: "Planning a bigger clean-up? Register it with Kölle putzmunter. The city's waste service AWB provides bags and gloves free of charge and collects the litter.",
-    matLink: "Order supplies from Kölle putzmunter (German)",
+    depotL1: "Tie bags", depotL2: "keep paths clear", depotL3: "no bulky waste, nothing hazardous",
+    matP: "Free bags from the AWB, even without a clean-up event.",
+    matLink: "Order supplies (German)", matReg: "Register a bigger clean-up (German)",
     evBtn: "Show clean-up event", noTouch: "Do not touch.",
     depotMore: "Learn more", depotWhat: "What is a depot?",
     a2tipsT: "How to set up a depot properly:",
@@ -1572,7 +1689,7 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and check off the spot once it is clean again.",
     fTrash: "Litter",
-    lOpen: "open", lDanger: "hazard", lDeadly: "danger to life", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
+    lOpen: "open", lDanger: "hazard", lDeadly: "danger to life", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", lgMarkedS: "marked", lgPhotoS: "with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
@@ -1659,7 +1776,7 @@ const T = {
     s3t: "Check off", s3: "With an account you check off with a before-and-after photo and collect points. The spot turns green.",
     osmCrop: "© OpenStreetMap contributors",
     rankTitle: "Which Veedel cleans up the most?",
-    rankLead: "Checked-off spots in the last 30 days. Your points always stay in your profile. Each checked-off spot also counts for one Veedel: the one where you cleaned up, or your home Veedel. You choose when checking off.",
+    rankLead: "Checked-off spots in the last 30 days, per Veedel.", rankLeadi: "Your points stay in your profile. Each checked-off spot also counts for one Veedel: the one where you cleaned up, or your home Veedel. You choose when checking off.",
     rankEmpty: "No checked-off spots in the last 30 days yet. Your Veedel can be the first!",
     corners: "spots", corner: "spot", activeN: "active",
     rankAll: "Show all Veedel", rankLess: "Show top 3 only",
@@ -1667,27 +1784,32 @@ const T = {
     honorP: "There is no ranking of people. Once or twice a year we introduce the three most engaged members and give them a small thank you. Only people who agree to this in their profile are named.",
     faqTitle: "Questions and answers",
     q1: "Do I need an account?",
-    a1: "Reporting works without an account. If you clean up without an account, the spot is marked grey until someone with an account checks it. With an account you can add photos, check off spots and collect points.",
+    a1: "Not for reporting. For checking off with a photo and for points, yes.", a1i: "If you clean up without an account, the spot is marked grey until someone with an account checks it. With an account you can also add photos.",
     q2: "Why are there sometimes rubbish bags by the road?",
-    a2: "Those are depots: bags of collected litter waiting to be picked up. Full bags are much easier to collect than litter scattered in bushes and along the roadside. A depot stays on the map until it has been picked up; any account can mark it as picked up. We have asked the AWB (Cologne's waste company) to pick up depots specifically.",
+    a2: "Those are depots: collected bags waiting to be picked up.",
+    a2more: "Full bags are much easier to collect than litter scattered in bushes and along the roadside. A depot stays on the map until it has been picked up; any account can mark it as picked up. We have asked the AWB (Cologne's waste company) to pick up depots specifically.",
     q3: "What happens if I tap “cleaned up” without an account?",
-    a3: "The spot is marked grey. Someone with an account checks it on site and checks it off. The person who checks gets the points. Unchecked, the spot is open again after 72 hours.",
+    a3: "The spot turns grey. Someone with an account checks it on site.", a3i: "Whoever checks it gets the points. Unchecked, the spot is open again after 72 hours.",
     q4: "What do I get points for?",
-    a4: "For checked-off spots with a before-and-after photo. If the spot was reported with a photo, your after photo is enough. Checking off without photos gives no points. Your points are collected in your profile. Each checked-off spot also counts in the ranking for the Veedel where you cleaned up, or for your own. Cleaning up a spot you reported yourself gives no points. If two other accounts report with a photo that a spot is not clean after all, it becomes open again and the points for it are removed. The same reporter only gets you points the first time. On team routes the points are shared among all participants with an account. There is no public ranking of people.",
+    a4: "For every spot you check off with a photo.",
+    a4i: ["If the report has a photo, your after photo is enough.",
+      "No points without a photo, for your own reports, or from the 2nd time on for the same reporter.",
+      "Team route: points are shared.",
+      "If a spot becomes open again, the points are removed.",
+      "Ranking only for Veedel, never for people."],
     q5: "What do the dots on the map mean?",
-    a5: "Red: there is litter here. Grey: someone cleaned up without an account; this still needs to be checked. Orange with “D”: collected bags waiting to be picked up. Green: clean, the dot stays for a week. Red-yellow stripes: danger, e.g. broken glass. With a skull: danger to life, e.g. poison bait. A camera icon shows that a photo is included.",
     q6: "What do I do about broken glass, syringes or poison bait?",
-    a6: "Don't touch syringes or poison bait. Report the spot as a hazard. The site then shows you where you can also report it to the city or the police. In acute danger: call 110.",
+    a6: "Don't touch it. Report it as a hazard.",
+    a6i: "In acute danger: 110. After reporting, the site shows you where else you can report the spot.",
     q7: "Where do I put the collected litter?",
-    a7: "Small amounts go in a public litter bin or your own residual waste bin. Collect larger amounts, tied up well, as a depot in one place. Don't touch bulky waste or anything hazardous; report it instead.",
+    a7: "Small amounts in a public litter bin or your residual waste bin, larger amounts as a depot.", a7i: "Tie bags well and collect them in one place. Don't touch bulky waste or anything hazardous; report it instead.",
     q8: "What is a team route?",
-    a8: "Several of you clean up a route together. One person plans the route, shares the link and checks off the spots with photos. At the end the points are shared among everyone with an account.",
-    q9: "Why didn't I get a point?",
-    a9: "Points only come with a photo. There are no points for your own reports or, after the first time, for spots from the same reporter. On team routes points are shared.",
+    a8: "Several of you clean up a route together and share the points.", a8i: "One person plans the route, shares the link and checks off the spots with photos. Points are shared among everyone with an account.",
     q10: "A report is wrong. What can I do?",
-    a10: "If there is nothing there, tap “Nothing there / fake” (account needed). For reports with a photo, a second account is needed. If a green spot isn't clean after all, tap “Not clean here” and take a photo.",
+    a10: "Nothing there: “Nothing there / fake”. A green spot isn't clean: “Not clean here”.", a10i: "Both need an account. For reports with a photo, a second account is needed. For “Not clean here” you take a photo.",
     q11: "What should I watch out for when collecting litter?",
-    a11: "Wear gloves. Don't touch syringes, broken glass, chemicals or poison bait; report them as a hazard instead. Stay on pavements and green spaces and watch out for traffic. Children only collect when accompanied by an adult. Only fill bags so they are easy to carry, and wash your hands afterwards. You collect at your own risk.",
+    a11: "Wear gloves. Don't touch syringes, broken glass, chemicals or poison bait; report them as a hazard. You collect at your own risk.",
+    a11i: "Stay on pavements and green spaces and watch out for traffic. Children only collect when accompanied by an adult. Only fill bags so they are easy to carry, and wash your hands afterwards.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself - together for clean Veedel!",
     about1: "Clean Veedel is a volunteer initiative from Cologne, free and non-commercial.",
@@ -1721,19 +1843,33 @@ const T = {
     aMailBad: "Please enter a valid e-mail address.",
     aOtherAcc: "Note: you are currently signed in as {mail}. After saving, you will be signed in with the account from the link.",
     descL: "Description (optional, please no names)",
-    govQ: "Report to the authorities as well?",
-    govIntro: "Clean Veedel does not send anything to authorities. If you like, report the spot yourself as well:",
-    govPolT: "Poison bait / danger to life: police",
-    govPolP: "Acute danger: 110. Otherwise Cologne police, and file a report there (the City of Cologne recommends this for poison bait).",
-    govPolTel: "Cologne police 0221 229-0",
-    govOrdT: "Acute danger in public space: public order office",
-    govOrdP: "Control centre of the municipal order service. In an emergency 110 or fire brigade 112.",
-    govOrdTel: "Public order office 0221 221-32000",
-    govSagT: "Illegal dumping / broken glass: the city's “Sag's uns” portal",
-    govSagP: "Category “Wilder Müll” (in parks: “Kölner Grün”). The city asks for the street and house number. The portal is in German.",
-    govSagLink: "Open “Sag's uns” (new window)",
-    govPlace: "Location of the report:", govCopy: "Copy location", govCopied: "Location copied.",
-    govCopyErr: "Copying did not work. Please select the text and copy it."
+    govQ: "Report it here too?",
+    gDeadly: "Poison bait: police", gDanger: "Hazard: public order office", gGlass: "Broken glass: don't touch.",
+    gBulky: "The AWB collects dumped bulky waste.", gTrash: "Lots of litter?", gTrashA: "Report it on Sag's uns too",
+    acute110: "110 (acute)", acute112: "acute 112",
+    govNote: "Clean Veedel doesn't pass anything on.", govAll: "All numbers: Help & numbers", govNo: "No thanks",
+    govCopy: "Copy location", govCopied: "Location copied.",
+    govCopyErr: "Copying did not work. Please select the text and copy it.",
+    hTrashT: "Litter", hDangerT: "Hazard", hSosT: "Emergency",
+    hWild: "Dumped litter", hWildI: "Category “Wilder Müll” (portal in German). Or via the AWB app or wildermuell@awbkoeln.de.", actSags: "Sag's uns",
+    hBulky: "Bulky waste pick-up", hBulkyI: "Up to 3 m³ free, book online, about 3 weeks ahead.", actBulky: "Book",
+    hSelf: "Take it yourself", hSelfI: "Ossendorf and Gremberghoven. Household amounts free.", actSelf: "Recycling centre",
+    hMat: "Get supplies", hMatI: "Free bags from the AWB, even without your own clean-up. Gloves when in stock.", actMat: "Order",
+    hAction: "Clean-up with supplies", hActionI: "The AWB provides bags (gloves when in stock) and collects the litter.", actAction: "Register",
+    hPick: "Have bags collected", hPickI: "Email the AWB at putzmunter@awbkoeln.de saying where the bags are. They collect them.", actPick: "Email",
+    hAwb: "AWB general",
+    hGlass: "Broken glass, syringes", hGlassA: "Don't touch · report as hazard",
+    hBait: "Poison bait", hBaitI: "Don't touch. Acute: 110.",
+    hUxo: "Unexploded bombs, ammunition", hUxoI: "Don't touch, keep your distance. No answer: police 0221 229-0.",
+    hFire: "Fire brigade, ambulance", hFireI: "Also for oil or chemicals in water.",
+    hPolice: "Police", hPoison: "Poisoning in children", hNoSos: "Clean Veedel is no substitute for emergency services.",
+    newTab: "opens in a new tab",
+    callQ: "Call {n}?", callYes: "Call",
+    whoAwb: "Cologne waste management (AWB), customer service.", whoPol: "Cologne police, not the emergency number.",
+    whoOrd: "Cologne public order office, control centre.", who112: "Emergency: fire brigade and ambulance.",
+    who110: "Emergency: police.", whoGiz: "Poison emergency line Berlin, 24/7.",
+    sosQ: "Acute danger?", sosCall: "Emergency 112", sosGo: "Continue report",
+    dangerWhere: "Zoom in and tap the spot of the hazard."
   }
 };
 let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
@@ -1767,7 +1903,7 @@ function setMenu(open) {
 }
 $("burger").addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menuOpen); });
 document.addEventListener("click", (e) => { if (menuOpen && !$("nav").contains(e.target)) setMenu(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closePanel(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("callDlg").open) { setMenu(false); closePanel(); } });
 $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 // ---------- Karte ----------
@@ -2013,13 +2149,16 @@ $("welGo").addEventListener("click", () => { closeWelcome(false); startDemo(); }
 $("welSkip").addEventListener("click", () => closeWelcome());
 // „i“ klappt einen Satz Zusatzinfo auf und zu
 // In der Willkommens-Box ist immer nur eines offen: alle drei zusammen passen am Handy nicht ohne Scrollen.
-document.querySelectorAll(".ibtn").forEach((b) => b.addEventListener("click", () => {
-  const open = b.getAttribute("aria-expanded") !== "true";
-  if (open && b.closest("#welBox")) $("welBox").querySelectorAll('.ibtn[aria-expanded="true"]').forEach((o) => {
-    o.setAttribute("aria-expanded", "false"); $(o.getAttribute("aria-controls")).hidden = true; });
-  b.setAttribute("aria-expanded", String(open));
-  $(b.getAttribute("aria-controls")).hidden = !open;
-}));
+function wireIbtn(b) {
+  b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    if (open && b.closest("#welBox")) $("welBox").querySelectorAll('.ibtn[aria-expanded="true"]').forEach((o) => {
+      o.setAttribute("aria-expanded", "false"); $(o.getAttribute("aria-controls")).hidden = true; });
+    b.setAttribute("aria-expanded", String(open));
+    $(b.getAttribute("aria-controls")).hidden = !open;
+  });
+}
+document.querySelectorAll(".ibtn[aria-controls]").forEach(wireIbtn);
 
 // ---------- Demo-Ablauf (Usability-Test 14.12.2026, B2; echte Fenster: Simon, 15.12.2026) ----------
 // Vorschau mit den echten Fenstern „Müll melden“ und Abhaken, Knöpfe nacheinander hervorgehoben.
@@ -2324,8 +2463,8 @@ faqItems.forEach((d) => d.addEventListener("toggle", () => {
 // Jedes Overlay hat seine Adresse (#rangliste usw.): Links von außen öffnen es, die Zurück-Taste schließt es.
 // Wechsel zwischen zwei Overlays ersetzt den Eintrag im Verlauf, damit „Zurück“ immer auf die Karte führt.
 // #team=… (Team-Routen) bleibt unberührt.
-const PAGES = { sogehts: "dlg-sogehts", rangliste: "dlg-rangliste", fragen: "faqDlg", ueber: "dlg-ueber", kontakt: "dlg-kontakt" };
-const PAGE_FOCUS = { sogehts: "howHead", rangliste: "rankHead", fragen: "faqT", ueber: "aboutHead", kontakt: "contactHead" };
+const PAGES = { sogehts: "dlg-sogehts", rangliste: "dlg-rangliste", fragen: "faqDlg", hilfe: "dlg-hilfe", ueber: "dlg-ueber", kontakt: "dlg-kontakt" };
+const PAGE_FOCUS = { sogehts: "howHead", rangliste: "rankHead", fragen: "faqT", hilfe: "helpHead", ueber: "aboutHead", kontakt: "contactHead" };
 const pageOf = (h) => (h && h[0] === "#" && PAGES[h.slice(1)] ? h.slice(1) : null);
 function closePages() {
   for (const id of Object.values(PAGES)) if ($(id).open) $(id).close();
@@ -2372,6 +2511,120 @@ if (pageOf(location.hash)) {
   openPage(first);
 }
 $("depotMore").addEventListener("click", openDepotFaq);
+$("depotHelp").addEventListener("click", () => { $("depotBox").hidden = true; openHelp(); });
+
+// ---------- Anrufen nur nach Rückfrage (Simon, 16.12.2026) ----------
+// Auf der ganzen Seite gibt es keinen direkten tel:-Link: Jede Nummer ist ein Knopf, der erst fragt
+// („… anrufen?“, kurz wer das ist). Erst „Anrufen“ ist der tel:-Link. Fokus startet auf „Abbrechen“.
+// Nummern: Ordnungsamt geprüft 16.12.2026 (stadt-koeln.de, Produkt 20153), Polizei Köln am 13.12.2026
+// (stadt-koeln.de, Artikel 73279), AWB-Kundenberatung 16.12.2026 (awbkoeln.de/kontakt und Impressum),
+// Giftnotruf Berlin 16.12.2026 (giftnotruf.charite.de).
+const PHONES = {
+  awb: { tel: "+492219222224", show: "0221 922 22 24", who: "whoAwb" },
+  pol: { tel: "+492212290", show: "0221 229-0", who: "whoPol" },
+  ord: { tel: "+4922122132000", show: "0221 221-32000", who: "whoOrd" },
+  n112: { tel: "112", show: "112", who: "who112" },
+  n110: { tel: "110", show: "110", who: "who110" },
+  giz: { tel: "+493019240", show: "030 19240", who: "whoGiz" },
+};
+let callReturn = null;
+function askCall(key) {
+  const ph = PHONES[key];
+  callReturn = document.activeElement;
+  $("callT").textContent = t("callQ").replace("{n}", ph.show);
+  $("callWho").textContent = t(ph.who);
+  $("callYes").href = "tel:" + ph.tel;
+  $("callDlg").showModal();
+  $("callNo").focus();
+}
+$("callNo").addEventListener("click", () => $("callDlg").close());
+$("callYes").addEventListener("click", () => setTimeout(() => $("callDlg").close(), 0));   // tel: startet, dann zu
+$("callDlg").addEventListener("close", () => {
+  if (callReturn && document.contains(callReturn)) callReturn.focus({ preventScroll: true });
+  callReturn = null;
+});
+const mkEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+function callBtn(key, label) {
+  const b = mkEl("button", "hact", label || PHONES[key].show);
+  b.type = "button";
+  b.setAttribute("aria-haspopup", "dialog");
+  b.addEventListener("click", () => askCall(key));
+  return b;
+}
+const EXT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>';
+function extLink(href, label) {
+  const a = mkEl("a", "hact", label);
+  a.href = href; a.target = "_blank"; a.rel = "noopener";
+  a.insertAdjacentHTML("beforeend", EXT_SVG);
+  a.append(mkEl("span", "sr-only", " (" + t("newTab") + ")"));
+  return a;
+}
+// Zeile: Name links, Aktion(en) rechts, optional „i“ (gleiches „i“ wie in der Willkommens-Box)
+function hRow(name, acts, info, infoId) {
+  const li = mkEl("li", "hrow"), n = mkEl("span", "hn", name), a = mkEl("span", "ha");
+  a.append(...acts);
+  li.append(n, a);
+  if (info) {
+    const w = mkEl("span", "winfo", info); w.id = infoId; w.hidden = true;
+    const b = mkEl("button", "ibtn", "i"); b.type = "button";
+    b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", infoId); b.setAttribute("aria-label", t("moreInfo"));
+    wireIbtn(b);
+    n.append(b); li.append(w);
+  }
+  return li;
+}
+
+// ---------- Hilfe & Nummern (Simon, 16.12.2026) ----------
+// Drei Blöcke in fester Reihenfolge, Kopflinie grau, orange, rot. Kein Fließtext, Erklärungen nur hinter dem „i“.
+// Links geprüft 16.12.2026 (alle HTTP 200, Seitentitel passen).
+const SAGS_URL = "https://sags-uns.stadt-koeln.de/report";
+const HELP = [
+  { t: "hTrashT", c: "var(--gray)", rows: [
+    { n: "hWild", url: SAGS_URL, a: "actSags", i: "hWildI" },
+    { n: "hBulky", url: "https://www.awbkoeln.de/sperrmuell", a: "actBulky", i: "hBulkyI" },
+    { n: "hSelf", url: "https://www.awbkoeln.de/wertstoff-center", a: "actSelf", i: "hSelfI" },
+    { n: "hMat", url: MAT_URL, a: "actMat", i: "hMatI" },
+    { n: "hAction", url: REG_URL, a: "actAction", i: "hActionI" },
+    { n: "hPick", mail: AWB_PICKUP_MAIL, a: "actPick", i: "hPickI" },
+    { n: "hAwb", call: "awb" } ] },
+  { t: "hDangerT", c: "var(--depot)", rows: [
+    { n: "hGlass", report: true, a: "hGlassA" },
+    { n: "hBait", call: "pol", i: "hBaitI" },
+    { n: "hUxo", call: "ord", i: "hUxoI" } ] },
+  { t: "hSosT", c: "var(--red)", foot: "hNoSos", rows: [
+    { n: "hFire", call: "n112", i: "hFireI" },
+    { n: "hPolice", call: "n110" },
+    { n: "hPoison", call: "giz" } ] },
+];
+function renderHelp() {
+  $("helpBody").replaceChildren(...HELP.map((blk) => {
+    const sec = mkEl("section", "hblock"), ul = mkEl("ul", "hrows");
+    sec.style.setProperty("--hc", blk.c);
+    ul.append(...blk.rows.map((r) => {
+      let act;
+      if (r.url) act = extLink(r.url, t(r.a));
+      else if (r.call) act = callBtn(r.call);
+      else if (r.mail) { act = mkEl("a", "hact", t(r.a)); act.href = "mailto:" + r.mail; }
+      else { act = mkEl("button", "hact txt", t(r.a)); act.type = "button"; act.addEventListener("click", startDangerReport); }
+      return hRow(t(r.n), [act], r.i && t(r.i), "hi-" + r.n);
+    }));
+    sec.append(mkEl("h3", "", t(blk.t)), ul);
+    if (blk.foot) sec.append(mkEl("p", "hfoot", t(blk.foot)));
+    return sec;
+  }));
+}
+function openHelp() {
+  if (isMobile()) closePanel();
+  openPage("hilfe");
+}
+// „Scherben, Spritzen: als Gefahr melden“: Overlay zu, die nächste Meldung startet mit „Gefahr“ (und dem Hinweis 112)
+let presetDanger = false;
+function startDangerReport() {
+  presetDanger = true;
+  $("dlg-hilfe").close();
+  closePanel();
+  toast(t("dangerWhere"));
+}
 document.querySelectorAll("[data-depot-faq]").forEach((b) => b.addEventListener("click", openDepotFaq));
 function renderTips() {
   document.querySelectorAll("[data-tips]").forEach((ul) => {
@@ -2714,6 +2967,7 @@ function resetNewForm() {
   $("p-new").reset();          // Text und Datei-Felder; der reset-Handler leert das Foto
   newCats.clear();
   renderNewChips();
+  sosSeen = false; hideSos();
   dupId = null;
   $("dupBtn").hidden = true;
   setMsg("msg", "");
@@ -2725,7 +2979,33 @@ function openNew(ll) {
   resetNewForm();
   showPanel("p-new");
   if (!CV.user) renderTurnstile("report", "#ts");
+  if (presetDanger) { presetDanger = false; newCats.add("gefahr"); renderNewChips(); showSos(); }
   focusOn(ll);
+}
+
+// Gefahr melden (Simon, 16.12.2026): Wer „Gefahr“ oder „Giftköder / Lebensgefahr“ wählt, sieht zuerst nur den roten
+// Hinweis „Akute Gefahr? Notruf 112“ (mit Rückfrage) und „Weiter melden“, erst dann wieder das Formular.
+// Einmal pro Formular; Scherben lösen ihn nicht aus (keine akute Gefahr).
+const SOS_CATS = ["gefahr", "lebensgefahr"];
+let sosSeen = false;
+function showSos() {
+  if (sosSeen) return;
+  sosSeen = true;
+  const call = mkEl("button", "btn red", t("sosCall")); call.type = "button";
+  call.setAttribute("aria-haspopup", "dialog");
+  call.addEventListener("click", () => askCall("n112"));
+  const go = mkEl("button", "btn line", t("sosGo")); go.type = "button";
+  go.addEventListener("click", hideSos);
+  $("sosRow").replaceChildren(call, go);
+  $("sosBox").hidden = false;
+  $("p-new").classList.add("sos-on");
+  go.focus({ preventScroll: true });
+}
+function hideSos() {
+  const was = !$("sosBox").hidden;
+  $("sosBox").hidden = true;
+  $("p-new").classList.remove("sos-on");
+  if (was) { const c = $("p-new").querySelector('.chip[aria-pressed="true"]'); if (c) c.focus({ preventScroll: true }); }
 }
 
 // ---------- Meldung ansehen, abhaken, markieren ----------
@@ -2939,22 +3219,19 @@ function openPin(r) {
   focusOn(L.latLng(r.lat, r.lng));
 }
 
-// ---------- Gefahr: „Auch bei der Behörde melden?“ (Entscheidung 12.12.2026) ----------
-// Nur für die meldende Person: direkt nach dem Melden aufgeklappt, später im Pin-Fenster per Knopf.
-// Nichts wird automatisch an Behörden geschickt. Nummern und Links geprüft am 13.12.2026:
-//   Ordnungsamt/Polizei: https://www.stadt-koeln.de/service/produkte/20153/index.html
-//   Giftköder → Polizei: https://www.stadt-koeln.de/artikel/73279/index.html
-//   „Sag's uns“, Kategorie „Wilder Müll“: https://sags-uns.stadt-koeln.de/kategorien
-// myDanger: eigene offene Gefahr-Meldungen (mit Konto aus der Datenbank, ohne Konto nur die in diesem
-// Seitenaufruf gemeldeten; nichts im Browser gespeichert).
-const myDanger = new Set();
-const isDangerReport = (r) => !!r.danger || (r.categories || [r.category]).some((c) => DANGERS.includes(c));
+// ---------- Nach dem Melden: „Auch hier melden?“ (Simon, 16.12.2026; ersetzt „Auch bei der Behörde melden?“) ----------
+// Für die meldende Person direkt nach dem Melden als kleines Fenster, später im Pin-Fenster per Knopf.
+// Höchstens zwei Zeilen, passend zu den Kategorien, wichtigste zuerst. Nichts wird automatisch an Behörden geschickt.
+// myReports: eigene offene Meldungen. Mit Konto lädt die Datenbank nur die Gefahr-Meldungen (my_danger_reports);
+// alle anderen nur im selben Seitenaufruf (nichts im Browser gespeichert).
+const myReports = new Set();
+const NORMAL_CATS = ["kippen", "plastik", "papier", "flaschen", "glas", "sonstiges", "kleinmuell"];
 async function loadMyDanger() {
   if (!CV.user) return;
-  try { (await CV.rpc("my_danger_reports")).forEach((x) => myDanger.add(typeof x === "string" ? x : x.my_danger_reports)); }
-  catch (e) { /* ohne Migration 17: Kasten nur direkt nach dem Melden */ }
+  try { (await CV.rpc("my_danger_reports")).forEach((x) => myReports.add(typeof x === "string" ? x : x.my_danger_reports)); }
+  catch (e) { /* ohne Migration 17: Kasten nur im selben Seitenaufruf */ }
 }
-window.addEventListener("cv-auth", () => { if (CV.user) loadMyDanger(); else myDanger.clear(); });
+window.addEventListener("cv-auth", () => { if (CV.user) loadMyDanger(); else myReports.clear(); });
 function setGov(open) {
   $("govBody").hidden = !open;
   $("govBtn").setAttribute("aria-expanded", String(open));
@@ -2962,35 +3239,41 @@ function setGov(open) {
 $("govBtn").addEventListener("click", () => setGov($("govBody").hidden));
 function openGovOnly(r) {
   openPin(r);
+  if ($("govBox").hidden) { closePanel(); return; }   // keine passende Zeile: nichts anzeigen
   $("p-pin").classList.add("govonly");
   setGov(true);
 }
-function renderGov(r, open) {
-  const show = canClean(r) && isDangerReport(r) && myDanger.has(r.id);
-  $("govBox").hidden = !show;
-  if (!show) { setGov(false); return; }
+function govRows(r) {
   const cats = r.categories || [r.category];
   const deadly = !!r.deadly || cats.includes("lebensgefahr");
-  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  const tel = (num, label) => { const a = mk("a", "govtel", label); a.href = "tel:" + num; return a; };
-  const sec = (title, text, ...links) => { const d = mk("div"); d.append(mk("h3", "", title), mk("p", "", text)); const ls = links.filter(Boolean); if (ls.length) { const p = mk("p"); p.append(...ls); d.append(p); } return d; };
-  const kids = [mk("p", "", t("govIntro"))];
-  if (deadly) kids.push(sec(t("govPolT"), t("govPolP"), tel("110", "110"), tel("+492212290", t("govPolTel"))));
-  if (deadly || cats.includes("gefahr")) kids.push(sec(t("govOrdT"), t("govOrdP"), tel("+4922122132000", t("govOrdTel")), deadly ? null : tel("110", "110"), tel("112", "112")));
-  if (cats.includes("scherben") || cats.some((c) => !DANGERS.includes(c))) {
-    const a = mk("a", "", t("govSagLink"));
-    a.href = "https://sags-uns.stadt-koeln.de/"; a.target = "_blank"; a.rel = "noopener noreferrer";
-    kids.push(sec(t("govSagT"), t("govSagP"), a));
-  }
+  const has = (c) => cats.includes(c);
+  const rows = [];
+  if (deadly) rows.push(hRow(t("gDeadly"), [callBtn("n110", t("acute110")), callBtn("pol")]));
+  if (has("gefahr")) rows.push(hRow(t("gDanger"), [callBtn("ord"), callBtn("n112", t("acute112"))]));
+  if (has("scherben")) rows.push(hRow(t("gGlass"), [extLink(SAGS_URL, t("actSags"))]));
+  if (has("sperrmuell")) rows.push(hRow(t("gBulky"), [extLink(SAGS_URL, t("actSags"))]));
+  // Normaler Müll nur, wenn noch keine Zeile zu „Sag's uns“ führt
+  if (cats.some((c) => NORMAL_CATS.includes(c)) && !has("scherben") && !has("sperrmuell"))
+    rows.push(hRow(t("gTrash"), [extLink(SAGS_URL, t("gTrashA"))]));
+  return rows.slice(0, 2);
+}
+function renderGov(r, open) {
+  const rows = canClean(r) && myReports.has(r.id) ? govRows(r) : [];
+  $("govBox").hidden = !rows.length;
+  if (!rows.length) { setGov(false); return; }
+  const ul = mkEl("ul", "hrows"); ul.append(...rows);
+  const all = mkEl("button", "linkbtn", t("govAll")); all.type = "button";
+  all.addEventListener("click", openHelp);
   // Ort zum Kopieren: Koordinaten und Veedel (keine Adresssuche, die ginge an einen fremden Dienst)
   const place = r.lat.toFixed(5) + ", " + r.lng.toFixed(5) + (r.stadtteil ? " (" + r.stadtteil + ")" : "");
-  const pl = mk("p"); pl.append(mk("span", "", t("govPlace") + " "), mk("span", "govplace", place));
-  const cp = mk("button", "btn ghost", t("govCopy")); cp.type = "button";
+  const cp = mkEl("button", "linkbtn", t("govCopy")); cp.type = "button";
   cp.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(place); toast(t("govCopied")); } catch (e) { toast(t("govCopyErr")); }
+    try { await navigator.clipboard.writeText(place); toast(t("govCopied") + " " + place); } catch (e) { toast(t("govCopyErr")); }
   });
-  kids.push(pl, cp);
-  $("govBody").replaceChildren(...kids);
+  const no = mkEl("button", "btn line", t("govNo")); no.type = "button";
+  no.addEventListener("click", () => { if ($("p-pin").classList.contains("govonly")) closePanel(); else setGov(false); });
+  const end = mkEl("div", "govend"); end.append(cp, no);
+  $("govBody").replaceChildren(ul, mkEl("p", "govnote", t("govNote")), all, end);
   if (open !== undefined) setGov(open);
 }
 
@@ -3092,7 +3375,7 @@ $("p-new").addEventListener("reset", () => newPhoto.clear());
 // Kategorien als Schnellknöpfe: mehrere gleichzeitig, Zustand über aria-pressed
 const newCats = new Set(), addCats = new Set();
 const pickCats = (set) => ALL_CATS.filter((c) => set.has(c));
-function renderToggles(boxId, values, set) {
+function renderToggles(boxId, values, set, onAdd) {
   $(boxId).replaceChildren(...values.map((v) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "chip" + (DEADLY.includes(v) ? " skull" : DANGERS.includes(v) ? " dz" : "");
@@ -3102,6 +3385,7 @@ function renderToggles(boxId, values, set) {
     b.addEventListener("click", () => {
       if (set.has(v)) set.delete(v); else set.add(v);
       b.setAttribute("aria-pressed", String(set.has(v)));
+      if (onAdd && set.has(v)) onAdd(v);
       if (set === newCats) syncNoTouch();
     });
     return b;
@@ -3109,7 +3393,8 @@ function renderToggles(boxId, values, set) {
 }
 // Gefahr gewählt (Scherben, Gefahr, Lebensgefahr): kurzer Satz „Nicht anfassen.“ (Simon, 16.12.2026)
 function syncNoTouch() { $("noTouch").hidden = !DANGERS.some((d) => newCats.has(d)); }
-function renderNewChips() { renderToggles("cats", CATEGORIES, newCats); renderToggles("dangers", DEADLY, newCats); syncNoTouch(); }
+const sosOnAdd = (v) => { if (SOS_CATS.includes(v)) showSos(); };
+function renderNewChips() { renderToggles("cats", CATEGORIES, newCats, sosOnAdd); renderToggles("dangers", DEADLY, newCats, sosOnAdd); syncNoTouch(); }
 function renderAddChips() { renderToggles("addCats", CATEGORIES, addCats); renderToggles("addDangers", DEADLY, addCats); }
 
 // Doppelte Meldung (unter 10 m, 24 h): „Meldung erweitern“ öffnet die vorhandene Meldung
@@ -3227,13 +3512,12 @@ $("p-new").addEventListener("submit", async (e) => {
     }
     reports.unshift(r);
     resetNewForm();
-    const danger = isDangerReport(r);
-    if (danger) myDanger.add(r.id);
+    myReports.add(r.id);
     draw();
     afterAction(r, t("thanks"));
-    // Gefahr (Entscheidung 12.12.2026, bestätigt 14.12.2026): danach ein kleines Fenster nur mit
-    // „Auch bei der Behörde melden?“, ohne Wegräumen und Abhaken.
-    if (danger) openGovOnly(r);
+    // Danach ein kleines Fenster nur mit „Auch hier melden?“, ohne Wegräumen und Abhaken (Gefahr: 12./14.12.2026,
+    // alle Meldungen: Simon, 16.12.2026).
+    openGovOnly(r);
     loadStats();
   } catch (err) {
     setMsg("msg", t("error"), "err");
@@ -3532,6 +3816,12 @@ function applyLang() {
   renderEvent();
   renderChips("topics", "topic", TOPICS, "t_", true);
   renderTips();
+  renderHelp();
+  document.querySelectorAll("[data-info]").forEach((el) => {
+    const v = t(el.dataset.info);
+    if (Array.isArray(v)) { const ul = mkEl("ul"); ul.append(...v.map((x) => mkEl("li", "", x))); el.replaceChildren(ul); }
+    else el.textContent = v;
+  });
   renderGoal();
   setAuthMode(authMode, true);
   renderAuth();
@@ -3549,6 +3839,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
-<script src="assets/route.js?v=20261216a"></script>
+<script src="assets/route.js?v=20261217a"></script>
 </body>
 </html>

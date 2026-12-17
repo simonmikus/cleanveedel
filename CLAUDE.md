@@ -10,6 +10,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Nur nachweislich Getestetes als erledigt melden. Sagen, was getestet ist und was nicht.
 * Sicherheitsregeln (RLS, Edge Functions, Punkte) und Impressum/Datenschutz zusätzlich unabhängig prüfen lassen.
 * Kritik klar und kompakt, mit Umsetzungsvorschlag. Keine Beschönigungen.
+* Feste Regel für Texte (Simon, 16.12.2026): Zu viel Text schreckt ab. Sichtbar höchstens ca. 20 Wörter pro
+  Antwort/Hinweis, Rest hinter ein i. Kleine Fenster scrollen nie.
 * Kleine, nachvollziehbare Commits. Vor dem Push zeigen, was sich ändert.
 
 ## Feste Entscheidungen (nicht neu diskutieren ohne neuen Grund)
@@ -107,6 +109,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   wilder Müll: „Sag's uns“ (https://sags-uns.stadt-koeln.de/, Kategorie „Wilder Müll“). Geprüft 13.12.2026 auf
   stadt-koeln.de (Produkt 20153, Artikel 73279) und sags-uns.stadt-koeln.de/kategorien; vor Launch erneut prüfen.
   Ort nur als Koordinaten + Veedel zum Kopieren (keine Adresssuche bei Dritten), nichts wird an Behörden gesendet.
+  Seit 16.12.2026 ersetzt durch den Kasten „Auch hier melden?“ (s. „Hilfe & Nummern“).
 * Willkommens-Box und Texte (Entscheidung Simon, 14.12.2026, Branch `texte-willkommen`): Kompakte Box über der Karte
   (Bauart wie „Depots richtig anlegen“, X 44 × 44 px), Titel, Satz, drei Schritte Melden/Wegräumen/Sehen, Konto-Satz,
   Knöpfe „Los geht's“ (schließt) und „So geht's“ (springt). Daneben Knopf „EN“/„DE“, schaltet die ganze Seite um.
@@ -231,10 +234,13 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   der „So geht's“-Animation (geklont, nicht nachgebaut), hüpft und flattert, bei `prefers-reduced-motion` still.
   Kein Logo von Kölle putzmunter. Bekannt: Am Handy (360 × 640) deckt die offene Box den Standort-Knopf ab (ca. 70 %
   der Kartenhöhe, Texte nicht gekürzt).
-  Material für eigene Aktionen: Satz „Größere Aktion geplant? …“ mit Link „Material bei Kölle putzmunter bestellen“
-  (https://www.awbkoeln.de/koelle-putzmunter, neuer Tab, `rel="noopener"`, Konstante `MAT_URL`) in der Antwort zu q7
-  „Wohin mit dem gesammelten Müll?“ (eine Frage „Brauche ich Ausrüstung?“ gibt es nicht), unter den Schritten in
-  „So geht's“, beim Planen der Route hinter dem „i“ und im Depot-Kasten.
+  Material (geändert 17.12.2026, Branch `material-awb`): Satz „Säcke gibt's kostenlos bei der AWB, auch ohne Aktion.“
+  mit zwei Links „Material bestellen“ (`MAT_URL` = https://www.awbkoeln.de/putzmunter/material-bestellen, Bestellung
+  ohne eigene Aktion) und „Größere Aktion anmelden“ (`REG_URL` = …/koelle-putzmunter/aktion-anmelden), neuer Tab,
+  `rel="noopener"`; in q7 hinter dem „i“, unter den Schritten in „So geht's“ und beim Planen der Route hinter dem „i“,
+  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeilen „Material holen“ (Bestellen) und „Säcke abholen
+  lassen“ (Mail an `AWB_PICKUP_MAIL` = putzmunter@awbkoeln.de; laut AWB-Seite holt die AWB gesammelten Müll ab, wenn man
+  schreibt, wo er steht; Depot-„i“ führt dorthin). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
   Mehr Luft (Simon, 17.12.2026): Willkommens- und Event-Box mit größerem Zeilenabstand; Kleingedrucktes der Event-Box
   durch eine Linie von den Knöpfen getrennt, 👉 vor dem Link „Kurze Nachricht …“. Willkommens-Box vereinzelt mit Emojis
   (👋 im Titel, 👇 vor den Schritten, sonst keine, damit sie wirken). Dafür darf die Willkommens-Box am Handy höher werden
@@ -242,6 +248,26 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   unten 14 px). Event-Box am Handy ca. 79 % (DE), deckt Standort-, Routen- und Kalender-Knopf ab, solange sie offen ist.
   Sicherheit: neue Frage q11 „Worauf muss ich beim Sammeln achten?“ (nach q6, Text wörtlich von Simon). Im Fenster
   „Müll melden“ steht „Nicht anfassen.“, sobald Scherben, Gefahr oder Giftköder/Lebensgefahr gewählt ist.
+* Hilfe & Nummern, kurze Texte (Entscheidung Simon, 16.12.2026, Branch `hilfe-und-kurze-texte`):
+  Menüpunkt „Hilfe & Nummern“ (EN „Help & numbers“), Overlay `dlg-hilfe` (`#hilfe`, `openPage("hilfe")`), Zeilen aus
+  `HELP` in `index.html`. Drei Blöcke Müll (Kopflinie grau), Gefahr (orange), Notruf (rot); jede Zeile Name links,
+  Aktion rechts, optional „i“, kein Fließtext; darunter klein „Clean Veedel ersetzt keinen Notruf.“ Externe Links neuer
+  Tab, `rel="noopener"`. Sag's uns immer `https://sags-uns.stadt-koeln.de/report`.
+  Jede Telefonnummer der Seite ist ein Knopf mit Rückfrage (`callDlg`: „{Nummer} anrufen?“, wer das ist, Fokus auf
+  „Abbrechen“, erst „Anrufen“ ist der `tel:`-Link); Nummern zentral in `PHONES`. `format-detection telephone=no`,
+  damit iOS Nummern im Text nicht selbst verlinkt.
+  Gefahr melden: Wer „Gefahr“ oder „Giftköder / Lebensgefahr“ wählt, sieht zuerst nur „Akute Gefahr? Notruf 112“ und
+  „Weiter melden“ (einmal pro Formular; Scherben nicht). „Scherben, Spritzen“ im Overlay startet die nächste Meldung
+  mit „Gefahr“.
+  Nach jedem Melden (nicht nur Gefahr) kleines Fenster „Auch hier melden?“ mit höchstens zwei Zeilen je nach
+  Kategorie (Lebensgefahr → Polizei 110/0221 229-0; Gefahr → Ordnungsamt/112; Scherben → „Nicht anfassen.“ + Sag's uns;
+  Sperrmüll → Sag's uns; sonst „Viel Müll?“ + Sag's uns), dazu „Alle Nummern“, „Ort kopieren“, „Nein danke“.
+  Für die meldende Person später per Knopf im Pin-Fenster: mit Konto Gefahr-Meldungen aus der DB
+  (`my_danger_reports`), alle anderen nur im selben Seitenaufruf (kein Browser-Speicher, keine Migration).
+  Depot-Kasten: drei Zeilen „Säcke zuknoten / Wege frei lassen / kein Sperrmüll, nichts Gefährliches“, „i“ öffnet
+  „Hilfe & Nummern“. Fragen: q9 entfällt (in q4), a5 ist die Legende (geklont, kurze Beschriftungen `lgMarkedS`,
+  `lgPhotoS`), lange Teile hinter dem „i“ (`data-info`, Listen als Array).
+  Kopfzeile: enge Stufe 900–1279 px, noch enger 900–1099 px, damit sechs Menüpunkte in eine Zeile passen.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
