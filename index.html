@@ -5,10 +5,10 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clean Veedel – Müll in Köln melden und wegräumen</title>
-<link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-gefuellt-rot-transparent.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-3d-schatten.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="description" content="Mitmach-Karte für Köln: Müll melden, wegräumen und sehen, welches Veedel am meisten aufräumt.">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -469,7 +469,7 @@
   .about > div:first-child { flex: 1 1 480px; }
   .about > div:first-child p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: var(--text); }
   .about .kicker { margin-bottom: 8px; color: var(--red) !important; font-size: 15px !important; }
-  .about > div:first-child p.aboutfoot { margin-top: 28px; font-size: 14px; color: var(--muted); }
+  .about > div:first-child p.aboutfoot { margin-top: 28px; font-size: 14px; color: var(--muted); font-style: italic; }
   .about h2 { margin: 0 0 20px; font-weight: 700; font-size: clamp(32px, 4.5vw, 42px); line-height: 1.1; }
   .goals { flex: 1 1 360px; display: flex; flex-direction: column; gap: 12px; }
   .goals h3 { margin: 0; font-size: 20px; font-family: inherit; }
@@ -684,7 +684,8 @@
   .tabs { display: flex; gap: 6px; }
   .tabs button { flex: 1; height: 40px; border-radius: 20px; border: 2px solid var(--input); background: #fff; font-weight: 600; }
   .tabs button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
-  #aTitle { margin: 0; font-size: 24px; letter-spacing: .01em; }
+  #aTitle { margin: 0; font-size: 24px; letter-spacing: .01em; display: flex; align-items: center; }
+  #aTitle .mark { flex: none; margin-right: 10px; }   /* Wort-Bildmarke wie in der Kopfzeile (Simon, 18.12.2026) */
   #aTitle .w1 { font-weight: 300; color: var(--text); }
   #aTitle .w2 { font-weight: 500; color: var(--red); }
   #aForgot { margin-top: -6px; }
@@ -1371,7 +1372,7 @@
 <dialog id="authDlg" aria-labelledby="aTitle">
   <button type="button" class="xbtn" id="aClose" aria-label="Schließen">×</button>
   <form id="authForm" novalidate>
-    <h2 id="aTitle"><span class="w1">clean</span><span class="w2">veedel</span></h2>
+    <h2 id="aTitle" aria-label="Clean Veedel"><span class="w1">clean</span><span class="w2">veedel</span></h2>
     <div class="tabs" id="aTabs"><button type="button" id="aTabLogin" data-i18n="aLogin"></button><button type="button" id="aTabReg" data-i18n="aRegister"></button></div>
     <label class="field" id="aNameRow"><span data-i18n="aName"></span><input id="aName" name="nickname" maxlength="30" autocomplete="nickname"></label>
     <p class="note" id="aInfo" hidden></p>
@@ -1595,7 +1596,7 @@ const T = {
     about2: "Die Stadtreinigung leistet viel, aber vereinzelten Müll überall in der Stadt kann sie nicht sofort einsammeln. Und wo Müll liegt, kommt schnell neuer dazu: Menschen lassen an vermüllten Orten eher selbst etwas fallen. Saubere Plätze bleiben dagegen länger sauber.",
     about3: "Darum räumen wir selbst auf, denn jede saubere Stelle steckt andere an, mitzumachen.",
     about4: "Weil wir unser Veedel lieben.",
-    aboutFoot: "Der Code ist offen. Wir nutzen keine Cookies.",
+    aboutFoot: "Wir nutzen keine Cookies.",
     goalsT: "Unsere Ziele",
     g1: "200 Aktive drei Monate nach dem Launch", g2: "Weniger Müll in jedem Veedel", g3: "Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft",
     partnerT: "Partner werden", partnerP: "Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln?", partnerL: "Schreibt uns.",
@@ -1825,7 +1826,7 @@ const T = {
     about2: "The city's cleaning services do a lot, but they can't pick up scattered litter all over the city straight away. And where litter lies, more soon follows: people are more likely to drop something in places that are already littered. Clean places, on the other hand, stay clean for longer.",
     about3: "That's why we clean up ourselves, because every clean spot inspires others to join in.",
     about4: "Because we love our Veedel.",
-    aboutFoot: "The code is open. We don't use cookies.",
+    aboutFoot: "We don't use cookies.",
     goalsT: "Our goals",
     g1: "200 active members three months after launch", g2: "Less litter in every Veedel", g3: "Close cooperation with organisations and the waste management services",
     partnerT: "Become a partner", partnerP: "Are you an initiative, association or company from Cologne?", partnerL: "Write to us.",
@@ -2764,6 +2765,8 @@ function renderAuth() {
   if (r) openPin(r);
 }
 
+// Anmelden: Bildmarke aus der Kopfzeile geklont (nicht nachgebaut), davor die Wortmarke
+$("aTitle").prepend(document.querySelector("a.brand .mark").cloneNode(true));
 $("profBtn").addEventListener("click", () => { if (CV.user) location.href = "profil.html"; else openAuth(); });
 $("login").addEventListener("click", (e) => {
   e.stopPropagation();

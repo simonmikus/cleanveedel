@@ -26,7 +26,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Ausnahme Schriften: Montserrat und Inter liegen als Dateien im Repo, nie von Google Fonts laden.
 * Deutsch und Englisch, Smartphone zuerst, keine Cookies, kein localStorage für Tracking, keine Banner.
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
-  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf und Favicon gefüllt rot. Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
+  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf gefüllt rot. Favicon und App-Symbole (`favicon-32.png`, `apple-touch-icon.png`, `icon-192/512.png`, SVG-Favicon) zeigen seit 18.12.2026 das 3D-Logo mit Schatten (Simon), Symbole weiß hinterlegt, Verweise mit `?v=2`; neu erzeugen per Chrome headless aus `cleanveedel-logo-3d-schatten.svg`. Anmeldefenster: Wort-Bildmarke (Bildmarke aus der Kopfzeile geklont). Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
 * Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
   Gefahr rot-gelb gestreift mit „!“ im weißen Kreis, Lebensgefahr (Giftköder, Sturmschäden u. Ä.) zusätzlich mit
   schwarzem Totenkopf (SVG, kein Emoji) (Entscheidung 06.12.2026, ersetzt „gelb mit ⚠“): Vorrang vor „offen“
@@ -166,7 +166,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „i“ bleiben beim Neuzeichnen offen. Kopfzeile: `scroll-padding-top: 0` am Handy entfernt (stammte aus der Zeit, als
   die Kopfzeile beim Zoomen wegklappte); Sprungziele landen jetzt überall unter der Kopfzeile (`--head-h` + 8 px).
   Über uns: Titel „Köln räumt selbst auf - Zesamme för subbere Veedel!“, Absätze about1–about4 wörtlich von Simon,
-  klein am Ende „Der Code ist offen. Wir nutzen keine Cookies.“ (`aboutFoot`); `aboutFree` und das alte „Weil du dein
+  klein und kursiv am Ende „Wir nutzen keine Cookies.“ (`aboutFoot`; „Der Code ist offen.“ entfällt, Simon 18.12.2026); `aboutFree` und das alte „Weil du dein
   Veedel liebst.“ entfallen. Ziel g3: „Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft“.
 * Karte als Hauptseite, Abschnitte als Overlays (Entscheidung Simon, 15.12.2026, Variante A, Branch `karte-overlays`):
   Kein Seitenscrollen mehr. Die Karte füllt Breite und Höhe unter der Kopfzeile (100dvh − `--head-h`), Handy und
