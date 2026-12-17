@@ -1202,7 +1202,7 @@
         <div class="txt"><h3><span>3</span> <b data-i18n="s3t"></b></h3><p data-i18n="s3"></p></div>
       </div>
     </div>
-    <p class="matline howmat"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p>
+    <p class="matline howmat"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a> · <a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p>
   </div>
 </section>
 <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
@@ -1258,7 +1258,7 @@
     <details><summary data-i18n="q11"></summary><p><span data-i18n="a11"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a11i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
       <div class="winfo" id="a11i" data-info="a11i" hidden></div></details>
     <details><summary data-i18n="q7"></summary><p><span data-i18n="a7"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a7i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
-      <div class="winfo" id="a7i" hidden><p data-info="a7i"></p><p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/koelle-putzmunter" target="_blank" rel="noopener" data-i18n="matLink"></a></p></div></details>
+      <div class="winfo" id="a7i" hidden><p data-info="a7i"></p><p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a> · <a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p></div></details>
     <details><summary data-i18n="q8"></summary><p><span data-i18n="a8"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a8i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
       <div class="winfo" id="a8i" data-info="a8i" hidden></div></details>
     <details><summary data-i18n="q10"></summary><p><span data-i18n="a10"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a10i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
@@ -1394,7 +1394,10 @@ const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
 // false: wie vorher (Hinweis „reinzoomen“, Tipp ab ZOOM_REPORT öffnet sofort das Melden, Kasten sichtbar).
 const CLICK_TO_REPORT = true;
 // Material für eigene Aktionen (Simon, 16.12.2026): auch in route.js genutzt; die drei Links im HTML tragen dieselbe Adresse
-const MAT_URL = "https://www.awbkoeln.de/koelle-putzmunter";
+// Material ohne eigene Aktion (Materialbestellung) und Aktion anmelden, geprüft 17.12.2026 (HTTP 200)
+const MAT_URL = "https://www.awbkoeln.de/putzmunter/material-bestellen";
+const REG_URL = "https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden";
+const AWB_PICKUP_MAIL = "putzmunter@awbkoeln.de";
 // Zoom 18: ca. 0,4 m pro Bildschirmpixel. Ein Fingertipp trifft auf wenige Meter genau (Duplikat-Prüfung: 10 m),
 // und am Handy sind noch rund 130 m Straße zu sehen, genug zum Wiedererkennen. 17 wäre doppelt so ungenau.
 const ZOOM_CLICK = 18;
@@ -1434,8 +1437,8 @@ const T = {
     depotBoxT: "Depots richtig anlegen",
     depotL1: "Säcke zuknoten", depotL2: "Wege frei lassen", depotL3: "kein Sperrmüll, nichts Gefährliches",
     depotMore: "Mehr dazu", depotWhat: "Was ist ein Depot?",
-    matP: "Größere Aktion geplant? Meld sie bei Kölle putzmunter an. Die AWB stellt kostenlos Säcke und Handschuhe und holt den Müll ab.",
-    matLink: "Material bei Kölle putzmunter bestellen",
+    matP: "Säcke gibt's kostenlos bei der AWB, auch ohne Aktion.",
+    matLink: "Material bestellen", matReg: "Größere Aktion anmelden",
     evBtn: "Aufräumaktion anzeigen", noTouch: "Nicht anfassen.",
     a2tipsT: "So legst du ein Depot richtig an:",
     depotTips: [
@@ -1615,7 +1618,9 @@ const T = {
     hWild: "Wilder Müll", hWildI: "Kategorie „Wilder Müll“. Oder per AWB-App bzw. wildermuell@awbkoeln.de.", actSags: "Sag's uns",
     hBulky: "Sperrmüll abholen lassen", hBulkyI: "Bis 3 m³ kostenlos, Termin online, ca. 3 Wochen Vorlauf.", actBulky: "Termin",
     hSelf: "Selbst wegbringen", hSelfI: "Ossendorf und Gremberghoven. Haushaltsübliche Mengen kostenlos.", actSelf: "Wertstoff-Center",
-    hAction: "Aktion mit Material", hActionI: "Die AWB stellt Säcke und Handschuhe und holt den Müll ab.", actAction: "Anmelden",
+    hMat: "Material holen", hMatI: "Säcke kostenlos von der AWB, auch ohne eigene Aktion. Handschuhe, wenn vorrätig.", actMat: "Bestellen",
+    hAction: "Aktion mit Material", hActionI: "Die AWB stellt Säcke (Handschuhe, wenn vorrätig) und holt den Müll ab.", actAction: "Anmelden",
+    hPick: "Säcke abholen lassen", hPickI: "Schreib der AWB an putzmunter@awbkoeln.de, wo die Säcke stehen. Sie holt sie ab.", actPick: "Mail",
     hAwb: "AWB allgemein",
     hGlass: "Scherben, Spritzen", hGlassA: "Nicht anfassen · als Gefahr melden",
     hBait: "Giftköder", hBaitI: "Nicht anfassen. Akut: 110.",
@@ -1662,8 +1667,8 @@ const T = {
     welLangA: "DE – Seite auf Deutsch umstellen",
     depotBoxT: "Setting up depots properly",
     depotL1: "Tie bags", depotL2: "keep paths clear", depotL3: "no bulky waste, nothing hazardous",
-    matP: "Planning a bigger clean-up? Register it with Kölle putzmunter. The city's waste service AWB provides bags and gloves free of charge and collects the litter.",
-    matLink: "Order supplies from Kölle putzmunter (German)",
+    matP: "Free bags from the AWB, even without a clean-up event.",
+    matLink: "Order supplies (German)", matReg: "Register a bigger clean-up (German)",
     evBtn: "Show clean-up event", noTouch: "Do not touch.",
     depotMore: "Learn more", depotWhat: "What is a depot?",
     a2tipsT: "How to set up a depot properly:",
@@ -1843,7 +1848,9 @@ const T = {
     hWild: "Dumped litter", hWildI: "Category “Wilder Müll” (portal in German). Or via the AWB app or wildermuell@awbkoeln.de.", actSags: "Sag's uns",
     hBulky: "Bulky waste pick-up", hBulkyI: "Up to 3 m³ free, book online, about 3 weeks ahead.", actBulky: "Book",
     hSelf: "Take it yourself", hSelfI: "Ossendorf and Gremberghoven. Household amounts free.", actSelf: "Recycling centre",
-    hAction: "Clean-up with supplies", hActionI: "The AWB provides bags and gloves and collects the litter.", actAction: "Register",
+    hMat: "Get supplies", hMatI: "Free bags from the AWB, even without your own clean-up. Gloves when in stock.", actMat: "Order",
+    hAction: "Clean-up with supplies", hActionI: "The AWB provides bags (gloves when in stock) and collects the litter.", actAction: "Register",
+    hPick: "Have bags collected", hPickI: "Email the AWB at putzmunter@awbkoeln.de saying where the bags are. They collect them.", actPick: "Email",
     hAwb: "AWB general",
     hGlass: "Broken glass, syringes", hGlassA: "Don't touch · report as hazard",
     hBait: "Poison bait", hBaitI: "Don't touch. Acute: 110.",
@@ -2570,7 +2577,9 @@ const HELP = [
     { n: "hWild", url: SAGS_URL, a: "actSags", i: "hWildI" },
     { n: "hBulky", url: "https://www.awbkoeln.de/sperrmuell", a: "actBulky", i: "hBulkyI" },
     { n: "hSelf", url: "https://www.awbkoeln.de/wertstoff-center", a: "actSelf", i: "hSelfI" },
-    { n: "hAction", url: "https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden", a: "actAction", i: "hActionI" },
+    { n: "hMat", url: MAT_URL, a: "actMat", i: "hMatI" },
+    { n: "hAction", url: REG_URL, a: "actAction", i: "hActionI" },
+    { n: "hPick", mail: AWB_PICKUP_MAIL, a: "actPick", i: "hPickI" },
     { n: "hAwb", call: "awb" } ] },
   { t: "hDangerT", c: "var(--depot)", rows: [
     { n: "hGlass", report: true, a: "hGlassA" },
@@ -2589,6 +2598,7 @@ function renderHelp() {
       let act;
       if (r.url) act = extLink(r.url, t(r.a));
       else if (r.call) act = callBtn(r.call);
+      else if (r.mail) { act = mkEl("a", "hact", t(r.a)); act.href = "mailto:" + r.mail; }
       else { act = mkEl("button", "hact txt", t(r.a)); act.type = "button"; act.addEventListener("click", startDangerReport); }
       return hRow(t(r.n), [act], r.i && t(r.i), "hi-" + r.n);
     }));
@@ -3823,6 +3833,6 @@ onZoom();
 syncHead();
 loadMe();
 </script>
-<script src="assets/route.js?v=20261216a"></script>
+<script src="assets/route.js?v=20261217a"></script>
 </body>
 </html>
