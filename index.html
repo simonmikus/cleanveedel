@@ -574,6 +574,9 @@
   /* Gefahr-Block: schwarz-gelber Warnrand, Symbol vor dem Namen (Simon, 18.12.2026) */
   .hact.hz { border: 3px solid transparent; color: #111; max-width: none;
     background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(-45deg, #111 0 6px, #FACC15 6px 12px) border-box; }
+  /* Rahmenfarbe einzelner Knöpfe (Simon, 18.12.2026): grün Bestellen/Anmelden, gelb Wertstoff-Center */
+  .hact.g { border-color: var(--green); color: var(--green); }
+  .hact.y { border: 2.5px solid var(--danger); color: var(--ink); }
   .hrow .hn .hico { display: inline-flex; vertical-align: -0.3em; margin-right: 6px; color: #111; }
   .hrow .hn .hico svg { width: 20px; height: 20px; }
   .hblock { margin: 0 0 10px; }
@@ -2587,9 +2590,9 @@ const HELP = [
   { t: "hTrashT", c: "var(--gray)", rows: [
     { n: "hWild", url: SAGS_URL, a: "actSags", i: "hWildI" },
     { n: "hBulky", url: "https://www.awbkoeln.de/sperrmuell", a: "actBulky", i: "hBulkyI" },
-    { n: "hSelf", url: "https://www.awbkoeln.de/wertstoff-center", a: "actSelf", i: "hSelfI" },
-    { n: "hMat", url: MAT_URL, a: "actMat", i: "hMatI" },
-    { n: "hAction", url: REG_URL, a: "actAction", i: "hActionI" },
+    { n: "hSelf", url: "https://www.awbkoeln.de/wertstoff-center", a: "actSelf", i: "hSelfI", col: "y" },
+    { n: "hMat", url: MAT_URL, a: "actMat", i: "hMatI", col: "g" },
+    { n: "hAction", url: REG_URL, a: "actAction", i: "hActionI", col: "g" },
     { n: "hAwb", call: "awb" } ] },
   { t: "hDangerT", c: "var(--depot)", hz: true, rows: [
     { n: "hGlass", report: true, a: "hGlassA", i: "hGlassI", ico: "bio" },
@@ -2620,6 +2623,7 @@ function renderHelp() {
       else if (r.call) act = callBtn(r.call);
       else { act = mkEl("button", "hact txt", t(r.a)); act.type = "button"; act.addEventListener("click", startDangerReport); }
       if (blk.hz) act.classList.add("hz");
+      if (r.col) act.classList.add(r.col);
       const li = hRow(t(r.n), [act], r.i && t(r.i), "hi-" + r.n);
       if (r.ico) li.querySelector(".hn").insertAdjacentHTML("afterbegin", '<span class="hico">' + HICO[r.ico] + "</span>");
       return li;

@@ -273,6 +273,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „Scherben, Spritzen“: Knopf „Gefahr melden“, „Nicht anfassen. Verletzungs- und Infektionsgefahr.“ hinter dem „i“.
   Im Fenster „Müll melden“ steht bei Scherben oder Gefahr „Nicht anfassen. Verletzungs- und Infektionsgefahr.“,
   bei nur Giftköder/Lebensgefahr weiter „Nicht anfassen.“
+  Block Müll: „Bestellen“ und „Anmelden“ mit grünem Rahmen (`.hact.g`), „Wertstoff-Center“ mit gelbem (`.hact.y`).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
