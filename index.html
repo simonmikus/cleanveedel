@@ -409,8 +409,6 @@
   .goalbar { height: 10px; border-radius: 5px; background: var(--line2); overflow: hidden; }
   .goalbar > div { height: 100%; width: 0; background: #6B3FA0; border-radius: 5px; transition: width .4s; }
   .goal .note { margin: 10px 0 0; }
-  #rankHead:focus { outline: none; }
-  #rankHead:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   /* ---------- Papagei-Animation (8-Bit) zwischen Karte und „So geht's“ ---------- */
   /* Kleiner und nicht wie ein Knopf (Usability-Test 14.12.2026, B5): kein Zeiger, kein Hover, nicht antippbar */
   .parrot { padding: 14px 16px 4px; line-height: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; }
@@ -710,7 +708,8 @@
   .pagedlg .block, .pagedlg .about { padding-top: 0; padding-bottom: 0; }
   .pagedlg h2 { margin: 0 44px 12px 0; font: 700 26px/1.2 var(--brand); color: var(--ink); }
   .pagedlg .about h2 { font-size: 26px; }
-  .pagedlg h2:focus { outline: none; }
+  /* Überschriften bekommen den Fokus nur beim Öffnen (Vorlesehilfen); Safari am iPhone zeigte dort den Tastatur-Rahmen (17.12.2026) */
+  .overlay h2[tabindex="-1"]:focus { outline: none; }
   .pagedlg .pagefoot { margin: 20px 0 0; font-size: 14px; color: var(--muted); }
   .pagedlg .pagefoot a { color: var(--text); }
   /* Papagei direkt hinter der Überschrift „So geht's“, in derselben Reihe (Wunsch Simon, 15.12.2026) */
@@ -2280,7 +2279,7 @@ document.querySelectorAll("dialog.overlay").forEach((d) => {
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });   // Klick daneben (auf den Hintergrund)
   d.querySelectorAll("[data-ovl-close]").forEach((b) => b.addEventListener("click", () => d.close()));
 });
-$("infoBtn").addEventListener("click", () => { closeWelcome(false); openOverlay("infoDlg"); });
+$("infoBtn").addEventListener("click", () => { closeWelcome(false); openOverlay("infoDlg"); $("infoT").tabIndex = -1; $("infoT").focus({ preventScroll: true }); });
 $("infoHow").addEventListener("click", () => { $("infoDlg").close(); goHowTo(); });
 function goHowTo() { openPage("sogehts"); }
 $("welLang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
