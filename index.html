@@ -162,7 +162,7 @@
   .welbox p { margin: 0 0 8px; color: var(--text); }
   .ovl-in ol, .welbox ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
   .ovl-in li, .welbox li { display: flex; gap: 8px; align-items: baseline; color: var(--text); }
-  .ovl-in li .n, .welbox li .n { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #fff;
+  .ovl-in li:not(.ranklist > li) .n, .welbox li .n { flex: none; width: 20px; height: 20px; border-radius: 10px; background: var(--red); color: #fff;
     font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; transform: translateY(-1px); }
   .ovl-in .acts, .welbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .ovl-in .acts .btn, .welbox .acts .btn { min-height: 44px; padding: 8px 16px; }
@@ -1797,7 +1797,7 @@ const T = {
     q10: "A report is wrong. What can I do?",
     a10: "Nothing there: “Nothing there / fake”. A green spot isn't clean: “Not clean here”.", a10i: "Both need an account. For reports with a photo, a second account is needed. For “Not clean here” you take a photo.",
     q11: "What should I watch out for when collecting litter?",
-    a11: "Wear gloves. Don't touch syringes, broken glass, chemicals or poison bait; report them as a hazard instead. You collect at your own risk.",
+    a11: "Wear gloves. Don't touch syringes, broken glass, chemicals or poison bait; report them as a hazard. You collect at your own risk.",
     a11i: "Stay on pavements and green spaces and watch out for traffic. Children only collect when accompanied by an adult. Only fill bags so they are easy to carry, and wash your hands afterwards.",
     askL: "Your question isn't here?", askP: "Write to us using the contact form.", askBtn: "Go to contact",
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself - together for clean Veedel!",
