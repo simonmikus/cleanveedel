@@ -238,9 +238,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   mit zwei Links „Material bestellen“ (`MAT_URL` = https://www.awbkoeln.de/putzmunter/material-bestellen, Bestellung
   ohne eigene Aktion) und „Größere Aktion anmelden“ (`REG_URL` = …/koelle-putzmunter/aktion-anmelden), neuer Tab,
   `rel="noopener"`; in q7 hinter dem „i“, unter den Schritten in „So geht's“ und beim Planen der Route hinter dem „i“,
-  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeilen „Material holen“ (Bestellen) und „Säcke abholen
-  lassen“ (Mail an `AWB_PICKUP_MAIL` = putzmunter@awbkoeln.de; laut AWB-Seite holt die AWB gesammelten Müll ab, wenn man
-  schreibt, wo er steht; Depot-„i“ führt dorthin). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
+  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeile „Material holen“ (Bestellen). Die Zeile „Säcke abholen
+  lassen“ (Mail an putzmunter@awbkoeln.de) ist entfallen (Simon, 18.12.2026). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
   Mehr Luft (Simon, 17.12.2026): Willkommens- und Event-Box mit größerem Zeilenabstand; Kleingedrucktes der Event-Box
   durch eine Linie von den Knöpfen getrennt, 👉 vor dem Link „Kurze Nachricht …“. Willkommens-Box vereinzelt mit Emojis
   (👋 im Titel, 👇 vor den Schritten, sonst keine, damit sie wirken). Dafür darf die Willkommens-Box am Handy höher werden
@@ -268,6 +267,12 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „Hilfe & Nummern“. Fragen: q9 entfällt (in q4), a5 ist die Legende (geklont, kurze Beschriftungen `lgMarkedS`,
   `lgPhotoS`), lange Teile hinter dem „i“ (`data-info`, Listen als Array).
   Kopfzeile: enge Stufe 900–1279 px, noch enger 900–1099 px, damit sechs Menüpunkte in eine Zeile passen.
+* Gefahr-Zeilen in „Hilfe & Nummern“ (Simon, 18.12.2026, Branch `hilfe-gefahr-symbole`): Symbol vor dem Namen
+  (eigene SVG in `HICO`, kein Emoji): „Scherben, Spritzen“ Biogefahr, „Giftköder“ Totenkopf (`SKULL_SVG`),
+  „Blindgänger, Munition“ Explosion. Die Knöpfe im Block Gefahr haben einen schwarz-gelben Warnrand (`.hact.hz`).
+  „Scherben, Spritzen“: Knopf „Gefahr melden“, „Nicht anfassen. Verletzungs- und Infektionsgefahr.“ hinter dem „i“.
+  Im Fenster „Müll melden“ steht bei Scherben oder Gefahr „Nicht anfassen. Verletzungs- und Infektionsgefahr.“,
+  bei nur Giftköder/Lebensgefahr weiter „Nicht anfassen.“
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).

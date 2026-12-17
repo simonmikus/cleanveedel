@@ -571,6 +571,11 @@
     text-decoration: none; white-space: nowrap; cursor: pointer; }
   .hact.txt { white-space: normal; text-align: right; max-width: 190px; border-color: var(--depot); color: var(--depot); }
   .hact svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+  /* Gefahr-Block: schwarz-gelber Warnrand, Symbol vor dem Namen (Simon, 18.12.2026) */
+  .hact.hz { border: 3px solid transparent; color: #111; max-width: none;
+    background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(-45deg, #111 0 6px, #FACC15 6px 12px) border-box; }
+  .hrow .hn .hico { display: inline-flex; vertical-align: -0.3em; margin-right: 6px; color: #111; }
+  .hrow .hn .hico svg { width: 20px; height: 20px; }
   .hblock { margin: 0 0 10px; }
   .hblock h3 { margin: 0 0 2px; padding-top: 6px; border-top: 4px solid var(--hc, var(--gray)); font-size: 15px; color: var(--ink); }
   .hfoot { margin: 6px 0 0 !important; font-size: 13px; color: var(--muted) !important; }
@@ -1406,7 +1411,6 @@ const CLICK_TO_REPORT = true;
 // Material ohne eigene Aktion (Materialbestellung) und Aktion anmelden, geprüft 17.12.2026 (HTTP 200)
 const MAT_URL = "https://www.awbkoeln.de/putzmunter/material-bestellen";
 const REG_URL = "https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden";
-const AWB_PICKUP_MAIL = "putzmunter@awbkoeln.de";
 // Zoom 18: ca. 0,4 m pro Bildschirmpixel. Ein Fingertipp trifft auf wenige Meter genau (Duplikat-Prüfung: 10 m),
 // und am Handy sind noch rund 130 m Straße zu sehen, genug zum Wiedererkennen. 17 wäre doppelt so ungenau.
 const ZOOM_CLICK = 18;
@@ -1448,7 +1452,7 @@ const T = {
     depotMore: "Mehr dazu", depotWhat: "Was ist ein Depot?",
     matP: "Säcke gibt's kostenlos bei der AWB, auch ohne Aktion.",
     matLink: "Material bestellen", matReg: "Größere Aktion anmelden",
-    evBtn: "Aufräumaktion anzeigen", noTouch: "Nicht anfassen.",
+    evBtn: "Aufräumaktion anzeigen", noTouch: "Nicht anfassen.", noTouchInj: "Nicht anfassen. Verletzungs- und Infektionsgefahr.",
     a2tipsT: "So legst du ein Depot richtig an:",
     depotTips: [
       "Säcke fest zuknoten. Essensreste extra gut einpacken, sonst reißen Ratten, Krähen oder Füchse sie auf.",
@@ -1629,9 +1633,8 @@ const T = {
     hSelf: "Selbst wegbringen", hSelfI: "Ossendorf und Gremberghoven. Haushaltsübliche Mengen kostenlos.", actSelf: "Wertstoff-Center",
     hMat: "Material holen", hMatI: "Säcke kostenlos von der AWB, auch ohne eigene Aktion. Handschuhe, wenn vorrätig.", actMat: "Bestellen",
     hAction: "Aktion mit Material", hActionI: "Die AWB stellt Säcke (Handschuhe, wenn vorrätig) und holt den Müll ab.", actAction: "Anmelden",
-    hPick: "Säcke abholen lassen", hPickI: "Schreib der AWB an putzmunter@awbkoeln.de, wo die Säcke stehen. Sie holt sie ab.", actPick: "Mail",
     hAwb: "AWB allgemein",
-    hGlass: "Scherben, Spritzen", hGlassA: "Nicht anfassen · als Gefahr melden",
+    hGlass: "Scherben, Spritzen", hGlassA: "Gefahr melden", hGlassI: "Nicht anfassen. Verletzungs- und Infektionsgefahr.",
     hBait: "Giftköder", hBaitI: "Nicht anfassen. Akut: 110.",
     hUxo: "Blindgänger, Munition", hUxoI: "Nicht berühren, Abstand halten. Nicht erreichbar: Polizei 0221 229-0.",
     hFire: "Feuerwehr, Rettungsdienst", hFireI: "Auch bei Öl oder Chemikalien im Gewässer.",
@@ -1678,7 +1681,7 @@ const T = {
     depotL1: "Tie bags", depotL2: "keep paths clear", depotL3: "no bulky waste, nothing hazardous",
     matP: "Free bags from the AWB, even without a clean-up event.",
     matLink: "Order supplies (German)", matReg: "Register a bigger clean-up (German)",
-    evBtn: "Show clean-up event", noTouch: "Do not touch.",
+    evBtn: "Show clean-up event", noTouch: "Do not touch.", noTouchInj: "Do not touch. Risk of injury and infection.",
     depotMore: "Learn more", depotWhat: "What is a depot?",
     a2tipsT: "How to set up a depot properly:",
     depotTips: [
@@ -1859,9 +1862,8 @@ const T = {
     hSelf: "Take it yourself", hSelfI: "Ossendorf and Gremberghoven. Household amounts free.", actSelf: "Recycling centre",
     hMat: "Get supplies", hMatI: "Free bags from the AWB, even without your own clean-up. Gloves when in stock.", actMat: "Order",
     hAction: "Clean-up with supplies", hActionI: "The AWB provides bags (gloves when in stock) and collects the litter.", actAction: "Register",
-    hPick: "Have bags collected", hPickI: "Email the AWB at putzmunter@awbkoeln.de saying where the bags are. They collect them.", actPick: "Email",
     hAwb: "AWB general",
-    hGlass: "Broken glass, syringes", hGlassA: "Don't touch · report as hazard",
+    hGlass: "Broken glass, syringes", hGlassA: "Report hazard", hGlassI: "Don't touch. Risk of injury and infection.",
     hBait: "Poison bait", hBaitI: "Don't touch. Acute: 110.",
     hUxo: "Unexploded bombs, ammunition", hUxoI: "Don't touch, keep your distance. No answer: police 0221 229-0.",
     hFire: "Fire brigade, ambulance", hFireI: "Also for oil or chemicals in water.",
@@ -2588,17 +2590,26 @@ const HELP = [
     { n: "hSelf", url: "https://www.awbkoeln.de/wertstoff-center", a: "actSelf", i: "hSelfI" },
     { n: "hMat", url: MAT_URL, a: "actMat", i: "hMatI" },
     { n: "hAction", url: REG_URL, a: "actAction", i: "hActionI" },
-    { n: "hPick", mail: AWB_PICKUP_MAIL, a: "actPick", i: "hPickI" },
     { n: "hAwb", call: "awb" } ] },
-  { t: "hDangerT", c: "var(--depot)", rows: [
-    { n: "hGlass", report: true, a: "hGlassA" },
-    { n: "hBait", call: "pol", i: "hBaitI" },
-    { n: "hUxo", call: "ord", i: "hUxoI" } ] },
+  { t: "hDangerT", c: "var(--depot)", hz: true, rows: [
+    { n: "hGlass", report: true, a: "hGlassA", i: "hGlassI", ico: "bio" },
+    { n: "hBait", call: "pol", i: "hBaitI", ico: "skull" },
+    { n: "hUxo", call: "ord", i: "hUxoI", ico: "boom" } ] },
   { t: "hSosT", c: "var(--red)", foot: "hNoSos", rows: [
     { n: "hFire", call: "n112", i: "hFireI" },
     { n: "hPolice", call: "n110" },
     { n: "hPoison", call: "giz" } ] },
 ];
+// Symbole der Gefahr-Zeilen (Simon, 18.12.2026): Biogefahr, Totenkopf (wie auf der Karte), Explosion. Eigene SVG, kein Emoji.
+const HICO = {
+  bio: '<svg viewBox="0 0 24 24" aria-hidden="true"><mask id="hico-bio"><rect width="24" height="24" fill="#fff"/>' +
+    '<circle cx="12" cy="6.5" r="3.6"/><circle cx="17.3" cy="15.6" r="3.6"/><circle cx="6.7" cy="15.6" r="3.6"/><circle cx="12" cy="12.6" r="1.7"/>' +
+    '</mask><g mask="url(#hico-bio)" fill="currentColor"><circle cx="12" cy="8.3" r="5"/><circle cx="15.7" cy="14.8" r="5"/><circle cx="8.3" cy="14.8" r="5"/></g>' +
+    '<circle cx="12" cy="12.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  skull: SKULL_SVG,
+  boom: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5L13.2 7.6L17 5.1L15.8 8.2L21 6L16.1 10.9L19.8 12.4L17 13.3L22.2 16.6L15.4 15.4L15.8 20.2L13.1 16.3L12.4 22.2L10.6 17.3L7.5 18.6L9 15L2.5 18.7L7.2 13.3L3.2 11.7L7.7 10.8L3.5 5.8L8.3 8.3L7 4.3L10.8 7.5Z"/>' +
+    '<path fill="#FACC15" d="M12 6.3L12.6 9.8L14.5 8.6L13.9 10.1L16.5 9L14 11.5L15.9 12.2L14.5 12.7L17.1 14.3L13.7 13.7L13.9 16.1L12.6 14.1L12.2 17.1L11.3 14.7L9.8 15.3L10.5 13.5L7.2 15.3L9.6 12.6L7.6 11.8L9.8 11.4L7.8 8.9L10.1 10.1L9.5 8.1L11.4 9.7Z"/></svg>',
+};
 function renderHelp() {
   $("helpBody").replaceChildren(...HELP.map((blk) => {
     const sec = mkEl("section", "hblock"), ul = mkEl("ul", "hrows");
@@ -2607,9 +2618,11 @@ function renderHelp() {
       let act;
       if (r.url) act = extLink(r.url, t(r.a));
       else if (r.call) act = callBtn(r.call);
-      else if (r.mail) { act = mkEl("a", "hact", t(r.a)); act.href = "mailto:" + r.mail; }
       else { act = mkEl("button", "hact txt", t(r.a)); act.type = "button"; act.addEventListener("click", startDangerReport); }
-      return hRow(t(r.n), [act], r.i && t(r.i), "hi-" + r.n);
+      if (blk.hz) act.classList.add("hz");
+      const li = hRow(t(r.n), [act], r.i && t(r.i), "hi-" + r.n);
+      if (r.ico) li.querySelector(".hn").insertAdjacentHTML("afterbegin", '<span class="hico">' + HICO[r.ico] + "</span>");
+      return li;
     }));
     sec.append(mkEl("h3", "", t(blk.t)), ul);
     if (blk.foot) sec.append(mkEl("p", "hfoot", t(blk.foot)));
@@ -3395,7 +3408,12 @@ function renderToggles(boxId, values, set, onAdd) {
   }));
 }
 // Gefahr gewählt (Scherben, Gefahr, Lebensgefahr): kurzer Satz „Nicht anfassen.“ (Simon, 16.12.2026)
-function syncNoTouch() { $("noTouch").hidden = !DANGERS.some((d) => newCats.has(d)); }
+// Scherben oder Gefahr: zusätzlich „Verletzungs- und Infektionsgefahr“ (Simon, 18.12.2026); nur Giftköder: „Nicht anfassen.“
+function syncNoTouch() {
+  const el = $("noTouch");
+  el.hidden = !DANGERS.some((d) => newCats.has(d));
+  el.textContent = t(newCats.has("scherben") || newCats.has("gefahr") ? "noTouchInj" : "noTouch");
+}
 const sosOnAdd = (v) => { if (SOS_CATS.includes(v)) showSos(); };
 function renderNewChips() { renderToggles("cats", CATEGORIES, newCats, sosOnAdd); renderToggles("dangers", DEADLY, newCats, sosOnAdd); syncNoTouch(); }
 function renderAddChips() { renderToggles("addCats", CATEGORIES, addCats); renderToggles("addDangers", DEADLY, addCats); }
