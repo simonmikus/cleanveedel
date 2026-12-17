@@ -722,6 +722,11 @@
   .pagedlg h2:focus { outline: none; }
   .pagedlg .pagefoot { margin: 20px 0 0; font-size: 14px; color: var(--muted); }
   .pagedlg .pagefoot a { color: var(--text); }
+  /* Kontakt: engere Abstände Text → Formular und Spamschutz → Links (Simon, 18.12.2026). Weiße Karte auf weißem Overlay: Innenabstand weg */
+  #dlg-kontakt .contact { gap: 16px 40px; }
+  #dlg-kontakt .contact form { padding: 0; }
+  #dlg-kontakt .contact .msg { min-height: 0; }
+  #dlg-kontakt .pagefoot { margin-top: 12px; }
   /* Papagei direkt hinter der Überschrift „So geht's“, in derselben Reihe (Wunsch Simon, 15.12.2026) */
   .howhead { display: flex; align-items: center; gap: 14px; margin: 0 44px 12px 0; }
   .howhead h2 { margin: 0; flex: none; }
