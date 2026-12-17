@@ -218,7 +218,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Event-Box über der Karte, Bauart wie der Depot-Kasten (X 44 × 44, kein Scrollen auf 360 × 640), Texte DE wörtlich
   von Simon, EN sinngemäß. Alles zum Event steht zentral in der Konstante `EVENT` in `index.html` (id, start/end mit
   Berliner Zeitverschiebung, Ort, Koordinaten, Texte DE/EN); neues Event = `EVENT` ersetzen mit neuer id, `null` blendet
-  alles aus. Erstes Event: „Aufräumaktion zum Jahresbeginn“, So 10.01.2027, 13:00–15:30, Treffpunkt Helmholtzplatz,
+  alles aus. Erstes Event: „Ein guter Start beginnt gemeinsam ❤️“ (EN „A good start begins together ❤️“, Herz als Emoji, Wunsch Simon 17.12.2026), So 10.01.2027, 13:00–15:30, Treffpunkt Helmholtzplatz,
   Ecke Nonniweg/Helmholtzstraße (OSM-Knoten 34028726, 50.95475 / 6.90432). Reihenfolge: beim ersten Besuch erst die
   Willkommens-Box, nach dem Schließen (oder nach der Vorschau über „Los geht's“) die Event-Box, nie beide zugleich;
   auch der Depot-Kasten blendet sie aus (gleicher Platz). Geschlossen bleibt sie für die Sitzung zu (sessionStorage
@@ -235,6 +235,11 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   (https://www.awbkoeln.de/koelle-putzmunter, neuer Tab, `rel="noopener"`, Konstante `MAT_URL`) in der Antwort zu q7
   „Wohin mit dem gesammelten Müll?“ (eine Frage „Brauche ich Ausrüstung?“ gibt es nicht), unter den Schritten in
   „So geht's“, beim Planen der Route hinter dem „i“ und im Depot-Kasten.
+  Mehr Luft (Simon, 17.12.2026): Willkommens- und Event-Box mit größerem Zeilenabstand; Kleingedrucktes der Event-Box
+  durch eine Linie von den Knöpfen getrennt, 👉 vor dem Link „Kurze Nachricht …“. Willkommens-Box vereinzelt mit Emojis
+  (👋 im Titel, 👇 vor den Schritten, sonst keine, damit sie wirken). Dafür darf die Willkommens-Box am Handy höher werden
+  als 60 % (360 × 640: 51–69 %, je nach offenem „i“); sie schneidet nie mehr ab (vorher fehlten mit dem dritten „i“
+  unten 14 px). Event-Box am Handy ca. 79 % (DE), deckt Standort-, Routen- und Kalender-Knopf ab, solange sie offen ist.
   Sicherheit: neue Frage q11 „Worauf muss ich beim Sammeln achten?“ (nach q6, Text wörtlich von Simon). Im Fenster
   „Müll melden“ steht „Nicht anfassen.“, sobald Scherben, Gefahr oder Giftköder/Lebensgefahr gewählt ist.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
