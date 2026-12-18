@@ -49,7 +49,8 @@ const CV = (() => {
   const captcha = (tok) => ({ gotrue_meta_security: { captcha_token: tok || "" } });
 
   async function signUp(email, password, name, tsToken) {
-    const data = await authCall("signup", { email, password, data: { display_name: name }, ...captcha(tsToken) });
+    // redirect_to: Ziel des Links in der Bestätigungsmail (wie bei „Passwort vergessen“)
+    const data = await authCall("signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email, password, data: { display_name: name }, ...captcha(tsToken) });
     if (!data.access_token) { const e = new Error("confirm"); e.code = "confirm"; throw e; }
     saveSession(data);
   }
@@ -75,9 +76,10 @@ const CV = (() => {
     }
   }
 
-  // Link aus der Mail: #access_token=…&type=recovery (oder #error=…, z. B. Link abgelaufen).
-  // Liefert "recovery", "error" oder null. Jeder Anmelde-Schlüssel verschwindet sofort aus der Adresszeile.
-  // Die Sitzung aus dem Link bleibt nur im Arbeitsspeicher, bis das neue Passwort gespeichert ist:
+  // Link aus der Mail: #access_token=…&type=recovery bzw. type=signup (E-Mail bestätigt) (oder #error=…, z. B. Link abgelaufen).
+  // Liefert "recovery", "signup", "error" oder null. Jeder Anmelde-Schlüssel verschwindet sofort aus der Adresszeile.
+  // Die Sitzung aus dem Link bleibt nur im Arbeitsspeicher, bis das neue Passwort gespeichert bzw. das Konto
+  // ausdrücklich übernommen ist (acceptLink):
   // Ein untergeschobener Link (fremdes Konto) meldet niemanden still um.
   let pending = null;
   async function consumeAuthLink() {
@@ -85,17 +87,19 @@ const CV = (() => {
     if (!h.has("access_token") && !h.has("refresh_token") && !h.has("error") && !h.has("error_code")) return null;
     history.replaceState(null, "", location.pathname + location.search);
     if (h.has("error") || h.has("error_code")) return "error";
-    if (h.get("type") !== "recovery" || !h.get("refresh_token")) return null;
+    const type = h.get("type");
+    if ((type !== "recovery" && type !== "signup") || !h.get("refresh_token")) return null;
     try {
       // Sofort erneuern: Der Schlüssel aus dem Link (bleibt im Browserverlauf) wird damit wertlos
       pending = await authCall("token?grant_type=refresh_token", { refresh_token: h.get("refresh_token") });
-      return pending.access_token && pending.user ? "recovery" : (pending = null, "error");
+      return pending.access_token && pending.user ? type : (pending = null, "error");
     } catch (e) {
       pending = null;
       return "error";
     }
   }
   function discardRecovery() { pending = null; }
+  function acceptLink() { if (pending) { saveSession(pending); pending = null; } }
 
   // Neues Passwort festlegen: nach dem Link aus der Mail (pending) oder für das angemeldete Konto
   async function setPassword(password) {
@@ -191,7 +195,7 @@ const CV = (() => {
   const photoUrl = (path) => CFG.url + "/storage/v1/object/public/photos/" + path;
 
   return {
-    CFG, signUp, signIn, signOut, recover, consumeAuthLink, discardRecovery, setPassword, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
+    CFG, signUp, signIn, signOut, recover, consumeAuthLink, discardRecovery, acceptLink, setPassword, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
     get user() { return session ? session.user : null; },
     get recoveryEmail() { return pending ? pending.user.email : null; }
   };

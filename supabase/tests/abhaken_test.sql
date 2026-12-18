@@ -122,14 +122,15 @@ begin
   end loop;
   if n <> 8 then bad := bad || E'\n  9: ' || n || ' statt 8 weitere ohne Foto erlaubt'; end if;
 
-  -- 10. Zahlen: fake zählt nirgends, ohne_foto nur bei „Ecken sauber“, aktiv nur mit Fotos
+  -- 10. Zahlen: fake zählt nirgends, ohne_foto nur bei „Ecken sauber“, aktiv nur mit Fotos;
+  --     +2, weil u_rep zwei Stellen mit eigenem Foto gemeldet hat (Regel seit Migration _20)
   --     bisher: nachher (A), fotos (E), ohne_foto (B + 8), fake (C)
   s1 := get_stats();
   if (s1->>'clean_week')::int - (s0->>'clean_week')::int <> 11 then
     bad := bad || E'\n  10: clean_week +' || ((s1->>'clean_week')::int - (s0->>'clean_week')::int) || ' statt +11';
   end if;
-  if (s1->>'active')::int - (s0->>'active')::int <> 1 then
-    bad := bad || E'\n  10: active +' || ((s1->>'active')::int - (s0->>'active')::int) || ' statt +1';
+  if (s1->>'active')::int - (s0->>'active')::int <> 2 then
+    bad := bad || E'\n  10: active +' || ((s1->>'active')::int - (s0->>'active')::int) || ' statt +2';
   end if;
   if exists (select 1 from veedel_ranking() v
              where v.ecken > (select count(*) from cleanups x

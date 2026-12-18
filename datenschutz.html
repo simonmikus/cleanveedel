@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Datenschutzerklärung – Clean Veedel</title>
-<link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-3d-schatten.svg?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-32.png?v=2">
+<link rel="icon" type="image/svg+xml" href="assets/logo-neu/favicon-cv.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-cv-32.png">
 <link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -20,6 +20,7 @@
   .brand .w1 { font-weight: 300; color: #3D3935; } .brand .w2 { font-weight: 500; color: var(--red); }
   .brand .w1, .brand .w2 { text-shadow: .5px 1px 1.1px rgba(26,26,26,.30); }
   .brand small { font: 12px Inter, system-ui, sans-serif; color: var(--muted); margin-left: 6px; }
+  @media (max-width: 400px) { .brand { font-size: 18px; } .brand small { display: none; } .bar { gap: 8px; } }
   .back { color: var(--ink); border: 2px solid var(--ink); border-radius: 22px; padding: 6px 14px;
     font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
   main { max-width: 700px; margin: 0 auto; padding: 24px 16px calc(40px + env(safe-area-inset-bottom)); }
@@ -127,6 +128,10 @@
   höchstens 10 Depots pro Tag als abgeholt markieren kann (Schutz vor Missbrauch). Die Zuordnung zu
   deinem Konto löschen wir nach Ablauf des Tages, spätestens nach zwei Tagen. Rechtsgrundlage:
   Art. 6 Abs. 1 lit. f DSGVO.</p>
+  <p><strong>E-Mail bestätigen.</strong> Bei der Registrierung schicken wir dir eine E-Mail mit einem Link, mit dem du
+  deine Adresse bestätigst. Damit verhindern wir, dass sich jemand mit einer fremden Adresse anmeldet. Die Mail enthält
+  deinen Anzeigenamen. Erzeugt und verschickt wird sie wie die Mail bei „Passwort vergessen“ (nächster Absatz).
+  Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO (dein Konto, Schutz vor Missbrauch).</p>
   <p><strong>Passwort vergessen.</strong> Wenn du über „Passwort vergessen?“ einen Link anforderst, schicken wir
   an die eingegebene Adresse eine E-Mail mit einem Link zum Festlegen eines neuen Passworts. Gibt es zu der Adresse
   kein Konto, verschicken wir nichts. Der Link gilt nur kurze Zeit und nur einmal. Die Mail erzeugt Supabase
@@ -160,7 +165,8 @@
   gegebenenfalls wieder her. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (verlässliche Karte, Schutz vor
   Missbrauch der Punkte).</p>
   <p>Hast du ein Veedel angegeben und in den letzten 30 Tagen mindestens eine Stelle mit Fotos
-  abgehakt (allein oder als Teilnehmende einer Team-Route, siehe unten), zählst du in der öffentlichen Rangliste bei diesem Veedel als aktive Person mit, sofern
+  abgehakt (allein oder als Teilnehmende einer Team-Route, siehe unten) oder mindestens zwei Stellen mit eigenem Foto
+  gemeldet, zählst du in der öffentlichen Rangliste bei diesem Veedel als aktive Person mit, sofern
   das Veedel dort steht. Veröffentlicht wird nur die Anzahl der Aktiven je Veedel, nie dein Name oder
   dein Konto. Die Zahl berechnen wir einmal täglich. Ist in deinem Veedel nur eine Person aktiv, können
   Menschen, die dich kennen, daraus schließen, dass du es bist. Rechtsgrundlage: Art. 6 Abs. 1 lit. f
@@ -243,7 +249,7 @@
   (berechtigtes Interesse: Rückfragen beantworten, Nachweis erledigter Anfragen).</p>
   <p><strong>E-Mail-Versand über Resend.</strong> Damit wir von deiner Nachricht erfahren und du eine
   Eingangsbestätigung bekommst, verschicken wir E-Mails über den Dienst Resend (Resend, Inc., USA). Auch E-Mails zu
-  deinem Konto (z. B. „Passwort vergessen“, Abschnitt 5) verschicken wir über Resend; Speicherdauer und Übermittlung
+  deinem Konto (z. B. Bestätigung deiner E-Mail-Adresse bei der Registrierung, „Passwort vergessen“, Abschnitt 5) verschicken wir über Resend; Speicherdauer und Übermittlung
   in die USA (siehe unten) gelten auch für sie. Mit Resend
   besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO). Eine Benachrichtigung mit deinem Namen (falls
   angegeben), deiner E-Mail-Adresse, den gewählten Themen und deiner Nachricht geht an kontakt@cleanveedel.de und
