@@ -26,7 +26,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Ausnahme Schriften: Montserrat und Inter liegen als Dateien im Repo, nie von Google Fonts laden.
 * Deutsch und Englisch, Smartphone zuerst, keine Cookies, kein localStorage für Tracking, keine Banner.
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
-  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf gefüllt rot. Favicon und App-Symbole (`favicon-32.png`, `apple-touch-icon.png`, `icon-192/512.png`, SVG-Favicon) zeigen seit 18.12.2026 das 3D-Logo mit Schatten (Simon), Symbole weiß hinterlegt, Verweise mit `?v=2`; neu erzeugen per Chrome headless aus `cleanveedel-logo-3d-schatten.svg`. Anmeldefenster: Wort-Bildmarke (Bildmarke aus der Kopfzeile geklont). Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
+  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf gefüllt rot. Favicon und App-Symbole (`favicon-cv-32.png`, `favicon-cv.svg`, `favicon.ico` im Wurzelverzeichnis; seit 18.12.2026 umbenannt statt `?v=`, weil Safari alte Favicons behält, `apple-touch-icon.png`, `icon-192/512.png`, SVG-Favicon) zeigen seit 18.12.2026 das 3D-Logo mit Schatten (Simon), Symbole weiß hinterlegt, Verweise mit `?v=2`; neu erzeugen per Chrome headless aus `cleanveedel-logo-3d-schatten.svg`. Anmeldefenster: Wort-Bildmarke (Bildmarke aus der Kopfzeile geklont). Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
 * Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
   Gefahr rot-gelb gestreift mit „!“ im weißen Kreis, Lebensgefahr (Giftköder, Sturmschäden u. Ä.) zusätzlich mit
   schwarzem Totenkopf (SVG, kein Emoji) (Entscheidung 06.12.2026, ersetzt „gelb mit ⚠“): Vorrang vor „offen“
@@ -166,7 +166,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „i“ bleiben beim Neuzeichnen offen. Kopfzeile: `scroll-padding-top: 0` am Handy entfernt (stammte aus der Zeit, als
   die Kopfzeile beim Zoomen wegklappte); Sprungziele landen jetzt überall unter der Kopfzeile (`--head-h` + 8 px).
   Über uns: Titel „Köln räumt selbst auf - Zesamme för subbere Veedel!“, Absätze about1–about4 wörtlich von Simon,
-  klein und kursiv am Ende „Wir nutzen keine Cookies.“ (`aboutFoot`; „Der Code ist offen.“ entfällt, Simon 18.12.2026); `aboutFree` und das alte „Weil du dein
+  klein und kursiv am Ende „Wir nutzen keine Cookies.“ (seit 18.12.2026 stattdessen in der Fußzeile, `noCookies`); `aboutFree` und das alte „Weil du dein
   Veedel liebst.“ entfallen. Ziel g3: „Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft“.
 * Karte als Hauptseite, Abschnitte als Overlays (Entscheidung Simon, 15.12.2026, Variante A, Branch `karte-overlays`):
   Kein Seitenscrollen mehr. Die Karte füllt Breite und Höhe unter der Kopfzeile (100dvh − `--head-h`), Handy und
@@ -293,6 +293,17 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   `purge_old_data` mitdenken.
 * Fotos vergrößern (Übergabe Version 5, C1, 18.12.2026, Branch `foto-gross`): Tipp auf ein Foto (Pin-Fenster, Route,
   Moderation) zeigt es über den ganzen Bildschirm (`#phView`), erneuter Tipp, Esc oder X schließt. Neue Fotostellen: `zoomable(img)`.
+* Motivation und Aktiv-Regel (Entscheidung Simon, 18.12.2026, Branch `motivation-aktive`, Übergabe Version 5, C2–C7):
+  Die Regel „Aktiv“ steht nur in `active_users(von, bis)` (Migration `20261218_20`); Zähler und Aktive je Veedel nutzen sie.
+  „Eigenes Foto“ = Datei im Storage gehört dem meldenden Konto (nicht über „Meldung erweitern“ von anderen).
+  `get_stats()` liefert dazu `new_active` (jetzt aktiv, vor den letzten 7 Tagen noch nie; grüne Zahl am Knopf „Aktive“ und
+  Satz in der Rangliste, nie 0 oder Minus) und `goal_party` (Feier 14 Tage ab dem ersten Erreichen von 200, einmalig, Tabelle
+  `milestones`, Zeitplan `active-goal` alle 15 Minuten). Feier: Karte unten, schließbar nur für den Seitenaufruf, am Handy erst
+  nach Willkommens-, Event- und Depot-Kasten. Über uns: je Ziel ein „i“ (Texte wörtlich von Simon), „🍪 Keine Cookies“ nur in der
+  Fußzeile neben „Datenschutz“.
+  E-Mail bestätigen: Link aus der Mail (`type=signup`) fragt erst „Weiter als …?“ und meldet dann an (Schutz vor
+  untergeschobenen Links wie bei „Passwort vergessen“). Vorlagen `docs/mails/` (zweisprachig, eine Mail), Schritte für Simon
+  `docs/anleitung-bestaetigungsmail.md`; „Confirm email“ schaltet nur Simon ein, erst wenn die Seite live ist.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -303,7 +314,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   lehnt Supabase mit `captcha_failed` ab.
 * Punkte rechnet nur die Datenbank, nie der Browser.
 * Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
-Aktiv = mindestens eine bestätigte Beseitigung im Monat.
+Aktiv (geändert Simon, 18.12.2026, Migration `_20`) = in 30 Tagen mindestens eine Beseitigung mit Foto (auch Team-Route) oder
+mindestens zwei Stellen mit eigenem Foto gemeldet; ausgeblendete zählen nicht.
 
 ### Wörterbuch für Texte (Entscheidung Simon, 14.12.2026, Branch `texte-woerterbuch`)
 
@@ -371,6 +383,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261218_19_moderation` (Rollen, Moderation, Protokoll) ist ausgeführt (18.12.2026), Test `moderation_test.sql` live
   bestanden; Edge Function `moderate` Version 1 deployt (Verify JWT aus). Admin eingetragen,
   Foto entfernen und endgültig löschen live geprüft (18.12.2026).
+  `20261218_20_aktiv_regel` (Regel „Aktiv“, neue Aktive, Feier) ist noch NICHT live ausgeführt; Test `aktiv_regel_test.sql`.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
