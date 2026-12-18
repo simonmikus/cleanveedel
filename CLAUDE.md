@@ -399,8 +399,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261218_21_neue_aktive_korrektur` (neue Aktive: „früher aktiv“ nur bei zwei Fotomeldungen innerhalb von 30 Tagen) ist ausgeführt (18.12.2026).
   `20261218_22_aufraeumen` (tägliches Aufräumen) und Edge Function `cleanup-photos` sind live (18.12.2026),
   Test `aufraeumen_test.sql` live bestanden.
-  `20261218_23_aufraeumen_nachbesserung` und `cleanup-photos` Version 2 sind noch NICHT live; erst die Migration, dann die
-  Function (sie ruft `photo_cleanup_done` auf).
+  `20261218_23_aufraeumen_nachbesserung` und `cleanup-photos` Version 2 sind live (18.12.2026, Funktionen per Prüfsumme
+  mit dem Repo verglichen).
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
