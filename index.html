@@ -2972,7 +2972,7 @@ async function loadStaff() {
   if (role && !modUi) {
     modLoading = modLoading || new Promise((ok) => {
       const el = document.createElement("script");
-      el.src = "assets/moderation.js?v=20261218c";
+      el.src = "assets/moderation.js?v=20261218d";
       el.onload = ok;
       el.onerror = () => { modLoading = null; ok(); };
       document.body.append(el);
@@ -3995,6 +3995,6 @@ syncHead();
 loadMe();
 loadStaff();
 </script>
-<script src="assets/route.js?v=20261218a"></script>
+<script src="assets/route.js?v=20261218b"></script>
 </body>
 </html>

@@ -309,7 +309,13 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   (zu keinem Eintrag gehörig) frühestens 3 Tage nach dem Hochladen (nicht 24 h: `route.js` verwendet Uploads bis ca. 36 h
   später noch einmal), über pg_cron → pg_net → Edge Function `cleanup-photos` (Verify JWT aus, ohne Schlüssel, weil ohne
   Eingaben und höchstens ein Lauf in 20 h). Nie bestätigte Konten 30 Tage nach der letzten Bestätigungsmail.
-  Neue Spalte mit Fotopfad: `orphan_photos()` ergänzen, sonst bricht das Aufräumen ab (Absicht).
+  Neue Spalte mit Fotopfad: `orphan_photos()` ergänzen, sonst bricht das Aufräumen ab (Absicht; erkannt am Spaltennamen
+  mit photo/foto/image/img/bild/picture, also so benennen). Tabellen mit Bezug auf Konten immer mit `on delete`.
+  Nachbesserung nach unabhängiger Prüfung (Branch `aufraeumen-nachbesserung`, `_23`): Ergebnis in `housekeeping`
+  (`last_ok`), Anzeige für den Admin unter Moderation → Team, rot nach 3 Tagen ohne Erfolg; Sperre nach Fehler 1 h.
+  `purge_old_data()`: 12-Monats-Grenze auch für wieder geöffnete Stellen mit gezählter Abhakung.
+  `route.js` lädt Fotos nach 48 h neu hoch. Offen für Simon: feste Frist (Vorschlag 12 Monate) für Fotos sauberer Stellen.
+  Belassen: Wettlauf „altes verwaistes Foto genau beim Löschen eingetragen“ (Sekunden, nur eigener Beleg betroffen).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -393,6 +399,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261218_21_neue_aktive_korrektur` (neue Aktive: „früher aktiv“ nur bei zwei Fotomeldungen innerhalb von 30 Tagen) ist ausgeführt (18.12.2026).
   `20261218_22_aufraeumen` (tägliches Aufräumen) und Edge Function `cleanup-photos` sind live (18.12.2026),
   Test `aufraeumen_test.sql` live bestanden.
+  `20261218_23_aufraeumen_nachbesserung` und `cleanup-photos` Version 2 sind noch NICHT live; erst die Migration, dann die
+  Function (sie ruft `photo_cleanup_done` auf).
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
