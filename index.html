@@ -677,6 +677,12 @@
   .xphoto { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--input); background: #fff;
     font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); }
   .thumbs:empty { display: none; }
+  img.zoomable { cursor: zoom-in; }
+  /* Foto groß: füllt den ganzen Bildschirm über allem, Tipp, Esc oder X schließt */
+  dialog.phview { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; background: #111; overflow: hidden; }
+  dialog.phview::backdrop { background: #111; }
+  .phview img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-out; }
+  .phview .sheet-x { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; background: #fff; color: var(--ink); border-radius: 50%; }
   .ts-box:empty { display: none; }
   dialog#authDlg { border: 0; border-radius: 16px; padding: 24px; width: min(420px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
   dialog#authDlg::backdrop { background: rgba(0,0,0,.4); }
@@ -1374,6 +1380,11 @@
 </dialog>
 </main>
 
+<dialog class="phview" id="phView" data-i18n-aria="photoBig">
+  <img alt="">
+  <button type="button" class="sheet-x" aria-label="Schließen" data-i18n-aria="close">×</button>
+</dialog>
+
 <dialog id="authDlg" aria-labelledby="aTitle">
   <button type="button" class="xbtn" id="aClose" aria-label="Schließen">×</button>
   <form id="authForm" novalidate>
@@ -1498,7 +1509,7 @@ const T = {
     limitNoPhoto: "Ohne Foto kannst du höchstens 10 Stellen pro Tag abhaken. Mit Fotos geht es weiter.",
     needsPhoto: "Diese Stelle wurde mit Foto gemeldet und kann nur mit Nachher-Foto abgehakt werden.",
     noReportPhoto: "Das Meldefoto fehlt. Bitte mach ein eigenes Vorher- und Nachher-Foto.", photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
-    send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
+    send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen", photoBig: "Foto groß",
     thanks: "Gemeldet. Danke!",
     outside: "Diese Stelle liegt nicht in Köln.",
     wording: "Bitte beschreib nur den Müll, ohne Beleidigungen.",
@@ -1728,7 +1739,7 @@ const T = {
     limitNoPhoto: "You can check off at most 10 spots per day without photos. With photos you can keep going.",
     needsPhoto: "This spot was reported with a photo and can only be checked off with an after photo.",
     noReportPhoto: "The report photo is missing. Please take your own before and after photo.", photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
-    send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
+    send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close", photoBig: "Enlarged photo",
     thanks: "Reported. Thanks!",
     outside: "This spot is not in Cologne.",
     wording: "Please describe only the litter, without insults.",
@@ -1917,7 +1928,7 @@ function setMenu(open) {
 }
 $("burger").addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menuOpen); });
 document.addEventListener("click", (e) => { if (menuOpen && !$("nav").contains(e.target)) setMenu(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("callDlg").open) { setMenu(false); closePanel(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("callDlg").open && !$("phView").open) { setMenu(false); closePanel(); } });
 $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 // ---------- Karte ----------
@@ -2898,7 +2909,7 @@ async function loadStaff() {
   if (role && !modUi) {
     modLoading = modLoading || new Promise((ok) => {
       const el = document.createElement("script");
-      el.src = "assets/moderation.js?v=20261218b";
+      el.src = "assets/moderation.js?v=20261218c";
       el.onload = ok;
       el.onerror = () => { modLoading = null; ok(); };
       document.body.append(el);
@@ -3111,6 +3122,23 @@ function renderVeedel(r) {
 // zeigten dann beide ihre Fotos (4 statt 2). Jetzt zählt nur der neueste Aufruf, und er ersetzt den Inhalt.
 let pinSeq = 0;
 const fmtDate = (d) => new Date(d).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
+// Foto groß zeigen: alle Fotos im Pin-Fenster, in der Route und in der Moderation
+function zoomable(img) {
+  img.classList.add("zoomable");
+  img.tabIndex = 0;
+  img.setAttribute("role", "button");
+  img.setAttribute("aria-label", t("photoBig") + (img.alt ? ": " + img.alt : ""));
+  const open = () => {
+    const big = $("phView").querySelector("img");
+    big.src = img.src; big.alt = img.alt;
+    $("phView").showModal();
+  };
+  img.addEventListener("click", open);
+  img.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  return img;
+}
+$("phView").addEventListener("click", () => $("phView").close());
+$("phView").addEventListener("close", () => $("phView").querySelector("img").removeAttribute("src"));
 function photoFig(path, label) {
   const f = document.createElement("figure");
   f.dataset.photo = path;              // Moderation: Knopf „Foto entfernen“ am Foto
@@ -3120,7 +3148,7 @@ function photoFig(path, label) {
   img.addEventListener("error", () => f.remove());
   const cap = document.createElement("figcaption");
   cap.textContent = label;
-  f.append(img, cap);
+  f.append(zoomable(img), cap);
   return f;
 }
 async function renderPinPhotos(r) {
@@ -3903,6 +3931,6 @@ syncHead();
 loadMe();
 loadStaff();
 </script>
-<script src="assets/route.js?v=20261217a"></script>
+<script src="assets/route.js?v=20261218a"></script>
 </body>
 </html>
