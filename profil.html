@@ -66,6 +66,9 @@
   .barbg { height: 8px; border-radius: 4px; background: var(--line2); margin: 0 0 6px; }
   .barbg div { height: 8px; border-radius: 4px; background: var(--red); }
 
+  .tag { flex: none; font: 700 12px/1 Inter, system-ui, sans-serif; color: #fff; background: var(--red); border-radius: 10px; padding: 5px 8px; }
+  #newsList .lbl small { display: block; font-size: 13px; color: var(--muted); }
+
   /* Abzeichen (Platzhalter) */
   .badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .badge { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 11px; color: var(--muted); }
@@ -143,6 +146,11 @@
       <div class="stat"><b id="punkte">–</b><span>Punkte</span></div>
       <div class="stat"><b id="teamRouten">–</b><span id="teamRoutenL">Team-Routen</span></div>
     </div>
+  </section>
+
+  <section class="card" id="newsBox" hidden>
+    <h2>Deine gemeldeten Stellen sind sauber 🎉</h2>
+    <div id="newsList"></div>
   </section>
 
   <section class="card" id="badgeBox" hidden>
@@ -306,8 +314,28 @@ function render() {
   if (tp) vl.append(line("aus Team-Routen", tp + " Punkte"));
 }
 
+// Wer hat wann eine von mir gemeldete Stelle weggeräumt? Nur der Zeitpunkt, nie die Person (Migration 20261218_24)
+async function loadNews() {
+  let d;
+  try { d = await CV.rpc("my_cleaned_reports"); } catch (e) { return; }
+  const items = (d && d.items) || [];
+  $("newsBox").hidden = !items.length;
+  $("newsList").replaceChildren(...items.map((x) => {
+    const at = new Date(x.at), tz = { timeZone: "Europe/Berlin" };
+    const when = at.toLocaleDateString("de-DE", tz) + ", " + at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", ...tz }) + " Uhr";
+    const row = line(x.stadtteil || "Köln", "", KINDS[x.depot ? "depot" : "muellsack"][1]);
+    row.querySelector("strong").remove();
+    const s = document.createElement("small");
+    s.textContent = (x.depot ? "Als Depot gesammelt am " : "Weggeräumt am ") + when;
+    row.querySelector(".lbl").append(s);
+    if (x.neu) { const g = document.createElement("span"); g.className = "tag"; g.textContent = "Neu"; row.append(g); }
+    return row;
+  }));
+  if (d.neu) CV.rpc("mark_news_seen", { p_until: d.stand }).catch(() => {});
+}
+
 async function load() {
-  if (!CV.user) { show(false); return; }
+  if (!CV.user) { show(false); $("newsBox").hidden = true; return; }
   try {
     me = await CV.rpc("my_profile");
     if (!me) throw new Error("kein Profil");
@@ -318,6 +346,7 @@ async function load() {
     for (const s of list) { const o = document.createElement("option"); o.value = o.textContent = s.name; $("eHome").append(o); }
   }
   render();
+  loadNews();
   // Zurück vom erneuten Anmelden: Fenster „Konto löschen“ gleich wieder öffnen
   if (location.hash === "#loeschen") { history.replaceState(null, "", location.pathname); openDel(); }
 }

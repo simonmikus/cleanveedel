@@ -316,6 +316,10 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   `purge_old_data()`: 12-Monats-Grenze auch für wieder geöffnete Stellen mit gezählter Abhakung.
   `route.js` lädt Fotos nach 48 h neu hoch. Offen für Simon: feste Frist (Vorschlag 12 Monate) für Fotos sauberer Stellen.
   Belassen: Wettlauf „altes verwaistes Foto genau beim Löschen eingetragen“ (Sekunden, nur eigener Beleg betroffen).
+* Benachrichtigung „Deine Stelle ist sauber“ (Wunsch Simon, 18.12.2026, Branch `benachrichtigung-sauber`, Migration `_24`): nur in der
+  Anwendung, keine Mail (Resend-Grenze). Rote Zahl am Profil-Knopf und „Profil (n)“ im Menü, Liste mit Datum und Uhrzeit im
+  Profil, 30 Tage, nur Meldungen mit Konto, nur fremde Abhakungen (auch ohne Foto, nie Fake oder nur markiert), nie wer es
+  war. Aus `cleanups` berechnet (`my_cleaned_reports()`), gespeichert nur `profiles.news_seen_at`.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -401,6 +405,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   Test `aufraeumen_test.sql` live bestanden.
   `20261218_23_aufraeumen_nachbesserung` und `cleanup-photos` Version 2 sind live (18.12.2026, Funktionen per Prüfsumme
   mit dem Repo verglichen).
+  `20261218_24_neuigkeiten` ist noch NICHT live, Test `neuigkeiten_test.sql`.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).

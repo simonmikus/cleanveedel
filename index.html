@@ -777,6 +777,9 @@
     box-shadow: inset 0 0 0 1px var(--red), 0 2px 6px rgba(0,0,0,.2); }
   .profbtn svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }   /* größer (Simon, 16.12.2026) */
   .profbtn svg .f { fill: currentColor; stroke: none; }   /* Person gefüllt im Kreis (Vorlage Simon, 16.12.2026) */
+  .profbtn i { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+    background: var(--red); color: #fff; font: 700 12px/20px Inter, sans-serif; }   /* neue saubere Stellen, wie .modbtn i */
+  .profbtn i[hidden] { display: none; }
   body.demo-on .profbtn { display: none; }                  /* Demo-Karte sitzt unten links */
   .intro { left: 64px !important; }                         /* Kasten „Tippe auf einen Punkt“ rechts neben dem Knopf */
   @media (max-width: 899px) {
@@ -1461,7 +1464,7 @@ const T = {
   de: {
     beta: "Testversion",
     nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nHelp: "Hilfe & Nummern", nAbout: "Über uns", nContact: "Kontakt",
-    login: "Anmelden", profile: "Profil", footSlogan: "Zusammen für saubere Veedel.",
+    login: "Anmelden", profile: "Profil", newsOne: "Profil, eine deiner Stellen ist sauber", newsMany: "Profil, {n} deiner Stellen sind sauber", footSlogan: "Zusammen für saubere Veedel.",
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Stellen diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
@@ -1701,7 +1704,7 @@ const T = {
   en: {
     beta: "Test version",
     nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nHelp: "Help & numbers", nAbout: "About us", nContact: "Contact",
-    login: "Sign in", profile: "Profile", footSlogan: "Together for clean Veedel.",
+    login: "Sign in", profile: "Profile", newsOne: "Profile, one of your spots is clean", newsMany: "Profile, {n} of your spots are clean", footSlogan: "Together for clean Veedel.",
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
@@ -2819,13 +2822,35 @@ async function loadMe() {
     try { me = await CV.rpc("my_profile"); } catch (e) { me = null; }
   }
   renderAuth();
+  loadNews();
 }
+
+// Eigene gemeldete Stellen, die jemand anderes weggeräumt hat: Zahl am Profil-Knopf, Liste mit Zeitpunkt im Profil
+let news = 0;
+async function loadNews() {
+  const uid = CV.user && CV.user.id;
+  let n = 0;
+  if (uid) { try { n = Number((await CV.rpc("my_cleaned_reports")).neu) || 0; } catch (e) { n = 0; } }
+  if (uid !== (CV.user && CV.user.id)) return;   // inzwischen ab- oder umgemeldet
+  news = n;
+  renderNews();
+}
+function renderNews() {
+  const on = !!CV.user, n = on ? news : 0, b = $("profBtn");
+  let i = b.querySelector("i");
+  if (!i) { i = document.createElement("i"); b.append(i); }
+  i.hidden = !n; i.textContent = n || "";
+  b.setAttribute("aria-label", n ? t(n === 1 ? "newsOne" : "newsMany").replace("{n}", n) : t(on ? "profile" : "login"));
+  $("login").textContent = t(on ? "profile" : "login") + (n ? " (" + n + ")" : "");
+}
+// Zurück aus dem Profil (Seite aus dem Zwischenspeicher) oder zurück im Tab: Zahl neu laden
+window.addEventListener("pageshow", (e) => { if (e.persisted) loadNews(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && CV.user) loadNews(); });
 
 function renderAuth() {
   const on = !!CV.user;
-  $("login").textContent = t(on ? "profile" : "login");
   // Profil-Knopf auf der Karte: immer Personen-Symbol (Simon, 15.12.2026); Ziel und Beschriftung je nach Anmeldung
-  $("profBtn").setAttribute("aria-label", t(on ? "profile" : "login"));
+  renderNews();
   document.body.classList.toggle("signed-in", on);
   $("newText").textContent = t(on ? "newTextAcc" : "newText");
   $("newPhotoRow").hidden = !on;
