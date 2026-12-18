@@ -366,8 +366,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   ausgeführt (live geprüft 18.12.2026); Test `routenpunkte_test.sql`.
   `20261216_18_konto_loeschen` (Konto löschen) ausgeführt, Edge Function `delete-account` Version 1 deployt
   (live geprüft 18.12.2026, Verify JWT aus); Test `konto_loeschen_test.sql`.
-  `20261218_19_moderation` (Rollen, Moderation, Protokoll) NOCH NICHT ausgeführt, Edge Function `moderate` NOCH NICHT
-  deployt (Verify JWT aus); Test `moderation_test.sql`. Reihenfolge: Migration, Edge Function, Admin eintragen, dann mergen.
+  `20261218_19_moderation` (Rollen, Moderation, Protokoll) ist ausgeführt (18.12.2026), Test `moderation_test.sql` live
+  bestanden; Edge Function `moderate` Version 1 deployt (Verify JWT aus). Vor dem Mergen den Admin eintragen (SQL nicht im Repo).
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
