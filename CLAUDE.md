@@ -291,6 +291,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Das Skript lädt `index.html` nur, wenn `my_staff_role()` eine Rolle meldet; geschützt wird allein in der Datenbank.
   Verschoben (laut Übergabe erlaubt): Konto sperren. Neuer Status oder neue Fotospalte: Moderation und
   `purge_old_data` mitdenken.
+* Fotos vergrößern (Übergabe Version 5, C1, 18.12.2026, Branch `foto-gross`): Tipp auf ein Foto (Pin-Fenster, Route,
+  Moderation) zeigt es über den ganzen Bildschirm (`#phView`), erneuter Tipp, Esc oder X schließt. Neue Fotostellen: `zoomable(img)`.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -367,7 +369,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261216_18_konto_loeschen` (Konto löschen) ausgeführt, Edge Function `delete-account` Version 1 deployt
   (live geprüft 18.12.2026, Verify JWT aus); Test `konto_loeschen_test.sql`.
   `20261218_19_moderation` (Rollen, Moderation, Protokoll) ist ausgeführt (18.12.2026), Test `moderation_test.sql` live
-  bestanden; Edge Function `moderate` Version 1 deployt (Verify JWT aus). Vor dem Mergen den Admin eintragen (SQL nicht im Repo).
+  bestanden; Edge Function `moderate` Version 1 deployt (Verify JWT aus). Admin eingetragen,
+  Foto entfernen und endgültig löschen live geprüft (18.12.2026).
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).

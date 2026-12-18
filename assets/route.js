@@ -727,7 +727,7 @@ function renderRoute() {
   if (meLL) kids.push(el("p", { className: "meta", text: tr("rtDist", { m: fmtM(dist(meLL, s)) }) }));
   if (route.cur !== 0) kids.push(el("button", { type: "button", className: "btn line", text: t("rtHereStart"), on: { click: () => setStartHere(route.cur) } }));
   if (s.description) kids.push(el("p", { text: s.description }));
-  if (s.photo) kids.push(el("div", { className: "thumbs" }, el("img", { src: CV.photoUrl(s.photo), alt: "", loading: "lazy" })));
+  if (s.photo) kids.push(el("div", { className: "thumbs" }, zoomable(el("img", { src: CV.photoUrl(s.photo), alt: "", loading: "lazy" }))));
 
   if (s.st !== "todo") {
     kids.push(el("p", { className: "strong", text: t(s.st === "done" ? "rtStDone" : s.st === "fake" ? "rtStFake" : "rtStSkip") }),
