@@ -182,7 +182,7 @@
       try { const c = await CV.rpc("mod_delete_preview", { p_report: r.id }); q.textContent = fill("mdq_delete", { c: c.cleanups, p: c.points, f: c.photos }); }
       catch (e) { toast(t(errKey(e.message))); return; }
     }
-    if (action === "photo") { const img = mkEl("img"); img.src = CV.photoUrl(o.photo); img.alt = ""; img.style.cssText = "max-width:100%;max-height:30svh;object-fit:contain;border-radius:8px"; form.append(zoomable(img)); }
+    if (action === "photo") { const img = mkEl("img"); img.crossOrigin = "anonymous"; img.src = CV.photoUrl(o.photo); img.alt = ""; img.style.cssText = "max-width:100%;max-height:30svh;object-fit:contain;border-radius:8px"; form.append(zoomable(img)); }
     if (action === "edit") editFields(form, r, o);
     // Grund
     const lab = mkEl("label", "field"), sel = mkEl("select");
@@ -325,7 +325,7 @@
     extra.append(...[...left].map((p) => photoDel(pinInfo.r, p)));
   }
   function photoDel(r, p) {
-    const f = mkEl("figure"), img = mkEl("img"); img.src = CV.photoUrl(p); img.alt = ""; img.loading = "lazy";
+    const f = mkEl("figure"), img = mkEl("img"); img.crossOrigin = "anonymous"; img.src = CV.photoUrl(p); img.alt = ""; img.loading = "lazy";
     f.append(zoomable(img), delBtn(r, p));
     return f;
   }
@@ -361,7 +361,7 @@
         const im = mkEl("div", "mimg");
         im.append(...q.photos.map((p) => {
           if (!q.own) return photoDel(q, p);
-          const a = mkEl("img"); a.src = CV.photoUrl(p); a.alt = ""; a.loading = "lazy"; return zoomable(a);
+          const a = mkEl("img"); a.crossOrigin = "anonymous"; a.src = CV.photoUrl(p); a.alt = ""; a.loading = "lazy"; return zoomable(a);
         }));
         li.append(im);
       }

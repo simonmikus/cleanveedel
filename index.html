@@ -1405,7 +1405,7 @@
 </main>
 
 <dialog class="phview" id="phView" data-i18n-aria="photoBig">
-  <img alt="">
+  <img alt="" crossorigin="anonymous">
   <button type="button" class="sheet-x" aria-label="Schließen" data-i18n-aria="close">×</button>
 </dialog>
 
@@ -1429,7 +1429,7 @@
   </form>
 </dialog>
 
-<script src="assets/cv.js?v=20261218e"></script>
+<script src="assets/cv.js?v=20261218f"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -1464,7 +1464,7 @@ const T = {
   de: {
     beta: "Testversion",
     nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nHelp: "Hilfe & Nummern", nAbout: "Über uns", nContact: "Kontakt",
-    login: "Anmelden", profile: "Profil", newsOne: "Profil, eine deiner Stellen ist sauber", newsMany: "Profil, {n} deiner Stellen sind sauber", footSlogan: "Zusammen für saubere Veedel.",
+    login: "Anmelden", profile: "Profil", newsOne: "Profil, eine Neuigkeit zu deinen Stellen", newsMany: "Profil, {n} Neuigkeiten zu deinen Stellen", footSlogan: "Zusammen für saubere Veedel.",
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Stellen diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
@@ -1704,7 +1704,7 @@ const T = {
   en: {
     beta: "Test version",
     nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nHelp: "Help & numbers", nAbout: "About us", nContact: "Contact",
-    login: "Sign in", profile: "Profile", newsOne: "Profile, one of your spots is clean", newsMany: "Profile, {n} of your spots are clean", footSlogan: "Together for clean Veedel.",
+    login: "Sign in", profile: "Profile", newsOne: "Profile, one update on your spots", newsMany: "Profile, {n} updates on your spots", footSlogan: "Together for clean Veedel.",
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
@@ -2826,11 +2826,12 @@ async function loadMe() {
 }
 
 // Eigene gemeldete Stellen, die jemand anderes weggeräumt hat: Zahl am Profil-Knopf, Liste mit Zeitpunkt im Profil
-let news = 0;
+let news = 0, newsOf = null;   // newsOf: Konto, zu dem die Zahl gehört
 async function loadNews() {
   const uid = CV.user && CV.user.id;
-  let n = 0;
-  if (uid) { try { n = Number((await CV.rpc("my_cleaned_reports")).neu) || 0; } catch (e) { n = 0; } }
+  if (uid !== newsOf) { news = 0; newsOf = uid; }
+  let n = news;   // bei einem Fehler bleibt die Zahl stehen
+  if (uid) { try { n = Number((await CV.rpc("my_cleaned_reports")).neu) || 0; } catch (e) { /* kein Netz */ } }
   if (uid !== (CV.user && CV.user.id)) return;   // inzwischen ab- oder umgemeldet
   news = n;
   renderNews();
@@ -2997,7 +2998,7 @@ async function loadStaff() {
   if (role && !modUi) {
     modLoading = modLoading || new Promise((ok) => {
       const el = document.createElement("script");
-      el.src = "assets/moderation.js?v=20261218d";
+      el.src = "assets/moderation.js?v=20261218e";
       el.onload = ok;
       el.onerror = () => { modLoading = null; ok(); };
       document.body.append(el);
@@ -3232,7 +3233,7 @@ function photoFig(path, label) {
   const f = document.createElement("figure");
   f.dataset.photo = path;              // Moderation: Knopf „Foto entfernen“ am Foto
   const img = document.createElement("img");
-  img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
+  img.crossOrigin = "anonymous"; img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
   // Foto fehlt (z. B. Konto gelöscht, Entscheidung Simon 16.12.2026): Bild samt Beschriftung ausblenden statt kaputtem Symbol
   img.addEventListener("error", () => f.remove());
   const cap = document.createElement("figcaption");
@@ -4020,6 +4021,6 @@ syncHead();
 loadMe();
 loadStaff();
 </script>
-<script src="assets/route.js?v=20261218b"></script>
+<script src="assets/route.js?v=20261218c"></script>
 </body>
 </html>

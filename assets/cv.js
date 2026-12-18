@@ -16,6 +16,11 @@ const CV = (() => {
   let session = null;
   try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
 
+  // Stand aus dem Speicher: Ein anderer Tab kann die Anmeldung inzwischen erneuert oder beendet haben
+  function stored() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return session; }
+  }
+
   // explicit: Abmelden durch die Person selbst (nicht nur abgelaufene Sitzung)
   function saveSession(s, explicit) {
     session = s && s.access_token
@@ -39,6 +44,7 @@ const CV = (() => {
       const code = data.error_code || data.code || data.error || "";
       const err = new Error(data.msg || data.message || data.error_description || "auth");
       err.code = String(code);
+      err.status = res.status;
       throw err;
     }
     return data;
@@ -119,26 +125,52 @@ const CV = (() => {
   }
 
   async function signOut() {
-    const tok = session && session.access_token;
+    const last = stored(), old = session && last && last.user.id === session.user.id ? last : session;
     // Zwischengespeicherte Route samt Fotos auf diesem Gerät löschen (assets/route.js)
     try { indexedDB.deleteDatabase("cleanveedel"); } catch (e) { /* kein IndexedDB */ }
     saveSession(null, true);
-    if (tok) {
-      fetch(CFG.url + "/auth/v1/logout", { method: "POST", headers: { apikey: CFG.key, Authorization: "Bearer " + tok } })
-        .catch(() => {});
-    }
+    if (!old) return;
+    // Auch beim Server abmelden (löscht dort IP-Adresse und Browserkennung); ein abgelaufener Schlüssel wird dafür
+    // erneuert. Höchstens 5 Sekunden warten, im Browser ist man schon abgemeldet.
+    const atServer = async () => {
+      const tok = fresh(old) ? old.access_token : (await authCall("token?grant_type=refresh_token", { refresh_token: old.refresh_token })).access_token;
+      await fetch(CFG.url + "/auth/v1/logout", { method: "POST", keepalive: true, headers: { apikey: CFG.key, Authorization: "Bearer " + tok } });
+    };
+    await Promise.race([atServer().catch(() => {}), new Promise((ok) => setTimeout(ok, 5000))]);
   }
 
   // Gültigen Zugangsschlüssel liefern, bei Bedarf erneuern
+  const fresh = (s) => s.expires_at - 60 > Date.now() / 1000;
+  let renewing = null;   // mehrere Aufrufe zugleich teilen sich eine Erneuerung (jeder Schlüssel dafür gilt nur einmal)
   async function token() {
     if (!session) return null;
-    if (session.expires_at - 60 > Date.now() / 1000) return session.access_token;
+    if (fresh(session)) return session.access_token;
+    if (!renewing) renewing = renew().finally(() => { renewing = null; });
+    return renewing;
+  }
+  // Hat ein anderer Tab die Anmeldung geändert, dessen Stand übernehmen statt den alten Schlüssel zu verbrauchen.
+  // Anderes Konto: übernehmen, aber den laufenden Aufruf nicht unter diesem Konto ausführen.
+  async function renew() {
+    const mine = session, adopt = () => {
+      const s = stored();
+      if (s && s.refresh_token === mine.refresh_token) return false;
+      saveSession(s);
+      return true;
+    };
+    const usable = () => (session && session.user.id === mine.user.id ? session.access_token : null);
+    if (adopt() && (!session || session.user.id !== mine.user.id || fresh(session))) return usable();
+    const used = session;
     try {
-      saveSession(await authCall("token?grant_type=refresh_token", { refresh_token: session.refresh_token }));
+      const s = await authCall("token?grant_type=refresh_token", { refresh_token: used.refresh_token });
+      if (session !== used) return usable();   // inzwischen abgemeldet
+      saveSession(s);
       return session.access_token;
     } catch (e) {
-      // Netzfehler (fetch wirft TypeError): angemeldet bleiben, der Aufruf scheitert als Netzfehler
-      if (e instanceof TypeError) throw e;
+      // Netzfehler (fetch wirft TypeError) oder Störung beim Server: angemeldet bleiben, nur dieser Aufruf scheitert
+      if (e instanceof TypeError || e.status >= 500 || e.status === 429) throw e;
+      if (session !== used) return usable();
+      const s = stored();
+      if (s && s.refresh_token !== used.refresh_token) { saveSession(s); return usable(); }
       saveSession(null);
       return null;
     }
@@ -192,6 +224,7 @@ const CV = (() => {
     if (!res.ok) { const e = new Error("upload"); e.status = res.status; throw e; }
     return path;
   }
+  // Bilder immer mit crossOrigin = "anonymous" laden (vor src setzen): Dann nimmt der Browser keine Cookies an
   const photoUrl = (path) => CFG.url + "/storage/v1/object/public/photos/" + path;
 
   return {
