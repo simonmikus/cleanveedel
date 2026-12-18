@@ -405,7 +405,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   Test `aufraeumen_test.sql` live bestanden.
   `20261218_23_aufraeumen_nachbesserung` und `cleanup-photos` Version 2 sind live (18.12.2026, Funktionen per Prüfsumme
   mit dem Repo verglichen).
-  `20261218_24_neuigkeiten` ist noch NICHT live, Test `neuigkeiten_test.sql`.
+  `20261218_24_neuigkeiten` ist ausgeführt (18.12.2026), Test `neuigkeiten_test.sql` live bestanden.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
