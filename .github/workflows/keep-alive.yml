@@ -1,0 +1,31 @@
+# Hält das kostenlose Supabase-Projekt wach: Es pausiert nach 7 Tagen ohne Aktivität.
+# Alle 3 Kalendertage (jeden Monat neu ab dem 1.), dazu per Hand: Actions → Supabase wach halten → Run workflow.
+# Rot bei HTTP-Fehler und bei leerer Antwort, GitHub schickt dann eine Mail.
+# Der Schlüssel ist der öffentliche Publishable Key (steht auch in assets/cv.js), kein Geheimnis.
+name: Supabase wach halten
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://ifnouiasuwgcgjztgcrb.supabase.co/rest/v1/reports?select=id&limit=1
+      KEY: sb_publishable_DvQyYZBhYNmFQ4N99mSPpg_WU5LL071
+    steps:
+      - name: Eine Meldung lesen
+        shell: bash
+        run: |
+          set -euo pipefail
+          body=$(curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 10 -H "apikey: $KEY" "$URL")
+          if [[ "$body" != *'"id"'* ]]; then
+            echo "::error::Leere oder unerwartete Antwort: ${body:0:200}"
+            exit 1
+          fi
+          echo "Supabase antwortet."
