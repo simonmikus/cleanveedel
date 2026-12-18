@@ -274,6 +274,23 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Im Fenster „Müll melden“ steht bei Scherben oder Gefahr „Nicht anfassen. Verletzungs- und Infektionsgefahr.“,
   bei nur Giftköder/Lebensgefahr weiter „Nicht anfassen.“
   Block Müll: „Bestellen“ und „Anmelden“ mit grünem Rahmen (`.hact.g`), „Wertstoff-Center“ mit gelbem (`.hact.y`).
+* Moderation (Entscheidung Simon, 17./18.12.2026, Branch `moderation`, Migration `20261218_19`, `assets/moderation.js`):
+  Rollen in `staff_roles`: Admin (nur Simon, einmalig per SQL, Abfrage nicht im Repo) und Moderatoren (ernennt der Admin
+  in der Anwendung über die E-Mail-Adresse). Kein TOTP. Ernennen, Entfernen und endgültig löschen nur mit
+  Anmeldung von höchstens 15 Minuten (`amr`). Der letzte Admin kann sich nicht entfernen; löscht er sein Konto, ist die Rolle weg.
+  Moderatoren moderieren nichts Eigenes, der Admin schon (gemeldet, abgehakt, Team-Route mitgemacht; Teilnahme nach 31 Tagen nicht mehr bekannt).
+  Jede Aktion nur über `mod_*`/`staff_*`, mit Grund, genau ein Eintrag in `moderation_log` (Fotopfade nie, 12 Monate).
+  Ausblenden ist der Standard statt Löschen, Punkte bleiben; `report_hidden` merkt den vorherigen Status.
+  Foto entfernen und endgültig löschen nur über die Edge Function `moderate` (Verify JWT aus, erst Datei, dann Verweis).
+  Schalter `community_reset_enabled` (`app_settings`): aus = zwei Konten stufen nicht mehr zurück, Hinweise nur in die
+  Prüfliste. Zusätze gegenüber der Übergabe: „Hinweise verwerfen“ (`mod_dismiss`) und Grund „Geprüft, in Ordnung“,
+  sonst blieben geprüfte Stellen ewig in der Prüfliste. Abhakungen sind nur noch zu Stellen öffentlich lesbar, die auf der
+  Karte sind (auch archivierte nicht mehr). Der alte Zähl-Trigger `flag_after_insert` aus `schema.sql` fehlte live schon;
+  die Migration entfernt ihn überall. Unabhängig geprüft 18.12.2026. Bekanntes Risiko (offen für Simon): Ein Moderator kann eine
+  fremde Abhakung wieder öffnen, selbst abhaken und den Punkt bekommen (steht im Protokoll).
+  Das Skript lädt `index.html` nur, wenn `my_staff_role()` eine Rolle meldet; geschützt wird allein in der Datenbank.
+  Verschoben (laut Übergabe erlaubt): Konto sperren. Neuer Status oder neue Fotospalte: Moderation und
+  `purge_old_data` mitdenken.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -342,14 +359,16 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   nachts von `purge_old_data()` wieder gelöscht) ist ausgeführt (03.12.2026), Test `abholen_test.sql` bestanden.
   `20261203_13_team_routen` (Team-Routen, s. o.; `reserve_reports` nur noch über `create_team_route`,
   Zeitplan `team-routes` alle 15 Minuten) ist ausgeführt (04.12.2026), Test `team_routen_test.sql` bestanden.
-  Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern; löscht auch Fake-Hinweise). Neue Änderungen immer als neue Datei.
+  Fake-Meldung wiederherstellen in der Moderation („Einblenden“) oder mit `select public.restore_report('<id>');` (nicht Status direkt ändern; löscht auch Fake-Hinweise). Neue Änderungen immer als neue Datei.
   `20261205_14_kategorien_abstand`, `_15_ergaenzungen_fake`, `_16_zurueckstufen` (PR #8) sind
   ausgeführt (06.12.2026), Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` bestanden. Edge Function `submit-report` Version 9 deployt (06.12.2026).
   `20261212_17_routenpunkte_eigene_gefahr` (Punkte-Vorschau, eigene Gefahr-Meldungen, nur lesende Funktionen) ist
-  NOCH NICHT ausgeführt; Test `routenpunkte_test.sql`. Ohne sie fehlen nur Punktehinweis und Kasten im Pin-Fenster später.
-  `20261216_18_konto_loeschen` (Konto löschen) NOCH NICHT ausgeführt; Test `konto_loeschen_test.sql`. Edge Function
-  `delete-account` NOCH NICHT deployt (Verify JWT aus). Ohne beide scheitert nur der Knopf „Konto löschen“ mit Hinweis.
-* Skripte `assets/cv.js` und `assets/route.js` werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
+  ausgeführt (live geprüft 18.12.2026); Test `routenpunkte_test.sql`.
+  `20261216_18_konto_loeschen` (Konto löschen) ausgeführt, Edge Function `delete-account` Version 1 deployt
+  (live geprüft 18.12.2026, Verify JWT aus); Test `konto_loeschen_test.sql`.
+  `20261218_19_moderation` (Rollen, Moderation, Protokoll) ist ausgeführt (18.12.2026), Test `moderation_test.sql` live
+  bestanden; Edge Function `moderate` Version 1 deployt (Verify JWT aus). Vor dem Mergen den Admin eintragen (SQL nicht im Repo).
+* Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
@@ -467,7 +486,7 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Später mit der AWB (erst nach Zusage, NICHT BAUEN): Neue Depots mit Foto werden der AWB automatisch gemeldet. Die AWB
      markiert ein Depot als „Abholung kommt“ (Pin blau, Fenster mit blauem Rahmen). Blau markierte Depots kann niemand
      außer der AWB beseitigen oder ändern (in der Datenbank erzwingen, nicht nur im Browser). Neuer Status, eigene Rolle
-     für AWB-Konten mit eigener RLS. Plan in `docs/plan-awb.md`, Sicherheitsregeln unabhängig prüfen lassen.
+     für AWB-Konten mit eigener RLS (geändert 17.12.2026: kein AWB-Konto, sondern geheimer Link je Depot). Plan in `docs/plan-awb.md`, Sicherheitsregeln unabhängig prüfen lassen.
      Anfrage an die AWB ist als Gmail-Entwurf vorbereitet (03.12.2026), Antwort abwarten.
 14. Supabase wach halten (Entscheidung Simon, 03.12.2026): Kostenlose Supabase-Projekte pausieren nach 7 Tagen ohne
    Aktivität. GitHub Actions Workflow `.github/workflows/keep-alive.yml`, alle 5 Tage (`cron: "17 6 */5 * *"`) und per

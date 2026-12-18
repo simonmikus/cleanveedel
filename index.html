@@ -2883,6 +2883,32 @@ $("authForm").addEventListener("submit", async (e) => {
   }
 });
 window.addEventListener("cv-auth", loadMe);
+
+// ---------- Moderation (Übergabe Version 5, PR B) ----------
+// Admin und Moderatoren: assets/moderation.js wird nur nachgeladen, wenn die Datenbank dem Konto eine Rolle meldet.
+// Geschützt wird in der Datenbank (Migration 20261218_19), nicht hier.
+let modUi = null, modLoading = null, modSeq = 0;
+async function loadStaff() {
+  const n = ++modSeq;
+  let role = null;
+  if (CV.user) {
+    try { role = await CV.rpc("my_staff_role"); } catch (e) { /* ohne Migration 19 oder Netzfehler: keine Moderation */ }
+  }
+  if (n !== modSeq) return;                 // inzwischen ab- oder umgemeldet
+  if (role && !modUi) {
+    modLoading = modLoading || new Promise((ok) => {
+      const el = document.createElement("script");
+      el.src = "assets/moderation.js?v=20261218b";
+      el.onload = ok;
+      el.onerror = () => { modLoading = null; ok(); };
+      document.body.append(el);
+    });
+    await modLoading;
+    if (n !== modSeq) return;
+  }
+  if (modUi) modUi.setRole(role || null);
+}
+window.addEventListener("cv-auth", loadStaff);
 // Link aus der Mail „Passwort zurücksetzen“: neues Passwort festlegen lassen
 CV.consumeAuthLink().then((kind) => {
   if (kind === "recovery") { showAuth("newpass"); $("aPass").focus(); }
@@ -3087,6 +3113,7 @@ let pinSeq = 0;
 const fmtDate = (d) => new Date(d).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
 function photoFig(path, label) {
   const f = document.createElement("figure");
+  f.dataset.photo = path;              // Moderation: Knopf „Foto entfernen“ am Foto
   const img = document.createElement("img");
   img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
   // Foto fehlt (z. B. Konto gelöscht, Entscheidung Simon 16.12.2026): Bild samt Beschriftung ausblenden statt kaputtem Symbol
@@ -3161,11 +3188,12 @@ async function renderPinPhotos(r) {
     if (c.before_photo_path && c.before_photo_path !== r.photo_path) th.append(photoFig(c.before_photo_path, t("lbBefore")));
     if (c.after_photo_path) th.append(photoFig(c.after_photo_path, t("lbAfter")));
     const mine = disputes.filter((d) => d.cleanup_id === c.id);
-    for (const d of mine) th.append(photoFig(d.photo_path, t("lbNotClean")));
+    for (const d of mine) if (d.photo_path) th.append(photoFig(d.photo_path, t("lbNotClean")));
     wrap.append(p, th);
     for (const d of mine) if (d.note) { const n = document.createElement("p"); n.className = "note"; n.textContent = t("lbNotClean") + ": " + d.note; wrap.append(n); }
     return wrap;
   }));
+  if (modUi) modUi.photos();
 }
 
 // „Hier liegt noch mehr“ und „Hier ist nicht sauber“ auf- und zuklappen
@@ -3243,6 +3271,7 @@ function openPin(r) {
   renderVeedel(r);
   renderPinPhotos(r);
   renderGov(r);
+  if (modUi) modUi.pin(r);
   showPanel("p-pin");
   focusOn(L.latLng(r.lat, r.lng));
 }
@@ -3306,7 +3335,7 @@ function renderGov(r, open) {
 }
 
 map.on("click", (e) => {
-  if (demoOn) return;                 // Demo-Ablauf: Vorschau, kein Melden
+  if (demoOn || (modUi && modUi.moving)) return;   // Demo-Ablauf: Vorschau, kein Melden; Moderation verschiebt eine Stelle
   if (routeMode === "plan") return;   // beim Planen werden nur Punkte angetippt
   if (CLICK_TO_REPORT) { clickToReport(e.latlng); return; }
   if (map.getZoom() < ZOOM_REPORT) { toast(t("closer")); return; }
@@ -3862,6 +3891,7 @@ function applyLang() {
   const r = selId !== null && reports.find((x) => x.id === selId);
   if (r) openPin(r); else draw();
   if (routeLang) routeLang();
+  if (modUi) modUi.lang();
 }
 $("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 
@@ -3871,6 +3901,7 @@ applyLang();
 onZoom();
 syncHead();
 loadMe();
+loadStaff();
 </script>
 <script src="assets/route.js?v=20261217a"></script>
 </body>
