@@ -460,7 +460,12 @@
   function setRole(r) {
     role = r;
     mapBtn.hidden = !r;
-    if (!r) { queue = []; box.hidden = true; if (main.d.open) main.d.close(); if (ask.d.open) ask.d.close(); reports = reports.filter((x) => x.status !== "hidden"); return; }
+    if (!r) { queue = []; box.hidden = true; if (main.d.open) main.d.close(); if (ask.d.open) ask.d.close(); 
+      const gone = reports.find((x) => x.id === selId && x.status === "hidden");
+      reports = reports.filter((x) => x.status !== "hidden");
+      if (gone) closePanel(); else draw();
+      return;
+    }
     setCount(); loadQueue();
     const sel = selId !== null && reports.find((x) => x.id === selId);
     if (sel) pinBox(sel);

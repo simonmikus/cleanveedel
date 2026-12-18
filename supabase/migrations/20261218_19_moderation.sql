@@ -69,22 +69,23 @@ revoke all on public.staff_roles, public.report_hidden, public.moderation_log, p
   from public, anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------
--- 2. Ausgeblendete Stellen: auch ihre Beseitigungen (Fotopfade) nicht mehr öffentlich lesbar
---    Bisher: cleanups für alle lesbar (using true), auch zu ausgeblendeten Meldungen.
+-- 2. Beseitigungen (Fotopfade) nur noch zu Stellen lesbar, die auf der Karte sind (wie bei reports)
+--    Bisher: cleanups für alle lesbar (using true), auch zu ausgeblendeten Meldungen. Archivierte zählen mit zu
+--    „nicht sichtbar“: sonst wären ausgeblendete nach 12 Monaten (hidden → archived) wieder lesbar.
 -- ---------------------------------------------------------------------
-create function public.report_is_hidden(p_report uuid)
+create function public.report_is_visible(p_report uuid)
 returns boolean
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.reports where id = p_report and status = 'hidden');
+  select exists (select 1 from public.reports where id = p_report and status in ('open', 'marked', 'depot', 'cleaned'));
 $$;
 
 drop policy "Beseitigungen sind lesbar" on public.cleanups;
 create policy "Beseitigungen sind lesbar" on public.cleanups
-  for select using (not public.report_is_hidden(report_id));
+  for select using (public.report_is_visible(report_id));
 
 -- ---------------------------------------------------------------------
 -- 3. Foto entfernen: Beseitigung mit Fotos darf danach ohne Fotopfad bestehen (Punkte bleiben)
@@ -378,6 +379,12 @@ begin
   update public.reports set categories = n.categories, category = n.category, danger = n.danger, deadly = n.deadly,
     description = n.description, lat = n.lat, lng = n.lng, stadtteil = n.stadtteil
   where id = p_report;
+  -- Abhakung zählt für das Veedel des Fundorts: mitziehen, außer es ist das eigene Veedel der Person
+  if n.stadtteil is distinct from r.stadtteil then
+    update public.cleanups c set stadtteil = n.stadtteil
+    where c.report_id = p_report and c.stadtteil = r.stadtteil
+      and not exists (select 1 from public.profiles p where p.id = c.user_id and p.stadtteil = r.stadtteil);
+  end if;
   perform public.mod_write(uid, v, 'edit', p_report, p_reason, b, a);
   return json_build_object('categories', n.categories, 'category', n.category, 'danger', n.danger, 'deadly', n.deadly,
     'description', n.description, 'lat', n.lat, 'lng', n.lng, 'stadtteil', n.stadtteil);
@@ -595,10 +602,12 @@ declare
   v text := public.mod_begin(p_actor, p_report, p_reason);
   n jsonb;
   c uuid;
+  f text[];
 begin
   if v <> 'admin' then
     raise exception 'forbidden';
   end if;
+  f := public.mod_report_photos(p_report);   -- für den zweiten Durchgang: seit mod_delete_check kann ein Foto dazugekommen sein
   n := public.mod_delete_counts(p_report);
   -- Team-Punkte stehen als Summe bei den Konten: erst zurücksetzen (rechnet neu), dann löschen
   select id into c from public.cleanups where report_id = p_report and demoted_at is null;
@@ -608,7 +617,7 @@ begin
   update public.moderation_log set before = null, after = null where report_id = p_report;
   delete from public.reports where id = p_report;
   perform public.mod_write(p_actor, v, 'delete', p_report, p_reason, n, null);
-  return n;
+  return n || jsonb_build_object('files', f);
 end;
 $$;
 
@@ -836,6 +845,37 @@ $$;
 -- ---------------------------------------------------------------------
 -- 9. Vorhandene Funktionen: Schalter beim Zurückstufen, Speicherfristen
 -- ---------------------------------------------------------------------
+-- Alter Zähler aus schema.sql (blendet ab 3 Hinweisen aus und zählt auch verworfene mit, so könnte ein einzelnes Konto
+-- ausblenden). Live schon entfernt (geprüft 18.12.2026), hier für jede Datenbank aus dem Repo. Ausblenden entscheidet
+-- allein flag_fake (zwei verschiedene Konten).
+drop trigger if exists flag_after_insert on public.flags;
+drop function if exists public.on_flag_insert();
+
+-- Unverändert aus 20261205_15, dazu: Vermerk „von Hand ausgeblendet“ löschen
+create or replace function public.restore_report(p_report uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  n_clean int;
+  n_flag  int;
+begin
+  delete from public.cleanups where report_id = p_report and kind = 'fake';
+  get diagnostics n_clean = row_count;
+  delete from public.flags where report_id = p_report and reason = 'fake';
+  get diagnostics n_flag = row_count;
+  if n_clean = 0 and n_flag = 0 then
+    raise exception 'not_fake';
+  end if;
+  update public.reports set status = 'open', cleaned_at = null, marked_at = null,
+                            flag_count = (select count(*) from public.flags where report_id = p_report)
+  where id = p_report and status = 'hidden';
+  delete from public.report_hidden where report_id = p_report;
+end;
+$$;
+
 -- Unverändert aus 20261205_16 bis auf den Schalter
 create or replace function public.dispute_cleanup(p_report uuid, p_photo text, p_note text default null)
 returns text
@@ -996,7 +1036,7 @@ $$;
 --     erst alles entziehen, dann gezielt vergeben.
 -- ---------------------------------------------------------------------
 revoke execute on function
-  public.report_is_hidden(uuid), public.is_admin(), public.is_staff(), public.setting_on(text), public.login_is_fresh(),
+  public.report_is_visible(uuid), public.is_admin(), public.is_staff(), public.setting_on(text), public.login_is_fresh(),
   public.mod_role(uuid), public.mod_is_own(uuid, uuid), public.mod_begin(uuid, uuid, text),
   public.mod_write(uuid, text, text, uuid, text, jsonb, jsonb, bigint, uuid), public.mod_last(uuid, text),
   public.my_staff_role(), public.mod_hide(uuid, text, uuid), public.mod_unhide(uuid, text),
@@ -1009,8 +1049,8 @@ revoke execute on function
   public.admin_set_community_reset(boolean)
   from public, anon, authenticated, service_role;
 
--- Die Lese-Regel von cleanups braucht sie für alle; verrät nur „ausgeblendet ja/nein“ zu einer bekannten ID
-grant execute on function public.report_is_hidden(uuid) to anon, authenticated, service_role;
+-- Die Lese-Regel von cleanups braucht sie für alle; verrät nur „auf der Karte ja/nein“ zu einer bekannten ID
+grant execute on function public.report_is_visible(uuid) to anon, authenticated, service_role;
 -- Jede dieser Funktionen prüft die Rolle selbst
 grant execute on function
   public.my_staff_role(), public.mod_hide(uuid, text, uuid), public.mod_unhide(uuid, text),

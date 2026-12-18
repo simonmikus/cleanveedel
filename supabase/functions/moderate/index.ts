@@ -117,5 +117,12 @@ Deno.serve(async (req) => {
   }
   const { data: counts, error: doneErr } = await db.rpc("mod_delete_done", args);
   if (doneErr) return dbError("delete_done", doneErr.message);
-  return reply(200, { ok: true, ...counts });
+  // Zweiter Durchgang: ein Foto, das zwischen Prüfung und Löschen dazukam, hat jetzt keinen Verweis mehr
+  const { files: left, ...rest } = (counts ?? {}) as { files?: string[] };
+  const extra = (left ?? []).filter((f) => !(files ?? []).includes(f));
+  if (extra.length) {
+    const { error: rmErr } = await db.storage.from(BUCKET).remove(extra);
+    if (rmErr) console.error("storage remove failed (second pass)", rmErr.message);
+  }
+  return reply(200, { ok: true, ...rest });
 });

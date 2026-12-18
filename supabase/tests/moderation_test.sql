@@ -318,6 +318,50 @@ begin
   perform pg_temp.want('Einträge bleiben', (select count(*)::text from moderation_log), n0::text);
   perform pg_temp.want('ohne Konto', (select count(*)::text from moderation_log where actor_id = mo), '0');
 
+  -- ================= Funde der unabhängigen Prüfung (18.12.2026) =================
+  insert into staff_roles (user_id, role) values (m2, 'moderator');
+  -- Verworfene Fake-Hinweise zählen nicht weiter: ein einzelnes Konto blendet nie aus
+  select id into x from reports where status = 'open' and reporter_id is distinct from v1 and reporter_id is distinct from m2
+    and not exists (select 1 from reservations v where v.report_id = reports.id)
+    and not exists (select 1 from flags f where f.report_id = reports.id)
+    and not exists (select 1 from cleanups c where c.report_id = reports.id) limit 1;
+  if x is null then
+    insert into reports (lat, lng, categories) values (lat0 + .004, lng0, array['plastik']) returning id into x;
+  end if;
+  update reports set photo_path = coalesce(photo_path, 'test/flag.jpg') where id = x;
+  delete from flags where user_id = v1;
+  for i in 1..4 loop
+    perform pg_temp.want('Fake-Hinweis ' || i, pg_temp.api(v1, format('select flag_fake(%L)', x)), 'ok');
+    perform pg_temp.want('bleibt offen ' || i, (select status::text from reports where id = x), 'open');
+    perform pg_temp.want('verwerfen ' || i, pg_temp.api(m2, format('select mod_dismiss(%L, ''geprueft'')', x)), 'ok');
+  end loop;
+  -- Ort korrigiert: die Abhakung zählt für das neue Veedel, außer es ist das eigene Veedel der Person
+  select c.report_id into x from cleanups c join reports r on r.id = c.report_id
+  where c.counts and c.demoted_at is null and r.status = 'archived' limit 1;
+  update reports set status = 'cleaned', cleaned_at = now() where id = x;
+  update cleanups c set stadtteil = r.stadtteil from reports r where r.id = x and c.report_id = x;
+  perform pg_temp.want('Ort ändern', pg_temp.api(ad, format('select mod_edit(%L, ''ort'', array[''glas''], null, 50.9400, 6.9900)', x)), 'ok');
+  perform pg_temp.want('Veedel ist neu', (select (stadtteil <> stadtteil_at(lat0, lng0))::text from reports where id = x), 'true');
+  perform pg_temp.want('Abhakung zieht mit', (select (c.stadtteil = r.stadtteil)::text from cleanups c join reports r on r.id = c.report_id
+    where r.id = x and c.demoted_at is null), 'true');
+  update profiles p set stadtteil = c.stadtteil from cleanups c where c.report_id = x and c.demoted_at is null and p.id = c.user_id;
+  perform pg_temp.want('Ort zurück', pg_temp.api(ad, format('select mod_edit(%L, ''ort'', array[''glas''], null, %s, %s)', x, lat0, lng0)), 'ok');
+  perform pg_temp.want('eigenes Veedel bleibt', (select (c.stadtteil <> r.stadtteil)::text from cleanups c join reports r on r.id = c.report_id
+    where r.id = x and c.demoted_at is null), 'true');
+  update reports set status = 'archived' where id = x;
+  -- Ausgeblendete Stelle mit gezählter Abhakung: nach 12 Monaten archiviert, Abhakung trotzdem nicht öffentlich
+  select c.report_id into x from cleanups c join reports r on r.id = c.report_id
+  where c.counts and c.demoted_at is null and r.status = 'archived' limit 1;
+  perform pg_temp.want('archivierte Stelle mit Abhakung da', (x is not null)::text, 'true');
+  update reports set status = 'hidden', created_at = now() - interval '13 months' where id = x;
+  perform purge_old_data();
+  perform pg_temp.want('nach 12 Monaten archiviert', (select status::text from reports where id = x), 'archived');
+  perform set_config('request.jwt.claims', '', true);
+  execute 'set local role anon';
+  select count(id) into n0 from cleanups where report_id = x;
+  execute 'reset role';
+  perform pg_temp.want('anon liest archivierte Abhakung nicht', n0::text, '0');
+
   if exists (select 1 from bad) then
     raise exception 'moderation test failed:%', (select E'\n  ' || string_agg(t, E'\n  ') from bad);
   end if;

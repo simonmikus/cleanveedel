@@ -284,7 +284,10 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Foto entfernen und endgültig löschen nur über die Edge Function `moderate` (Verify JWT aus, erst Datei, dann Verweis).
   Schalter `community_reset_enabled` (`app_settings`): aus = zwei Konten stufen nicht mehr zurück, Hinweise nur in die
   Prüfliste. Zusätze gegenüber der Übergabe: „Hinweise verwerfen“ (`mod_dismiss`) und Grund „Geprüft, in Ordnung“,
-  sonst blieben geprüfte Stellen ewig in der Prüfliste. Abhakungen ausgeblendeter Stellen sind nicht mehr öffentlich lesbar.
+  sonst blieben geprüfte Stellen ewig in der Prüfliste. Abhakungen sind nur noch zu Stellen öffentlich lesbar, die auf der
+  Karte sind (auch archivierte nicht mehr). Der alte Zähl-Trigger `flag_after_insert` aus `schema.sql` fehlte live schon;
+  die Migration entfernt ihn überall. Unabhängig geprüft 18.12.2026. Bekanntes Risiko (offen für Simon): Ein Moderator kann eine
+  fremde Abhakung wieder öffnen, selbst abhaken und den Punkt bekommen (steht im Protokoll).
   Das Skript lädt `index.html` nur, wenn `my_staff_role()` eine Rolle meldet; geschützt wird allein in der Datenbank.
   Verschoben (laut Übergabe erlaubt): Konto sperren. Neuer Status oder neue Fotospalte: Moderation und
   `purge_old_data` mitdenken.
