@@ -1,6 +1,6 @@
 # Plan: Depots beseitigen und AWB (Aufgabe 13)
 
-Stand 03.12.2026. Nur Plan, noch nichts gebaut. Bereits umgesetzt (Migration `20261203_10`):
+Stand 03.12.2026, Teil B geändert 18.12.2026. Nur Plan, noch nichts gebaut. Bereits umgesetzt (Migration `20261203_10`):
 Ein Depot bleibt offen, bis es beseitigt ist; die Regel „nach 30 Tagen automatisch erledigt“ ist gestrichen.
 Depots werden nach 12 Monaten archiviert, nicht gelöscht.
 
@@ -36,54 +36,60 @@ Offen: Ob Wertstoffhöfe Säcke aus Sammelaktionen kostenlos annehmen, mit der A
 könnte alle Depots auf einmal „abholen“ und damit von der Karte nehmen. Vorschlag: höchstens 10 pro Tag
 und Konto (wie „ohne Foto“), gezählt über `cleanups.picked_up_at`; dafür eine Spalte `picked_up_by` ergänzen.
 
-## Teil B: AWB (erst nach Zusage der AWB, NICHT bauen)
+## Teil B: AWB (nach dem Pilot, voraussichtlich ab März 2027, NICHT bauen)
 
-Ziel: Neue Depots mit Foto gehen automatisch an die AWB. Die AWB markiert ein Depot als „Abholung kommt“
-(Pin blau, Fenster mit blauem Rahmen). Solche Depots kann nur die AWB beseitigen oder ändern.
+Geändert 17.12.2026 (Entscheidung Simon): Die AWB bekommt **kein Konto**, sondern pro Depot einen geheimen Link in der Mail.
+Mails mit Knöpfen an die Betriebshöfe sind mit der AWB grundsätzlich abgestimmt.
+
+Voraussetzungen vor dem Bau: Empfängeradresse der AWB und rechtliche Prüfung der Datenweitergabe.
+
+### Ablauf
+
+1. Neues Depot → Mail an die AWB mit Ort, Zeit, Kategorien und dem geheimen Link.
+2. Der Link öffnet eine Seite mit den Knöpfen „Abholung kommt“ und „Abgeholt“.
+   **Erst der Knopf ändert etwas**, nie das Öffnen. Sonst haken Mail-Scanner, die Links vorab aufrufen, Depots ab.
+3. „Abholung kommt“ → Pin blau, Fenster mit blauem Rahmen. „Abgeholt“ → Stelle sauber.
+
+Kein Foto, keine Punkte, keine Wertung für die AWB. Die Punkte der Freiwilligen bleiben. Die Grenze von 10 Abholungen
+pro Tag und Konto gilt hier nicht.
 
 ### Datenbank (neue Migrationsdateien)
 
 1. Status: `alter type report_status add value 'pickup_scheduled'` (eigene Datei, weil neue Enum-Werte
    nicht in derselben Transaktion benutzt werden dürfen).
-2. Rolle: Tabelle `awb_accounts (user_id uuid primary key references auth.users, created_at)`. RLS an,
-   **keine** Rechte für `anon`/`authenticated`; Einträge setzt nur Simon im SQL-Editor.
-   Hilfsfunktion `is_awb()` (security definer, `stable`, liest `awb_accounts` für `auth.uid()`).
-3. Funktionen (security definer, `revoke` von `public`, `grant` nur an `authenticated`):
-   * `awb_schedule_pickup(p_report)`: nur wenn `is_awb()`, nur von `depot` nach `pickup_scheduled`.
-   * `awb_unschedule(p_report)`: zurück auf `depot` (Abholung fällt aus).
-   * `mark_picked_up(p_report)`: Depot mit `pickup_scheduled` nur wenn `is_awb()`, sonst Fehler `awb_only`.
-4. Absicherung in der Datenbank, nicht nur im Browser: Trigger `before update or delete on reports` und
-   `before insert on cleanups`, der jede Änderung an Meldungen mit `pickup_scheduled` ablehnt, wenn nicht `is_awb()`.
-   Gilt auch für Fake-Markieren, Reservieren (Route) und Wortfilter-Korrekturen. Prüfen, ob `restore_report`
-   und `purge_old_data` (laufen als Eigentümer) davon ausgenommen sein müssen.
-5. Lese-Policy für `reports` um `pickup_scheduled` erweitern; Rangliste, Statistik und Zahl im Knopf „Depots“
-   zählen `pickup_scheduled` als Depot.
-6. Tests `supabase/tests/awb_test.sql`: normales Konto kann blaues Depot nicht abholen, markieren, reservieren
-   oder abhaken; AWB-Konto kann; Nicht-AWB kann `awb_schedule_pickup` nicht aufrufen; Endzeile „awb test ok“.
+2. Tabelle `depot_links (report_id, token_hash, expires_at, created_at)`: Link lang und zufällig, nur als Hash gespeichert
+   (wie bei Team-Routen), nur für dieses eine Depot, mit Ablaufdatum. RLS an, keine Rechte für die API.
+   Schlüssel im Link hinter „#“, damit er in keinem Server-Protokoll landet.
+3. Funktionen (security definer), die den Schlüssel prüfen statt eines Kontos: Depot ansehen (nur lesen),
+   „Abholung kommt“, „Abholung fällt aus“ (zurück auf Depot), „Abgeholt“. Ungültig, abgelaufen und fremdes Depot
+   geben dieselbe Antwort.
+4. Blaue Depots ändert nur die AWB (über ihren Link), **Ausnahme: Admin** (`is_admin()`, Migration `20261218_19`).
+   In der Datenbank erzwingen, nicht nur im Browser: `mark_picked_up`, Markieren, Fake, Reservieren, Zurücksetzen.
+   Läuft der Link ab, ohne dass abgeholt wurde, wird das Depot wieder orange.
+5. Lese-Policy, Rangliste, Statistik, Moderation (`mod_*`, `purge_old_data`) und die Zahl im Knopf „Depots“ kennen
+   `pickup_scheduled` als Depot.
+6. Tests `supabase/tests/awb_test.sql`: Öffnen ändert nichts; falscher, abgelaufener und fremder Schlüssel scheitern;
+   normales Konto kann blaue Depots nicht ändern, Admin schon; keine Punkte; Endzeile „awb test ok“.
+
+Entfällt gegenüber dem Stand vom 03.12.2026: Tabelle `awb_accounts`, Funktion `is_awb()`, eigene Rolle für AWB-Konten.
 
 ### Meldung an die AWB
 
-* Weg nach Wunsch der AWB (Antwort abwarten): E-Mail je neuem Depot, tägliche Sammel-Mail oder eine
-  Liste, die AWB-Konten auf der Seite sehen. Die Liste braucht keinen neuen Dienst und kostet nichts;
-  E-Mail bräuchte einen Versanddienst (Kosten und Datenschutz prüfen, Budget unter 5 €/Monat).
-* Nur Depots mit Foto. Übermittelt werden Ort, Zeit, Kategorie, Foto; nie Konto, Name oder `photo_key`.
-* Fotos können Personen oder Kennzeichen zeigen: vor der Weitergabe klären, ob die AWB das Foto wirklich
-  braucht oder ob Ort und Anzahl Säcke reichen.
+* Übermittelt werden nur Ort, Zeit, Kategorien und der Link; nie Konto, Name oder Fotopfad.
+* Versand über Resend (schon im Einsatz). Tagesgrenze des kostenlosen Tarifs beachten.
 
 ### Seite
 
-* Pin blau mit „D“, Fenster mit blauem Rahmen, Text „Abholung durch die AWB geplant“; ohne Knöpfe für
-  Nicht-AWB-Konten. AWB-Konten sehen „Abholung geplant“ / „Abgeholt“.
+* Pin blau mit „D“, Fenster mit blauem Rahmen, Text „Abholung durch die AWB geplant“, ohne Knöpfe (außer Admin).
+* Eigene kleine Seite für den Link, ohne Anmeldung, groß und am Handy bedienbar.
 * Erklärung in „Fragen“ (q2/a2) ergänzen, DE/EN.
 
-### Rechtstexte
+### Rechtstexte und Prüfung
 
-* `datenschutz.html` und `privacy.html`: Weitergabe an die AWB (Empfänger, Zweck, Rechtsgrundlage, welche Daten),
-  AWB-Konten als eigene Rolle. Unabhängig prüfen lassen.
-* Sicherheitsregeln (Rolle, Trigger, Funktionen) unabhängig prüfen lassen.
+* `datenschutz.html` und `privacy.html`: Weitergabe an die AWB (Empfänger, Zweck, Rechtsgrundlage, welche Daten).
+* Sicherheitsregeln (Link, Funktionen, Sperre) und Rechtstexte unabhängig prüfen lassen.
 
 ## Offene Fragen an Simon
 
 1. Text für Teil A freigeben (oder ändern).
-2. Tagesgrenze für „Abgeholt“ (Vorschlag 10) als eigene kleine Aufgabe aufnehmen?
-3. Teil B: nach Antwort der AWB den Meldeweg festlegen.
+2. Teil B: Empfängeradresse der AWB und rechtliche Prüfung.

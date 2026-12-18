@@ -43,7 +43,7 @@
 
 <main>
   <h2>Privacy policy</h2>
-  <p class="stand">As of: 16 December 2026</p>
+  <p class="stand">As of: 18 December 2026</p>
   <p class="binding">This is a translation for your convenience. Only the
   <a href="datenschutz.html" lang="de">German version (Datenschutzerklärung)</a> is legally binding.</p>
 
@@ -86,8 +86,23 @@
   (collected bags waiting for pick-up) remain on the map until they are reported as
   picked up (after that the same applies as for cleaned-up reports), for 12 months after
   being set up at most; then we remove them from the map and delete the description. Reports
-  hidden as “nothing there / fake” are no longer visible on the map. We delete them
-  12 months after they were reported.</p>
+  hidden as “nothing there / fake” or by moderation are no longer visible on the map. We delete them
+  12 months after they were reported. If the spot had already been checked off with points, we then only delete the
+  texts; location, categories, time and the checked-off spot are kept for points and statistics.</p>
+  <p><strong>Moderation.</strong> The operator and moderators appointed by the operator check hints (“nothing there /
+  fake”, “not clean here”) and can hide reports, correct them (categories, text, location), withdraw or restore a
+  check-off and delete photos, for example if people or number plates can be seen. Only the operator can delete a
+  report for good. Moderators do not see which account a report, photo or hint came from. We record every action in an
+  internal log: the account that acted, the time, the spot concerned, the reason and the state before and after (for changes to
+  a text also the old text, never photos). Only the operator sees the whole log; moderators see only their own entries.
+  The operator also sees how many actions someone has carried out and how many of them the operator has undone. We delete
+  entries after 12 months, and any description texts in them as soon as the report is archived or deleted. For
+  moderators we also store the role with the account until it is withdrawn or the account is deleted; to appoint
+  someone, the operator looks up the account by e-mail address and sees the display name and sign-up date. After
+  the account is deleted, the log entries remain without any link to the account until the 12 months are over. Legal
+  basis: Art. 6(1)(f) GDPR (a reliable map, protection against misuse and illegal content, traceable moderation). If you
+  think a decision is wrong, write to
+  <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.</p>
   <p><strong>Adding to a report.</strong> With an account you can add to an open or grey-marked report
   (“There is more here”): further categories, a text and a photo. The addition is shown publicly with its time
   next to the report, without your name or e-mail address (for the photo see section 5). Please do not write any
@@ -119,7 +134,7 @@
   “nothing there / fake”, we store your account and the time with the report. It is only hidden once a second
   account reports the same; the person who created the report does not count. This note is not publicly visible.
   We delete it at the latest 2 days after the spot has been cleaned up or checked off as a depot, immediately if
-  we restore a hidden report, otherwise together with the report (12 months at most). Legal basis: Art. 6(1)(f)
+  we dismiss the hint after checking it or restore a hidden report, otherwise together with the report (12 months at most). Legal basis: Art. 6(1)(f)
   GDPR (protection against misuse).</p>
   <p><strong>“Not clean here”.</strong> While a spot checked off as clean is still green, you can report with
   an account that it is not clean. For this we store a photo of the spot, your text (optional), the time and
@@ -128,8 +143,8 @@
   that each account counts only once, people involved (whoever checked it off or reported it, and on team routes
   all participants) cannot vote, and at most 10 such reports per day are possible. We delete the link to your
   account once the vote is over (spot reverted or no longer green), but not earlier than 2 days after your report.
-  We delete the text together with the description of the report. If we restore a reverted clean-up, we delete
-  the related “not clean” reports. If two different accounts report that the spot is not clean, we revert the clean-up:
+  We delete the text together with the description of the report. If we restore a reverted clean-up or dismiss the hints after checking them, we delete
+  the related “not clean” reports. Moderators can also revert a clean-up (section 4, “Moderation”). If two different accounts report that the spot is not clean, we revert the clean-up:
   the report is open again, the points for it are removed, and the clean-up no longer counts for “active”,
   “spots” and the ranking. The reverted clean-up remains stored with its photos and is shown with the report as
   reverted, without name or e-mail address. Whoever was reverted cannot check off the same spot again for
@@ -186,7 +201,8 @@
   <p>The data is stored with Supabase in Ireland (EU). Legal basis: Art. 6(1)(b)
   GDPR (use of your account). Storage period: We store account data and photos (including those
   of additions and “not clean here”) until you delete your account, even if the related
-  report has already been deleted.</p>
+  report has already been deleted. We delete earlier any photos removed by moderation and the photos of a report that
+  the operator deletes for good (section 4). Copies in caches may remain accessible for a short time afterwards.</p>
   <p>Deleting your account: You can delete your account yourself at any time in your profile under
   “Konto löschen” (delete account; confirm by typing “LÖSCHEN”) or request deletion by email to
   <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>. When you delete it in your profile we
