@@ -63,8 +63,9 @@
   Postfach bei Gmail weitergeleitet (Abschnitt 6). Beim Absenden einer Meldung, einer Markierung ohne Konto
   oder einer Kontaktnachricht sowie beim Anmelden, Registrieren und Anfordern eines
   Links für ein neues Passwort wird deine IP-Adresse zur
-  Spamprüfung an Cloudflare übermittelt. Wir speichern sie nicht in unserer
-  Datenbank. Supabase und Cloudflare können sie kurzzeitig in technischen
+  Spamprüfung an Cloudflare übermittelt. Bei Meldungen, Markierungen und Kontaktnachrichten speichern wir sie nicht in
+  unserer Datenbank. Meldest du dich an, speichert Supabase zu deiner Anmeldung IP-Adresse und Browserkennung (Schutz der
+  Konten), bis du dich abmeldest, spätestens bis dein Konto gelöscht wird. Supabase und Cloudflare können sie kurzzeitig in technischen
   Protokollen verarbeiten. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
 
   <h3>4. Meldungen</h3>
@@ -87,8 +88,10 @@
   Meldungen), höchstens 12 Monate nach dem Anlegen; dann entfernen wir sie von der Karte
   und löschen den Beschreibungstext. Als „Nichts da / Fake“ oder von der Moderation ausgeblendete
   Meldungen sind nicht mehr auf der Karte zu sehen. Wir löschen sie 12 Monate nach der Meldung. Hat eine
-  Person die Stelle allein abgehakt und dafür einen Punkt bekommen, löschen wir dann nur die Texte; Ort, Kategorien, Zeitpunkt und die abgehakte Stelle
-  bleiben für Punkte und Statistik erhalten.</p>
+  Person eine ausgeblendete oder wieder geöffnete Stelle allein abgehakt und dafür einen Punkt bekommen, nehmen wir die Meldung nach
+  12 Monaten nur von der Karte und löschen die Texte; Ort, Kategorien, Zeitpunkt und die abgehakte Stelle
+  bleiben für Punkte und Statistik erhalten. Fotos zu Meldungen, die nicht mehr auf der Karte sind, bleiben gespeichert und
+  über ihren Link abrufbar, bis sie nach Abschnitt 5 gelöscht werden.</p>
   <p><strong>Moderation.</strong> Der Betreiber und von ihm ernannte Moderatorinnen und Moderatoren prüfen Hinweise
   („Nichts da / Fake“, „Hier ist nicht sauber“) und können Meldungen ausblenden, berichtigen (Kategorien, Text, Ort),
   eine Abhakung zurücknehmen oder wiederherstellen und Fotos löschen, zum Beispiel wenn Personen oder Kennzeichen zu
@@ -126,16 +129,17 @@
   und wir speichern nur dein Nachher-Foto. Mit Konto kannst du auch beim Melden ein Foto hinzufügen.
   Meldest du mit Konto, speichern wir intern, dass die Meldung von deinem Konto stammt. Das brauchen wir für Punkte,
   für „aktiv“ und zum Schutz vor Missbrauch. Öffentlich ist das nicht. Die Zuordnung entfällt, wenn du dein Konto löschst
-  oder wir die Meldung löschen.
+  oder wir die Meldung löschen. Hakt jemand anderes eine von dir gemeldete Stelle ab, zeigen wir dir das 30 Tage lang in deinem
+  Profil, mit Stadtteil und Zeitpunkt, aber nicht, wer es war. Dafür speichern wir, wann du diese Hinweise zuletzt angesehen hast.
   Markierst du ein Depot als abgeholt, speichern wir, welches Konto das war und wann, damit ein Konto
   höchstens 10 Depots pro Tag als abgeholt markieren kann (Schutz vor Missbrauch). Die Zuordnung zu
   deinem Konto löschen wir nach Ablauf des Tages, spätestens nach zwei Tagen. Rechtsgrundlage:
   Art. 6 Abs. 1 lit. f DSGVO.</p>
   <p><strong>E-Mail bestätigen.</strong> Bei der Registrierung schicken wir dir eine E-Mail mit einem Link, mit dem du
-  deine Adresse bestätigst. Damit verhindern wir, dass sich jemand mit einer fremden Adresse anmeldet.
+  deine Adresse bestätigst. Damit verhindern wir, dass sich jemand mit einer fremden Adresse registriert.
   Hat jemand deine Adresse ohne dein Wissen eingetragen, ignoriere die Mail: Ohne Bestätigung kann sich mit dem Konto
-  niemand anmelden. Wird die Adresse nicht bestätigt, löschen wir das Konto automatisch 30 Tage nach der letzten
-  Bestätigungsmail, auf Wunsch sofort: schreib uns an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
+  niemand anmelden. Wird die Adresse nicht bestätigt, löschen wir das Konto automatisch, sobald die letzte
+  Bestätigungsmail 30 Tage her ist (wir prüfen das einmal täglich). Auf Wunsch löschen wir es unverzüglich: Schreib uns an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
   Erzeugt und verschickt wird sie wie die Mail bei „Passwort vergessen“ (nächster Absatz).
   Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO (dein Konto, Schutz vor Missbrauch).</p>
   <p><strong>Passwort vergessen.</strong> Wenn du über „Passwort vergessen?“ einen Link anforderst, schicken wir
@@ -223,13 +227,15 @@
   deine Fotos in einem Ordner mit einer festen, zufälligen Kennung deines Kontos. Über diesen
   öffentlichen Dateipfad lassen sich deine Fotos (Meldungen, Beseitigungen, Ergänzungen,
   „Nicht sauber“) untereinander verknüpfen, ohne dass Name oder E-Mail-Adresse sichtbar werden.
-  Der Anzeigename wird öffentlich nur genannt, wenn du der Jahres-Ehrung zustimmst.</p>
+  Der Anzeigename wird öffentlich nur genannt, wenn du der Jahres-Ehrung zustimmst. Rechtsgrundlage dafür ist deine Einwilligung (Art. 6 Abs. 1 lit. a
+  DSGVO). Du kannst sie jederzeit für die Zukunft widerrufen, indem du den Haken im Profil entfernst.</p>
   <p>Die Daten liegen bei Supabase in Irland (EU). Rechtsgrundlage: Art. 6 Abs. 1 lit. b
   DSGVO (Nutzung deines Kontos). Speicherdauer: Kontodaten und Fotos (auch von Ergänzungen und
-  „Hier ist nicht sauber“) speichern wir, bis du dein Konto löschst. Früher löschen wir
-  Fotos, die zu keinem Eintrag mehr gehören (z. B. weil die Meldung gelöscht oder das Abhaken abgebrochen wurde; automatisch
-  einmal täglich, frühestens drei Tage nach dem Hochladen), Fotos, die die Moderation entfernt, und die Fotos einer
-  Meldung, die der Betreiber endgültig löscht (Abschnitt 4). Kopien in Zwischenspeichern können danach noch kurze Zeit
+  „Hier ist nicht sauber“) speichern wir, bis du dein Konto löschst (nie bestätigte Konten siehe oben,
+  „E-Mail bestätigen“). Manche Fotos löschen wir schon vorher: Fotos, die die Moderation entfernt, Fotos einer Meldung, die
+  der Betreiber endgültig löscht (Abschnitt 4), und Fotos, die zu keinem Eintrag (mehr) gehören, zum Beispiel weil die
+  Meldung gelöscht ist oder das Abhaken nicht abgeschlossen wurde. Nach diesen Fotos suchen wir automatisch, in der Regel
+  einmal täglich, und löschen sie frühestens drei Tage nach dem Hochladen. Kopien in Zwischenspeichern können danach noch kurze Zeit
   abrufbar sein.</p>
   <p>Konto löschen: Du kannst dein Konto jederzeit selbst im Profil unter „Konto löschen“ löschen
   (Bestätigung durch Eintippen von „LÖSCHEN“) oder die Löschung per E-Mail an

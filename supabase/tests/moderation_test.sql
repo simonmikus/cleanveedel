@@ -356,6 +356,10 @@ begin
   update reports set status = 'hidden', created_at = now() - interval '13 months' where id = x;
   perform purge_old_data();
   perform pg_temp.want('nach 12 Monaten archiviert', (select status::text from reports where id = x), 'archived');
+  -- Dasselbe für eine wieder geöffnete Stelle (Migration _23)
+  update reports set status = 'open', description = 'alt' where id = x;
+  perform purge_old_data();
+  perform pg_temp.want('wieder geöffnet, nach 12 Monaten archiviert', (select status::text || coalesce(description, '') from reports where id = x), 'archived');
   perform set_config('request.jwt.claims', '', true);
   execute 'set local role anon';
   select count(id) into n0 from cleanups where report_id = x;

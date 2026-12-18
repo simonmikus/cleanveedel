@@ -38,6 +38,7 @@
     mdRole_admin: "Admin", mdRole_moderator: "Moderation", mdActions: "{n} Aktionen, davon {u} von dir rückgängig gemacht ({p} %)",
     mdRemove: "Entfernen", mdRemoveQ: "{name} entfernen? Die Rolle endet sofort.", mdAddT: "Für die Moderation ernennen", mdMail: "E-Mail-Adresse des Kontos",
     mdFind: "Suchen", mdFound: "{name}, angemeldet seit {d}. Ist das die richtige Person?", mdAdd: "Ernennen", mdAdded: "Ernannt.", mdRemoved: "Entfernt.",
+    mdCleanOk: "Nächtliches Aufräumen: zuletzt geklappt am {d}.", mdCleanBad: "Das nächtliche Aufräumen klappt nicht mehr, zuletzt am {d}. Bitte prüfen.",
     mdSwitch: "Zwei Konten können abgehakte Stellen wieder öffnen", mdSwitchI: "Aus: Hinweise kommen nur in die Prüfliste, wieder öffnen können nur Admin und Moderation.",
     mdBtn: "Moderation öffnen",
   });
@@ -74,6 +75,7 @@
     mdRole_admin: "Admin", mdRole_moderator: "Moderator", mdActions: "{n} actions, {u} of them undone by you ({p}%)",
     mdRemove: "Remove", mdRemoveQ: "Remove {name}? The role ends immediately.", mdAddT: "Appoint a moderator", mdMail: "Email address of the account",
     mdFind: "Search", mdFound: "{name}, signed up {d}. Is this the right person?", mdAdd: "Appoint", mdAdded: "Appointed.", mdRemoved: "Removed.",
+    mdCleanOk: "Nightly clean-up: last worked on {d}.", mdCleanBad: "The nightly clean-up has stopped working, last success on {d}. Please check.",
     mdSwitch: "Two accounts can reopen checked-off spots", mdSwitchI: "Off: hints only go to the checklist; only admin and moderators can reopen.",
     mdBtn: "Open moderation",
   });
@@ -461,7 +463,10 @@
       try { await CV.rpc("admin_set_community_reset", { p_on: cb.checked }); toast(t("mdDone_edit")); } catch (e) { cb.checked = !cb.checked; showErr(msg, e); }
       cb.disabled = false;
     });
+    // Verwaiste Fotos und unbestätigte Konten: Haben die Nachtläufe geklappt? (Migration 20261218_23)
+    const cl = s.cleanup ? mkEl("p", s.cleanup.ok ? "sm" : "msg err", fill(s.cleanup.ok ? "mdCleanOk" : "mdCleanBad", { d: s.cleanup.last_ok ? fmtDate(s.cleanup.last_ok) : "–" })) : "";
     p.replaceChildren(ul, swRow, info, form);
+    if (cl) p[s.cleanup.ok ? "append" : "prepend"](cl);   // Warnung nach oben
     wireIbtn(ib);
   }
 

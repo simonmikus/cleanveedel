@@ -66,7 +66,9 @@
   to our mailbox at Gmail via Cloudflare (section 6). When you submit a report, mark a spot as cleaned up without an account
   or send a contact message, and when you sign in, create an account or request a link
   for a new password, your IP address is sent to Cloudflare for the spam check.
-  We do not store it in our database. Supabase and Cloudflare may process it briefly
+  For reports, markings and contact messages we do not store it in our database. If you sign in, Supabase stores the IP
+  address and browser identifier with your sign-in (protection of accounts) until you sign out, at the latest until your
+  account is deleted. Supabase and Cloudflare may process it briefly
   in technical logs. Legal basis: Art. 6(1)(f) GDPR.</p>
 
   <h3>4. Reports</h3>
@@ -88,8 +90,10 @@
   picked up (after that the same applies as for cleaned-up reports), for 12 months after
   being set up at most; then we remove them from the map and delete the description. Reports
   hidden as “nothing there / fake” or by moderation are no longer visible on the map. We delete them
-  12 months after they were reported. If one person had checked off the spot alone and received a point for it, we then only delete the
-  texts; location, categories, time and the checked-off spot are kept for points and statistics.</p>
+  12 months after they were reported. If one person had checked off a hidden or reopened spot alone and received a point for it,
+  we only remove the report from the map after 12 months and delete the texts; location, categories, time and the checked-off
+  spot are kept for points and statistics. Photos of reports that are no longer on the map remain stored and can be opened
+  via their link until they are deleted as described in section 5.</p>
   <p><strong>Moderation.</strong> The operator and moderators appointed by the operator check hints (“nothing there /
   fake”, “not clean here”) and can hide reports, correct them (categories, text, location), withdraw or restore a
   check-off and delete photos, for example if people or number plates can be seen. Only the operator can delete a
@@ -124,16 +128,17 @@
   as the before photo and we only store your after photo. With an account you can also add a photo when reporting.
   If you report with an account, we store internally that the report came from your account. We need this for points, for
   “active” and for protection against misuse. It is not public. This link is removed when you delete your account or we
-  delete the report.
+  delete the report. If someone else checks off a spot you reported, we show you this in your profile for 30 days, with
+  district and time, but not who it was. For this we store when you last viewed these notices.
   If you mark a depot as picked up, we store which account did so and when, so that one account
   can mark at most 10 depots per day as picked up (protection against misuse). We delete the link
   to your account after the end of the day, at the latest after two days. Legal basis:
   Art. 6(1)(f) GDPR.</p>
   <p><strong>Confirming your e-mail.</strong> When you register, we send you an e-mail with a link to confirm your
-  address. This prevents anyone from signing up with someone else's address. If someone entered
+  address. This prevents anyone from registering with someone else's address. If someone entered
   your address without your knowledge, ignore the e-mail: nobody can sign in to the account without confirmation. If the
-  address is not confirmed, we delete the account automatically 30 days after the last confirmation e-mail, or immediately
-  on request: write to <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
+  address is not confirmed, we delete the account automatically once the last confirmation e-mail is 30 days old (we
+  check this once a day). On request we delete it without undue delay: write to <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
   It is created and sent in the same way as the “Forgot password” e-mail (next paragraph).
   Legal basis: Art. 6(1)(b) and (f) GDPR (your account, protection against misuse).</p>
   <p><strong>Forgotten password.</strong> If you request a link via “Forgot password?”, we send an e-mail with a
@@ -207,7 +212,7 @@
   reported a spot that is cleaned up on a team route, this also concerns you: we then permanently store
   which accounts scored with your report (without route and time; legal basis Art. 6(1)(f) GDPR). If
   the host deletes their account, we first finish a running route; the points of the others are kept; the host's cleanups are deleted
-  with the account and then no longer count for anyone towards “active”, “corners” or the ranking.</p>
+  with the account and then no longer count for anyone towards “active”, “spots” or the ranking.</p>
   <p>Photos are reduced in size in your browser before uploading. In the process,
   all embedded data such as the location where the photo was taken (GPS) and the device
   are removed. Photos are visible to everyone. Please do not photograph faces or number
@@ -215,13 +220,15 @@
   However, your photos are stored in a folder with a fixed random identifier of your account.
   Through this public file path your photos (reports, clean-ups, additions, “not clean”) can be
   linked with each other, without your name or e-mail address becoming visible.
-  Your display name is only named publicly if you consent to the annual honours.</p>
+  Your display name is only named publicly if you consent to the annual honours. The legal basis for this is your
+  consent (Art. 6(1)(a) GDPR). You can withdraw it at any time with effect for the future by unticking the box in your profile.</p>
   <p>The data is stored with Supabase in Ireland (EU). Legal basis: Art. 6(1)(b)
   GDPR (use of your account). Storage period: We store account data and photos (including those
-  of additions and “not clean here”) until you delete your account. We delete earlier any photos
-  that no longer belong to any entry (e.g. because the report was deleted or checking off was interrupted; automatically once
-  a day, at the earliest three days after the upload), any photos removed by moderation and the photos of a report that
-  the operator deletes for good (section 4). Copies in caches may remain accessible for a short time afterwards.</p>
+  of additions and “not clean here”) until you delete your account (for accounts that were never
+  confirmed, see “Confirming your e-mail” above). Some photos we delete sooner: photos removed by moderation, photos of a
+  report that the operator deletes for good (section 4), and photos that do not (or no longer) belong to any entry, for
+  example because the report was deleted or checking off was not completed. We look for these photos automatically, usually
+  once a day, and delete them at the earliest three days after the upload. Copies in caches may remain accessible for a short time afterwards.</p>
   <p>Deleting your account: You can delete your account yourself at any time in your profile under
   “Konto löschen” (delete account; confirm by typing “LÖSCHEN”) or request deletion by email to
   <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>. When you delete it in your profile we
