@@ -149,7 +149,7 @@
   </section>
 
   <section class="card" id="newsBox" hidden>
-    <h2>Deine gemeldeten Stellen sind sauber 🎉</h2>
+    <h2>Neues zu deinen gemeldeten Stellen 🎉</h2>
     <div id="newsList"></div>
   </section>
 
@@ -248,7 +248,7 @@
   </form>
 </dialog>
 
-<script src="assets/cv.js?v=20261218e"></script>
+<script src="assets/cv.js?v=20261218f"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -323,10 +323,10 @@ async function loadNews() {
   $("newsList").replaceChildren(...items.map((x) => {
     const at = new Date(x.at), tz = { timeZone: "Europe/Berlin" };
     const when = at.toLocaleDateString("de-DE", tz) + ", " + at.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", ...tz }) + " Uhr";
-    const row = line(x.stadtteil || "Köln", "", KINDS[x.depot ? "depot" : "muellsack"][1]);
+    const row = line(x.stadtteil || "Köln", "", KINDS[x.depot || x.abgeholt ? "depot" : "muellsack"][1]);
     row.querySelector("strong").remove();
     const s = document.createElement("small");
-    s.textContent = (x.depot ? "Als Depot gesammelt am " : "Weggeräumt am ") + when;
+    s.textContent = (x.depot ? "Als Depot gesammelt am " : x.abgeholt ? "Depot abgeholt am " : "Weggeräumt am ") + when;
     row.querySelector(".lbl").append(s);
     if (x.neu) { const g = document.createElement("span"); g.className = "tag"; g.textContent = "Neu"; row.append(g); }
     return row;

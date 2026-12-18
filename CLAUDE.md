@@ -320,6 +320,14 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Anwendung, keine Mail (Resend-Grenze). Rote Zahl am Profil-Knopf und „Profil (n)“ im Menü, Liste mit Datum und Uhrzeit im
   Profil, 30 Tage, nur Meldungen mit Konto, nur fremde Abhakungen (auch ohne Foto, nie Fake oder nur markiert), nie wer es
   war. Aus `cleanups` berechnet (`my_cleaned_reports()`), gespeichert nur `profiles.news_seen_at`.
+  Nachbesserung nach unabhängiger Prüfung (Branch `pruefung-nachbesserung-2`, Migration `_25`): abgeholte Depots zählen ab dem
+  Abholen („Depot abgeholt am“), ausgeblendete und dann archivierte Stellen tauchen nicht auf.
+  Anmeldung (`cv.js`): Vor dem Erneuern gilt der Stand aus dem Speicher (anderer Tab), Serverstörungen melden nicht ab,
+  Abmelden löscht die Sitzung auch beim Server (abgelaufener Schlüssel wird dafür erneuert).
+  Fotos aus Supabase immer mit `crossOrigin = "anonymous"` laden: Supabase schickt ein Cloudflare-Cookie (`__cf_bm`) mit.
+  Gemessen in Chrome am 18.12.2026: Es wird nie gespeichert (auch ohne crossOrigin abgelehnt), „Keine Cookies“ stimmt.
+  Offen für Simon: Was passiert nach Widerruf mit schon veröffentlichten Nennungen der Jahres-Ehrung? Widerspruch gegen die
+  Zählung der Aktiven geht nur von Hand.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -406,6 +414,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261218_23_aufraeumen_nachbesserung` und `cleanup-photos` Version 2 sind live (18.12.2026, Funktionen per Prüfsumme
   mit dem Repo verglichen).
   `20261218_24_neuigkeiten` ist ausgeführt (18.12.2026), Test `neuigkeiten_test.sql` live bestanden.
+  `20261218_25_neuigkeiten_depot` ist noch NICHT live.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).

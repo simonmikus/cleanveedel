@@ -1,4 +1,4 @@
--- Clean Veedel – Test für „Deine Stelle ist sauber“ (Migration 20261218_24)
+-- Clean Veedel – Test für „Deine Stelle ist sauber“ (Migrationen 20261218_24 und _25)
 -- Im SQL Editor als postgres ausführen. Nimmt am Ende ALLES zurück (rollback).
 -- Ergebnis: Zeile 'neuigkeiten test ok' oder Abbruch mit 'neuigkeiten test failed: …'.
 begin;
@@ -38,7 +38,7 @@ begin
   if (j->'items'->0->>'at')::timestamptz <> now() - interval '1 day' then bad := bad || E'\n  1: Zeitpunkt falsch'; end if;
   if (j->'items'->0->>'depot')::boolean or not (j->'items'->1->>'depot')::boolean then bad := bad || E'\n  1: Depot falsch'; end if;
   -- Nie, wer es war, und keine IDs
-  if (select string_agg(k, ',' order by k) from json_object_keys(j->'items'->0) k) <> 'at,depot,neu,stadtteil' then bad := bad || E'\n  1: verrät zu viel'; end if;
+  if (select string_agg(k, ',' order by k) from json_object_keys(j->'items'->0) k) <> 'abgeholt,at,depot,neu,stadtteil' then bad := bad || E'\n  1: verrät zu viel'; end if;
   if j::text like '%' || b || '%' then bad := bad || E'\n  1: verrät das Konto'; end if;
 
   -- 2. Gesehen: nur bis zum angezeigten Stand, nie in die Zukunft, nie zurück, nur das eigene Profil
@@ -54,6 +54,28 @@ begin
   if (select news_seen_at from profiles where id = a) <> now() then bad := bad || E'\n  2: Stand liegt in der Zukunft'; end if;
   if (select news_seen_at from profiles where id = b) is not null then bad := bad || E'\n  2: fremdes Profil geändert'; end if;
   if json_array_length(my_cleaned_reports()->'items') <> 3 then bad := bad || E'\n  2: Liste nach dem Ansehen leer'; end if;
+
+  -- 2b. Depot abgeholt: zählt ab dem Abholen, auch wenn es vor über 30 Tagen angelegt und längst angesehen wurde
+  set local session_replication_role = replica;
+  insert into reports (lat, lng, category, categories, stadtteil, status, reporter_id)
+  values (50.97, 6.90, 'sonstiges', '{sonstiges}', 'Abgeholt', 'cleaned', a) returning id into r;
+  insert into cleanups (report_id, user_id, kind, disposal, created_at, picked_up_at)
+  values (r, b, 'ohne_foto', 'depot', now() - interval '40 days', now() - interval '1 hour');
+  update profiles set news_seen_at = now() - interval '2 hours' where id = a;
+  j := my_cleaned_reports();
+  if (j->>'neu')::int <> 1 or j->'items'->0->>'stadtteil' <> 'Abgeholt' or not (j->'items'->0->>'abgeholt')::boolean
+     or (j->'items'->0->>'depot')::boolean or (j->'items'->0->>'at')::timestamptz <> now() - interval '1 hour' then
+    bad := bad || E'\n  2b: abgeholtes Depot falsch: ' || (j->'items'->0)::text; end if;
+  if (j->'items'->1->>'abgeholt')::boolean then bad := bad || E'\n  2b: nicht abgeholte Stelle als abgeholt'; end if;
+  if (j->>'stand')::timestamptz <> now() - interval '10 seconds' then bad := bad || E'\n  2b: stand ohne Puffer'; end if;
+  -- 2c. Ausgeblendet und danach archiviert: bleibt weg; wieder eingeblendet: zählt
+  update reports set status = 'archived' where id = r;
+  insert into moderation_log (actor_role, action, report_id) values ('admin', 'hide', r), ('admin', 'edit', r);
+  if my_cleaned_reports()::text like '%"Abgeholt"%' then bad := bad || E'\n  2c: ausgeblendete Stelle taucht auf'; end if;
+  insert into moderation_log (actor_role, action, report_id) values ('admin', 'unhide', r), ('admin', 'edit', r),
+    ('admin', 'hide', gen_random_uuid());   -- andere Stelle
+  if my_cleaned_reports()::text not like '%"Abgeholt"%' then bad := bad || E'\n  2c: wieder eingeblendete Stelle fehlt'; end if;
+  set local session_replication_role = origin;
 
   -- 3. Höchstens 20
   set local session_replication_role = replica;

@@ -56,7 +56,11 @@
   <p>The site is delivered via GitHub Pages (GitHub Inc., USA). When you open it,
   the provider processes your IP address, the date and time and the page requested,
   as is technically necessary. Legal basis: Art. 6(1)(f) GDPR
-  (operation and security of the site).</p>
+  (operation and security of the site). GitHub states that it is certified under the EU-US Data Privacy Framework (adequacy
+  decision of the European Commission, Art. 45 GDPR) and also uses the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR).</p>
+  <p>As soon as you open the map, your browser loads the reports from Supabase (section 4), the spam protection script and the
+  map library from Cloudflare (sections 3 and 7) and the map from OpenStreetMap (section 7). All three receive your IP address and
+  technical information about your browser. Legal basis: Art. 6(1)(f) GDPR (displaying the map, protection against spam).</p>
 
   <h3>3. Cloudflare</h3>
   <p>The domain runs via Cloudflare (Cloudflare Inc., USA). Cloudflare processes
@@ -67,17 +71,20 @@
   or send a contact message, and when you sign in, create an account or request a link
   for a new password, your IP address is sent to Cloudflare for the spam check.
   For reports, markings and contact messages we do not store it in our database. If you sign in, Supabase stores the IP
-  address and browser identifier with your sign-in (protection of accounts) until you sign out, at the latest until your
-  account is deleted. Supabase and Cloudflare may process it briefly
-  in technical logs. Legal basis: Art. 6(1)(f) GDPR.</p>
+  address and browser identifier with your sign-in (protection of accounts). They are deleted when you sign out. If you do not
+  sign out, or signing out fails on the server (e.g. without an internet connection), they remain stored until your account is
+  deleted at the latest. Supabase and Cloudflare may process it briefly
+  in technical logs. Cloudflare states that it is certified under the EU-US Data Privacy Framework (Art. 45 GDPR).
+  Legal basis: Art. 6(1)(f) GDPR (operation and security of the site, protection against spam and misuse).</p>
 
   <h3>4. Reports</h3>
   <p>When you report litter, we store the location you chose (coordinates), the
   categories you chose (including hazards such as broken glass or poison bait), your description and the time. You do not need an account for this.
   Please do not write any personal data in the description. The data is stored
   with Supabase (Supabase Inc.) in a data centre in Ireland (EU).
+  Where Supabase processes data outside the EU, the EU Standard Contractual Clauses apply (Art. 46(2)(c) GDPR).
   Reports are visible to everyone on the map. Legal basis:
-  Art. 6(1)(f) GDPR.</p>
+  Art. 6(1)(f) GDPR (making litter visible so that it gets cleaned up).</p>
   <p>For each report we store the city district (Stadtteil) it is located in.
   The district boundaries come from the open data of the City of Cologne. If you are not signed in
   and mark a spot as cleaned up, we only store the time and count how
@@ -116,7 +123,7 @@
   day, we store which account it came from and delete this link after 2 days. If the report had no photo yet,
   your addition photo then serves as the photo of the report (e.g. as the before photo when checking it off). We delete the text of an addition
   together with the description of the report (see above); categories and time are kept without the text like
-  the report, and we delete the whole addition together with the report. Legal basis: Art. 6(1)(f) GDPR.</p>
+  the report, and we delete the whole addition together with the report. Legal basis: Art. 6(1)(f) GDPR (an up-to-date map, protection against misuse).</p>
 
   <h3>5. Accounts and photos</h3>
   <p>For an account we store your e-mail address, an encrypted password and your
@@ -128,17 +135,18 @@
   as the before photo and we only store your after photo. With an account you can also add a photo when reporting.
   If you report with an account, we store internally that the report came from your account. We need this for points, for
   “active” and for protection against misuse. It is not public. This link is removed when you delete your account or we
-  delete the report. If someone else checks off a spot you reported, we show you this in your profile for 30 days, with
+  delete the report. We do not delete clean spots (section 4); there the link remains until you delete your account.
+  If someone else checks off a spot you reported or picks up the depot there, we show you this in your profile for 30 days, with
   district and time, but not who it was. For this we store when you last viewed these notices.
   If you mark a depot as picked up, we store which account did so and when, so that one account
   can mark at most 10 depots per day as picked up (protection against misuse). We delete the link
   to your account after the end of the day, at the latest after two days. Legal basis:
-  Art. 6(1)(f) GDPR.</p>
+  Art. 6(1)(f) GDPR (points, feedback to people who report, protection against misuse).</p>
   <p><strong>Confirming your e-mail.</strong> When you register, we send you an e-mail with a link to confirm your
   address. This prevents anyone from registering with someone else's address. If someone entered
   your address without your knowledge, ignore the e-mail: nobody can sign in to the account without confirmation. If the
-  address is not confirmed, we delete the account automatically once the last confirmation e-mail is 30 days old (we
-  check this once a day). On request we delete it without undue delay: write to <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
+  address is not confirmed, we delete the account automatically once the last confirmation e-mail is 30 days old (up to 2
+  days later after “Forgot password”; we check this once a day). On request we delete it without undue delay: write to <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
   It is created and sent in the same way as the “Forgot password” e-mail (next paragraph).
   Legal basis: Art. 6(1)(b) and (f) GDPR (your account, protection against misuse).</p>
   <p><strong>Forgotten password.</strong> If you request a link via “Forgot password?”, we send an e-mail with a
@@ -279,16 +287,16 @@
   When the map loads, your IP address is transmitted to their servers. OpenStreetMap also
   learns which part of the map you load – if you show your location, that is roughly your
   surroundings.
-  Legal basis: Art. 6(1)(f) GDPR.</p>
+  Legal basis: Art. 6(1)(f) GDPR (displaying the map).</p>
   <p>If you switch the map to “Aerial view”, we load aerial images and street names from Geobasis NRW
   (Cologne District Government, State of North Rhine-Westphalia) via the server www.wmts.nrw.de. Only then is your
   IP address transmitted there, and Geobasis NRW learns which part of the map you load – if you show your
   location, that is roughly your surroundings. As long as you do
   not switch, there is no connection to it. We do not store your choice; the next time you visit, the page
-  starts with the street map again. Legal basis: Art. 6(1)(f) GDPR.</p>
+  starts with the street map again. Legal basis: Art. 6(1)(f) GDPR (displaying the map).</p>
   <p>We load the map library Leaflet from cdnjs (Cloudflare Inc., USA).
   In the process, your IP address is transmitted to Cloudflare. Legal basis:
-  Art. 6(1)(f) GDPR.</p>
+  Art. 6(1)(f) GDPR (displaying the map).</p>
 
   <h3>8. Cookies and storage in your browser</h3>
   <p>We do not use cookies or any analytics or advertising tools.
@@ -324,6 +332,12 @@
   complaint with a data protection supervisory authority; in North Rhine-Westphalia
   this is the State Commissioner for Data Protection and Freedom of Information
   (Landesbeauftragte für Datenschutz und Informationsfreiheit).</p>
+  <p>You do not have to give us any data. However, without an e-mail address and password you cannot have an account, and without a
+  location and category you cannot submit a report.</p>
+  <h3>10. Your right to object</h3>
+  <p><strong>Where we process data on the basis of Art. 6(1)(f) GDPR, you can object at any time on grounds relating to your
+  particular situation (Art. 21 GDPR). An e-mail to <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a> is
+  enough.</strong></p>
 
   <footer><a href="./">Map</a> · <a href="impressum.html">Legal notice (Impressum, in German)</a> · <a href="datenschutz.html" lang="de">Deutsche Fassung</a></footer>
 </main>
