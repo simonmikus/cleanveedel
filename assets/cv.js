@@ -78,8 +78,8 @@ const CV = (() => {
 
   // Link aus der Mail: #access_token=…&type=recovery bzw. type=signup (E-Mail bestätigt) (oder #error=…, z. B. Link abgelaufen).
   // Liefert "recovery", "signup", "error" oder null. Jeder Anmelde-Schlüssel verschwindet sofort aus der Adresszeile.
-  // Die Sitzung aus dem Link bleibt nur im Arbeitsspeicher, bis das neue Passwort gespeichert bzw. das Konto
-  // ausdrücklich übernommen ist (acceptLink):
+  // Die Sitzung aus dem Link bleibt nur im Arbeitsspeicher, bis das Passwort gespeichert ist
+  // (acceptLink: nach der Bestätigungsmail auch, wenn es dasselbe ist wie bei der Registrierung):
   // Ein untergeschobener Link (fremdes Konto) meldet niemanden still um.
   let pending = null;
   async function consumeAuthLink() {

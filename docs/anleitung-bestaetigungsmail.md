@@ -1,6 +1,6 @@
 # Bestätigungsmail einschalten (für Simon)
 
-Reihenfolge wichtig: **Erst** muss die neue Seite live sein (PR „Motivation und Aktiv-Regel“ gemergt), **dann** umschalten.
+Reihenfolge wichtig: **Erst** muss die neue Seite live sein (auch der PR mit den Nachbesserungen aus der Prüfung gemergt), **dann** umschalten.
 Sonst sehen neue Leute nach dem Registrieren nur „Fehler“. Bestehende Konten bleiben gültig.
 Keine Passwörter oder Schlüssel in dieses Repo oder in den Chat kopieren.
 
@@ -34,14 +34,18 @@ Supabase → Authentication → Emails → Templates. Den alten Text vorher in e
 Supabase → Authentication → Sign In / Providers → Email → **Confirm email** an → Save.
 
 Authentication → Rate Limits: „emails per hour“ ansehen. Für den 10.01.2027 (Aktion) mindestens 50 einstellen.
-Resend erlaubt im kostenlosen Tarif nur eine begrenzte Zahl Mails pro Tag (Resend → Settings → Usage nachsehen).
+Resend erlaubt im kostenlosen Tarif 100 Mails pro Tag und 3.000 pro Monat, Kontaktmails und „Passwort vergessen“ mitgezählt.
+Ist das Tageslimit erreicht, klappt Registrieren bis zum nächsten Tag nicht. Rechnest du am 10.01. mit mehr als etwa
+80 neuen Konten: vorher den größeren Tarif prüfen oder „Confirm email“ erst danach einschalten.
 
 ## 5. Testen
 
 1. Mit einer Gmail- und einer web.de-Adresse registrieren. Die Seite sagt „Fast geschafft!“.
 2. Vor dem Bestätigen anmelden: muss abgelehnt werden („Bitte bestätige zuerst deine E-Mail“).
 3. Mail ansehen: Posteingang oder Spam? Am Handy und im dunklen Modus lesbar?
-4. Knopf antippen: cleanveedel.de öffnet sich und fragt „Weiter als …?“. „Los geht's“ meldet an.
+4. Knopf antippen: cleanveedel.de öffnet sich mit „E-Mail bestätigt! Leg jetzt dein Passwort fest“. Dasselbe Passwort wie
+   bei der Registrierung und ein anderes ausprobieren, beides muss anmelden.
 5. „Passwort vergessen“ einmal testen.
 
-Klappt etwas nicht: „Confirm email“ wieder aus, dann läuft alles wie vorher.
+Klappt etwas nicht: „Confirm email“ wieder aus. Unbestätigte Konten danach unter Authentication → Users löschen, sonst
+können sie beim nächsten Registrieren stören. Alles andere läuft wie vorher.

@@ -124,13 +124,18 @@
   kam, für welches Veedel du punktest und den Zeitpunkt. Mit Fotos speichern wir ein Vorher-
   und ein Nachher-Foto; wurde die Stelle mit Foto gemeldet, dient das Meldefoto als Vorher-Foto
   und wir speichern nur dein Nachher-Foto. Mit Konto kannst du auch beim Melden ein Foto hinzufügen.
+  Meldest du mit Konto, speichern wir intern, dass die Meldung von deinem Konto stammt. Das brauchen wir für Punkte,
+  für „aktiv“ und zum Schutz vor Missbrauch. Öffentlich ist das nicht. Die Zuordnung entfällt, wenn du dein Konto löschst
+  oder wir die Meldung löschen.
   Markierst du ein Depot als abgeholt, speichern wir, welches Konto das war und wann, damit ein Konto
   höchstens 10 Depots pro Tag als abgeholt markieren kann (Schutz vor Missbrauch). Die Zuordnung zu
   deinem Konto löschen wir nach Ablauf des Tages, spätestens nach zwei Tagen. Rechtsgrundlage:
   Art. 6 Abs. 1 lit. f DSGVO.</p>
   <p><strong>E-Mail bestätigen.</strong> Bei der Registrierung schicken wir dir eine E-Mail mit einem Link, mit dem du
-  deine Adresse bestätigst. Damit verhindern wir, dass sich jemand mit einer fremden Adresse anmeldet. Die Mail enthält
-  deinen Anzeigenamen. Erzeugt und verschickt wird sie wie die Mail bei „Passwort vergessen“ (nächster Absatz).
+  deine Adresse bestätigst. Damit verhindern wir, dass sich jemand mit einer fremden Adresse anmeldet.
+  Hat jemand deine Adresse ohne dein Wissen eingetragen, ignoriere die Mail: Ohne Bestätigung kann sich mit dem Konto
+  niemand anmelden. Auf Wunsch löschen wir es sofort, schreib uns an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
+  Erzeugt und verschickt wird sie wie die Mail bei „Passwort vergessen“ (nächster Absatz).
   Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO (dein Konto, Schutz vor Missbrauch).</p>
   <p><strong>Passwort vergessen.</strong> Wenn du über „Passwort vergessen?“ einen Link anforderst, schicken wir
   an die eingegebene Adresse eine E-Mail mit einem Link zum Festlegen eines neuen Passworts. Gibt es zu der Adresse
@@ -171,7 +176,12 @@
   dein Konto. Die Zahl berechnen wir einmal täglich. Ist in deinem Veedel nur eine Person aktiv, können
   Menschen, die dich kennen, daraus schließen, dass du es bist. Rechtsgrundlage: Art. 6 Abs. 1 lit. f
   DSGVO (Motivation durch den Vergleich der Veedel). Du kannst jederzeit widersprechen, indem du im
-  Profil kein Veedel angibst; dann zählst du ab der nächsten täglichen Berechnung nicht mehr mit.</p>
+  Profil kein Veedel angibst; dann zählst du ab der nächsten täglichen Berechnung bei keinem Veedel mehr mit.</p>
+  <p>Unabhängig vom Veedel zählen wir alle aktiven Konten nach derselben Regel zusammen und zeigen öffentlich nur zwei
+  Zahlen: wie viele Personen gerade aktiv sind und wie viele davon in den letzten 7 Tagen zum ersten Mal aktiv wurden.
+  Dafür werten wir die Zeitpunkte deiner mit Fotos abgehakten Stellen, deiner Team-Routen und deiner Meldungen mit eigenem
+  Foto aus, solange sie gespeichert sind. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (zeigen, wie viele mitmachen). Auch
+  dagegen kannst du widersprechen: Schreib uns an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.</p>
   <p>Wenn du mit Konto eine Route speicherst, reservieren wir die gewählten Stellen für dein
   Konto: Wir speichern, welche Stellen das sind, welches Konto sie reserviert hat und bis wann
   (bis Tagesende, höchstens 12 Stunden, auf die volle Stunde gerundet). Öffentlich sichtbar ist
@@ -299,7 +309,9 @@
   Seite neu lädst oder schließt; ohne Konto legt sie dabei nichts in deinem Browser ab.
   Damit die Willkommens-Box auf der Karte nicht bei jedem Neuladen wieder erscheint, merkt sich die Seite im
   Sitzungsspeicher deines Browsers (sessionStorage) nur den Vermerk, dass die Box in diesem Tab schon gezeigt wurde.
-  Er enthält keine Angaben zu dir, wird nicht an uns gesendet und wird von deinem Browser gelöscht, wenn du den Tab schließt
+  Ebenso merkt sie sich dort, dass du den Hinweis auf eine Aktion geschlossen hast, und, wenn du dich vor dem Löschen
+  deines Kontos neu anmeldest, dass du danach dorthin zurückkehrst (mit Uhrzeit, 10 Minuten gültig).
+  Diese Vermerke enthalten keine Angaben zu dir, werden nicht an uns gesendet und von deinem Browser gelöscht, wenn du den Tab schließt
   (§ 25 Abs. 2 Nr. 2 TDDDG). Sonst speichert die Seite nichts in deinem Browser.</p>
   <p>Wenn du dir deinen Standort auf der Karte zeigen lässt oder die Route nutzt, fragt die Seite
   nach deinem Standort (nur mit deiner Freigabe im Browser, § 25 Abs. 2 Nr. 2 TDDDG). Er wird nur

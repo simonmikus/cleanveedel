@@ -301,8 +301,9 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   `milestones`, Zeitplan `active-goal` alle 15 Minuten). Feier: Karte unten, schließbar nur für den Seitenaufruf, am Handy erst
   nach Willkommens-, Event- und Depot-Kasten. Über uns: je Ziel ein „i“ (Texte wörtlich von Simon), „🍪 Keine Cookies“ nur in der
   Fußzeile neben „Datenschutz“.
-  E-Mail bestätigen: Link aus der Mail (`type=signup`) fragt erst „Weiter als …?“ und meldet dann an (Schutz vor
-  untergeschobenen Links wie bei „Passwort vergessen“). Vorlagen `docs/mails/` (zweisprachig, eine Mail), Schritte für Simon
+  E-Mail bestätigen: Link aus der Mail (`type=signup`) lässt erst das Passwort festlegen und meldet dann an
+  (`newpass` mit `fromSignup`): Supabase behält bei doppelter Registrierung das erste Passwort, also evtl. ein fremdes.
+  Anzeigename nie in die Mail (frei wählbar, sonst Werbung an fremde Adressen; Prüfung 18.12.2026). Vorlagen `docs/mails/` (zweisprachig, eine Mail), Schritte für Simon
   `docs/anleitung-bestaetigungsmail.md`; „Confirm email“ schaltet nur Simon ein, erst wenn die Seite live ist.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
@@ -384,6 +385,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   bestanden; Edge Function `moderate` Version 1 deployt (Verify JWT aus). Admin eingetragen,
   Foto entfernen und endgültig löschen live geprüft (18.12.2026).
   `20261218_20_aktiv_regel` (Regel „Aktiv“, neue Aktive, Feier) ist ausgeführt (18.12.2026), Test `aktiv_regel_test.sql` live bestanden.
+  `20261218_21_neue_aktive_korrektur` (neue Aktive: „früher aktiv“ nur bei zwei Fotomeldungen innerhalb von 30 Tagen) ist noch NICHT live.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
