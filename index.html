@@ -1426,7 +1426,7 @@
   </form>
 </dialog>
 
-<script src="assets/cv.js?v=20261218d"></script>
+<script src="assets/cv.js?v=20261218e"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -1656,16 +1656,16 @@ const T = {
     aWrong: "E-Mail oder Passwort stimmt nicht.", aExists: "Zu dieser E-Mail gibt es schon ein Konto.",
     aWeak: "Das Passwort ist zu kurz (mind. 8 Zeichen).", aName2: "Bitte gib einen Namen mit 2 bis 30 Zeichen ein.",
     aHello: "Willkommen, du bist angemeldet.",
-    aConfirm: "Fast geschafft! Wir haben dir eine Mail geschickt. Bitte bestätige darin deine Adresse. Schau auch im Spam-Ordner nach.",
+    aConfirm: "Fast geschafft! Bestätige deine Adresse über den Link in unserer Mail (auch im Spam). Schon ein Konto? Dann melde dich an.",
     aNotConf: "Bitte bestätige zuerst deine E-Mail. Keine Mail da? Registriere dich einfach noch einmal.",
-    aConfInfo: "Deine E-Mail ist bestätigt. Weiter als {mail}?", aConfGo: "Los geht's",
+    aConfInfo: "E-Mail bestätigt! Leg jetzt dein Passwort für {mail} fest. Es darf das von der Registrierung sein.",
     aReauth: "Melde dich zur Sicherheit neu an. Danach geht es zurück zu „Konto löschen“.",
     aForgot: "Passwort vergessen?", aBack: "Zurück zum Anmelden", aSendLink: "Link schicken", aSetPass: "Passwort speichern",
     aForgotInfo: "Gib die E-Mail deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.",
     aLinkSent: "Wenn es zu dieser E-Mail ein Konto gibt, kommt gleich eine Mail mit Link. Schau auch im Spam-Ordner nach.",
     aNewInfo: "Lege ein neues Passwort für {mail} fest.", aNewPass: "Neues Passwort (mind. 8 Zeichen)",
     aPassSaved: "Neues Passwort gespeichert. Du bist angemeldet.", aSamePass: "Das ist dein bisheriges Passwort. Bitte wähle ein anderes.",
-    aLinkBad: "Der Link ist abgelaufen oder wurde schon benutzt. Fordere unter „Passwort vergessen?“ einen neuen an.",
+    aLinkBad: "Der Link ist abgelaufen oder wurde schon benutzt. Melde dich an oder hol dir unter „Passwort vergessen?“ einen neuen.",
     aTooMany: "Zu viele Versuche. Bitte warte kurz und versuche es dann noch einmal.",
     aMailBad: "Bitte gib eine gültige E-Mail-Adresse ein.",
     aOtherAcc: "Achtung: Gerade bist du als {mail} angemeldet. Nach dem Speichern bist du mit dem Konto aus dem Link angemeldet.",
@@ -1896,16 +1896,16 @@ const T = {
     aWrong: "E-mail or password is wrong.", aExists: "There is already an account for this e-mail.",
     aWeak: "The password is too short (min. 8 characters).", aName2: "Please enter a name with 2 to 30 characters.",
     aHello: "Welcome, you are signed in.",
-    aConfirm: "Almost done! We sent you an e-mail. Please confirm your address there. Also check your spam folder.",
+    aConfirm: "Almost done! Confirm your address using the link in our e-mail (check spam too). Already have an account? Just sign in.",
     aNotConf: "Please confirm your e-mail first. No e-mail? Just register again.",
-    aConfInfo: "Your e-mail is confirmed. Continue as {mail}?", aConfGo: "Let's go",
+    aConfInfo: "E-mail confirmed! Now set your password for {mail}. It can be the one you registered with.",
     aReauth: "Please sign in again for security. You will then return to “Delete account”.",
     aForgot: "Forgot password?", aBack: "Back to sign in", aSendLink: "Send link", aSetPass: "Save password",
     aForgotInfo: "Enter the e-mail of your account. We will send you a link to set a new password.",
     aLinkSent: "If there is an account for this e-mail, a mail with a link is on its way. Please also check your spam folder.",
     aNewInfo: "Set a new password for {mail}.", aNewPass: "New password (min. 8 characters)",
     aPassSaved: "New password saved. You are signed in.", aSamePass: "That is your current password. Please choose a different one.",
-    aLinkBad: "The link has expired or was already used. Request a new one under “Forgot password?”.",
+    aLinkBad: "The link has expired or was already used. Sign in or get a new one under “Forgot password?”.",
     aTooMany: "Too many attempts. Please wait a moment and try again.",
     aMailBad: "Please enter a valid e-mail address.",
     aOtherAcc: "Note: you are currently signed in as {mail}. After saving, you will be signed in with the account from the link.",
@@ -2848,27 +2848,29 @@ $("login").addEventListener("click", (e) => {
 function newPassInfo() {
   const mail = CV.recoveryEmail || "";
   const other = CV.user && mail && CV.user.email !== mail;
-  return t("aNewInfo").replace("{mail}", mail) + (other ? " " + t("aOtherAcc").replace("{mail}", CV.user.email) : "");
+  return t(fromSignup ? "aConfInfo" : "aNewInfo").replace("{mail}", mail) + (other ? " " + t("aOtherAcc").replace("{mail}", CV.user.email) : "");
 }
-// Modi: login, register, forgot (Link anfordern), newpass (nach dem Link aus der Mail), confirmed (E-Mail bestätigt)
+// Modi: login, register, forgot (Link anfordern), newpass (nach dem Link aus der Mail)
+// fromSignup: Link aus der Bestätigungsmail. Auch dann das Passwort festlegen lassen: Supabase behält bei doppelter
+// Registrierung das erste Passwort, das könnte jemand anderes mit dieser Adresse gesetzt haben.
+let fromSignup = false;
 let authMode = "login";
 function setAuthMode(mode, keepMsg) {   // keepMsg: nur Sprache gewechselt, Hinweis bleibt
   authMode = mode;
   $("aTabLogin").classList.toggle("on", mode === "login");
   $("aTabReg").classList.toggle("on", mode === "register");
-  const conf = mode === "confirmed";
-  $("aTabs").hidden = mode === "forgot" || mode === "newpass" || conf;
+  $("aTabs").hidden = mode === "forgot" || mode === "newpass";
   $("aNameRow").hidden = mode !== "register";
-  $("aMailRow").hidden = mode === "newpass" || conf;
-  $("aPassRow").hidden = mode === "forgot" || conf;
+  $("aMailRow").hidden = mode === "newpass";
+  $("aPassRow").hidden = mode === "forgot";
   $("aForgot").hidden = mode !== "login";
   $("aBack").hidden = mode !== "forgot";
-  $("aInfo").hidden = mode !== "forgot" && mode !== "newpass" && !conf;
-  $("aInfo").textContent = mode === "forgot" ? t("aForgotInfo") : mode === "newpass" ? newPassInfo() : conf ? t("aConfInfo").replace("{mail}", CV.recoveryEmail || "") : "";
-  $("aPassL").textContent = t(mode === "newpass" ? "aNewPass" : "aPass");
-  $("aSubmit").textContent = t({ login: "aGo", register: "aGoReg", forgot: "aSendLink", newpass: "aSetPass", confirmed: "aConfGo" }[mode]);
+  $("aInfo").hidden = mode !== "forgot" && mode !== "newpass";
+  $("aInfo").textContent = mode === "forgot" ? t("aForgotInfo") : mode === "newpass" ? newPassInfo() : "";
+  $("aPassL").textContent = t(mode === "newpass" && !fromSignup ? "aNewPass" : "aPass");
+  $("aSubmit").textContent = t({ login: "aGo", register: "aGoReg", forgot: "aSendLink", newpass: "aSetPass" }[mode]);
   $("aPass").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
-  $("ts4").hidden = mode === "newpass" || conf;   // neues Passwort setzen braucht kein Turnstile (Sitzung aus dem Link)
+  $("ts4").hidden = mode === "newpass";   // neues Passwort setzen braucht kein Turnstile (Sitzung aus dem Link)
   if (!keepMsg) { $("aMsg").textContent = ""; $("aMsg").className = "msg"; }
   passHint();
 }
@@ -2885,7 +2887,7 @@ const RET_KEY = "cv-return";   // sessionStorage, gesetzt von profil.html („Ne
 function showAuth(mode) {
   setAuthMode(mode);
   $("authDlg").showModal();
-  if (mode !== "newpass" && mode !== "confirmed") renderTurnstile("auth", "#ts4");
+  if (mode !== "newpass") renderTurnstile("auth", "#ts4");
 }
 function openAuth() { showAuth("login"); }
 $("aTabLogin").addEventListener("click", () => setAuthMode("login"));
@@ -2894,13 +2896,12 @@ $("aForgot").addEventListener("click", () => { setAuthMode("forgot"); $("aMail")
 $("aBack").addEventListener("click", () => setAuthMode("login"));
 $("aClose").addEventListener("click", () => $("authDlg").close());
 // Fenster zu ohne gespeichertes Passwort: Sitzung aus dem Link verwerfen
-$("authDlg").addEventListener("close", () => { if (authMode === "newpass" || authMode === "confirmed") CV.discardRecovery(); sessionStorage.removeItem(RET_KEY); });
+$("authDlg").addEventListener("close", () => { if (authMode === "newpass") CV.discardRecovery(); sessionStorage.removeItem(RET_KEY); });
 $("authForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("aMail").value.trim(), pass = $("aPass").value, name = $("aName").value.trim();
   const msg = $("aMsg");
   msg.className = "msg";
-  if (authMode === "confirmed") { CV.acceptLink(); $("authDlg").close(); toast(t("aHello")); return; }
   if (authMode === "register" && (name.length < 2 || name.length > 30)) { msg.textContent = t("aName2"); msg.className = "msg err"; return; }
   if ((authMode === "register" || authMode === "newpass") && pass.length < 8) { msg.textContent = t("aWeak"); msg.className = "msg err"; return; }
   if (authMode === "forgot" && !/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = t("aMailBad"); msg.className = "msg err"; return; }
@@ -2920,10 +2921,15 @@ $("authForm").addEventListener("submit", async (e) => {
       return;
     }
     if (authMode === "newpass") {
-      await CV.setPassword(pass);
+      try { await CV.setPassword(pass); }
+      catch (err) {
+        // Passwort von der Registrierung noch einmal eingegeben: passt, Sitzung aus dem Link übernehmen
+        if (!fromSignup || !/same_password/i.test((err.code || "") + " " + err.message)) throw err;
+        CV.acceptLink();
+      }
       $("authDlg").close();
       $("authForm").reset();
-      toast(t("aPassSaved"));
+      toast(t(fromSignup ? "aHello" : "aPassSaved"));
       return;
     }
     if (authMode === "login") await CV.signIn(email, pass, tsTok);
@@ -2979,9 +2985,9 @@ async function loadStaff() {
 window.addEventListener("cv-auth", loadStaff);
 // Link aus der Mail „Passwort zurücksetzen“ oder „E-Mail bestätigen“
 CV.consumeAuthLink().then((kind) => {
-  if (kind === "recovery") { showAuth("newpass"); $("aPass").focus(); }
-  else if (kind === "signup") showAuth("confirmed");
-  else if (kind === "error") { showAuth("forgot"); $("aMsg").textContent = t("aLinkBad"); $("aMsg").className = "msg err"; }
+  fromSignup = kind === "signup";
+  if (kind === "recovery" || kind === "signup") { showAuth("newpass"); $("aPass").focus(); }
+  else if (kind === "error") { showAuth("login"); $("aMsg").textContent = t("aLinkBad"); $("aMsg").className = "msg err"; }
 });
 // Erneut anmelden vor dem Löschen des Kontos (aus profil.html): Anmelden öffnen, danach zurück (RET_KEY)
 if (location.hash === "#anmelden") {
