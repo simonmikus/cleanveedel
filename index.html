@@ -2898,7 +2898,7 @@ async function loadStaff() {
   if (role && !modUi) {
     modLoading = modLoading || new Promise((ok) => {
       const el = document.createElement("script");
-      el.src = "assets/moderation.js?v=20261218a";
+      el.src = "assets/moderation.js?v=20261218b";
       el.onload = ok;
       el.onerror = () => { modLoading = null; ok(); };
       document.body.append(el);
@@ -3113,6 +3113,7 @@ let pinSeq = 0;
 const fmtDate = (d) => new Date(d).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
 function photoFig(path, label) {
   const f = document.createElement("figure");
+  f.dataset.photo = path;              // Moderation: Knopf „Foto entfernen“ am Foto
   const img = document.createElement("img");
   img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
   // Foto fehlt (z. B. Konto gelöscht, Entscheidung Simon 16.12.2026): Bild samt Beschriftung ausblenden statt kaputtem Symbol
@@ -3192,6 +3193,7 @@ async function renderPinPhotos(r) {
     for (const d of mine) if (d.note) { const n = document.createElement("p"); n.className = "note"; n.textContent = t("lbNotClean") + ": " + d.note; wrap.append(n); }
     return wrap;
   }));
+  if (modUi) modUi.photos();
 }
 
 // „Hier liegt noch mehr“ und „Hier ist nicht sauber“ auf- und zuklappen

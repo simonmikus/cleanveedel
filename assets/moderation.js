@@ -80,6 +80,7 @@
   LOOK.hidden = { cls: "modhid", mark: "–", color: "#4B5563" };
 
   const REASONS = ["fake", "doppelt", "unangemessen", "person", "ort", "test", "sonstiges"];
+  const PHOTO_REASONS = ["person", "unangemessen", "fake", "test", "sonstiges"];
   const OK_FIRST = ["unhide", "restore", "dismiss"];            // „Geprüft, in Ordnung“ nur, wo etwas bestätigt wird
   const fill = (k, o) => Object.entries(o).reduce((s, [a, b]) => s.replace("{" + a + "}", b), t(k));
   const btn = (text, cls, fn) => { const b = mkEl("button", cls, text); b.type = "button"; b.addEventListener("click", fn); return b; };
@@ -115,7 +116,9 @@
     .mlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     .mlist > li { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
     .mlist p { margin: 0; overflow-wrap: anywhere; } .mlist .sm { font-size: 13px; color: var(--muted); }
-    .mlist .mimg { display: flex; gap: 8px; overflow-x: auto; } .mlist .mimg img { height: 110px; max-width: 180px; object-fit: cover; border-radius: 8px; flex: none; }
+    .mlist .mimg { display: flex; gap: 8px; overflow-x: auto; } .mlist .mimg img { height: 130px; width: 150px; object-fit: cover; border-radius: 8px; flex: none; display: block; }
+    .mlist .mimg figure { margin: 0; flex: none; width: 150px; display: flex; flex-direction: column; gap: 6px; }
+    .phdel { width: 100%; margin-top: 6px; padding: 6px 8px; font-size: 13px; } .mphs .phdel, .mimg .phdel { margin-top: 0; }
     .mform { display: flex; flex-direction: column; gap: 12px; }
     .mform .field select, .mform .field input { height: 46px; border: 1px solid var(--input); border-radius: 10px; padding: 0 10px; background: #fff; font: 400 16px Inter, sans-serif; width: 100%; }
     .mform .field textarea { width: 100%; font: 400 16px/1.4 Inter, sans-serif; border: 1px solid var(--input); border-radius: 10px; padding: 10px; }
@@ -182,7 +185,7 @@
     // Grund
     const lab = mkEl("label", "field"), sel = mkEl("select");
     lab.append(mkEl("span", "", t("mdReason")), sel);
-    const list = OK_FIRST.includes(action) ? ["geprueft", "test", "sonstiges"] : REASONS;
+    const list = OK_FIRST.includes(action) ? ["geprueft", "test", "sonstiges"] : action === "photo" ? PHOTO_REASONS : REASONS;
     sel.append(new Option(t("mdChoose"), ""), ...list.map((x) => new Option(t("mr_" + x), x)));
     sel.value = o.reason || "";
     sel.addEventListener("change", () => { o.reason = sel.value; msg.textContent = ""; });
@@ -214,18 +217,20 @@
       yes.disabled = no.disabled = ask.x.disabled = false; delete ask.d.dataset.busy;
       if (err) { showErr(msg, err); return; }
       ask.d.close();
-      await after(action, r);
+      await after(action, r, o);
     });
     ask.body.replaceChildren(form);
     if (!ask.d.open) ask.d.showModal();
     no.focus();
   }
-  async function after(action, r) {
+  async function after(action, r, o) {
     toast(t("mdDone_" + action));
     const wasOpen = selId === r.id;
     await loadReports();
     loadStats(); loadRanking(); loadQueue();
     if (!wasOpen) return;
+    // Foto einer ausgeblendeten Stelle entfernt: sie ist nicht in der Karte, das Fenster soll aber offen bleiben
+    if (action === "photo" && r.status === "hidden") reports.push({ ...r, photo_path: r.photo_path === o.photo ? null : r.photo_path });
     const now = reports.find((x) => x.id === r.id);
     if (now) openPin(now); else closePanel();
   }
@@ -277,6 +282,7 @@
   let pinReq = 0;
   async function pinBox(r) {
     const n = ++pinReq;
+    pinInfo = null; pinPhotos();
     if (!role || r.demo) { box.hidden = true; return; }
     if (box.dataset.rid !== r.id) { box.hidden = true; box.dataset.rid = r.id; }
     let i;
@@ -294,15 +300,32 @@
     if (i.demoted && (i.status === "open" || i.status === "marked")) add("restore");
     const hints = i.status === "cleaned" ? i.disputes : i.status === "open" || i.status === "marked" ? i.fakes : 0;
     if (hints) row.append(btn(t("md_dismiss") + " (" + hints + ")", "mbtn", () => act("dismiss", r)));
-    const ph = mkEl("div", "mphs");
-    ph.append(...i.photos.map((p) => {
-      const f = mkEl("figure"), img = mkEl("img"); img.src = CV.photoUrl(p); img.alt = ""; img.loading = "lazy";
-      f.append(img, btn(t("md_photo"), "mbtn warn", () => act("photo", r, { photo: p })));
-      return f;
-    }));
-    box.replaceChildren(h, row, ph);
+    box.replaceChildren(h, row, mkEl("div", "mphs"));
     if (role === "admin") { const last = mkEl("div", "mrow"); last.append(btn(t("md_delete") + " …", "mbtn warn", () => act("delete", r))); box.append(last); }
     box.hidden = false;
+    pinInfo = { r, photos: i.photos };
+    pinPhotos();
+  }
+  // Knopf „Foto entfernen“ direkt an jedem Foto im Fenster. Fotos, die oben nicht zu sehen sind (ausgeblendete Stelle,
+  // laufende „nicht sauber“-Hinweise), stehen im Bereich „Moderation“. Läuft nach mod_info und nach renderPinPhotos.
+  let pinInfo = null;
+  const delBtn = (r, p) => btn(t("md_photo"), "mbtn warn phdel", () => act("photo", r, { photo: p }));
+  function pinPhotos() {
+    const pin = $("p-pin"), extra = box.querySelector(".mphs");
+    pin.querySelectorAll(".phdel").forEach((b) => b.remove());
+    if (extra) extra.replaceChildren();
+    if (!role || !extra || !pinInfo || selId !== pinInfo.r.id || box.hidden) return;
+    const left = new Set(pinInfo.photos);
+    pin.querySelectorAll("figure[data-photo]").forEach((f) => {
+      const p = f.dataset.photo;
+      if (pinInfo.photos.includes(p)) { f.append(delBtn(pinInfo.r, p)); left.delete(p); }
+    });
+    extra.append(...[...left].map((p) => photoDel(pinInfo.r, p)));
+  }
+  function photoDel(r, p) {
+    const f = mkEl("figure"), img = mkEl("img"); img.src = CV.photoUrl(p); img.alt = ""; img.loading = "lazy";
+    f.append(img, delBtn(r, p));
+    return f;
   }
 
   // ---------- Prüfliste, Protokoll, Team ----------
@@ -334,7 +357,10 @@
       li.append(head, mkEl("p", "", catText(q) + (q.stadtteil ? " · " + q.stadtteil : "")));
       if (q.photos.length) {
         const im = mkEl("div", "mimg");
-        im.append(...q.photos.map((p) => { const a = mkEl("img"); a.src = CV.photoUrl(p); a.alt = ""; a.loading = "lazy"; a.addEventListener("error", () => a.remove()); return a; }));
+        im.append(...q.photos.map((p) => {
+          if (!q.own) return photoDel(q, p);
+          const a = mkEl("img"); a.src = CV.photoUrl(p); a.alt = ""; a.loading = "lazy"; return a;
+        }));
         li.append(im);
       }
       if (q.description) li.append(mkEl("p", "", q.description));
@@ -460,7 +486,7 @@
   function setRole(r) {
     role = r;
     mapBtn.hidden = !r;
-    if (!r) { queue = []; box.hidden = true; if (main.d.open) main.d.close(); if (ask.d.open) ask.d.close(); 
+    if (!r) { queue = []; box.hidden = true; pinPhotos(); if (main.d.open) main.d.close(); if (ask.d.open) ask.d.close(); 
       const gone = reports.find((x) => x.id === selId && x.status === "hidden");
       reports = reports.filter((x) => x.status !== "hidden");
       if (gone) closePanel(); else draw();
@@ -470,5 +496,5 @@
     const sel = selId !== null && reports.find((x) => x.id === selId);
     if (sel) pinBox(sel);
   }
-  modUi = { setRole, pin: pinBox, lang: () => { setCount(); if (main.d.open) renderMain(); }, get moving() { return moving; } };
+  modUi = { setRole, pin: pinBox, photos: pinPhotos, lang: () => { setCount(); if (main.d.open) renderMain(); }, get moving() { return moving; } };
 })();
