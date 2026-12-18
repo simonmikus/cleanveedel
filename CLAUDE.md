@@ -397,7 +397,7 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      außer die Beseitigung wird zurückgestuft (Entscheidung 04.12.2026, siehe „Zurückstufen“).
    * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
-4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
+4. (Erledigt 18.12.2026; offen für Simon: Gilt die Lizenz auch für Name und Logo?) `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
 5. (Erledigt 03.12.2026) Smartphone, Fenster „Müll melden“ (Wunsch Simon, 03.12.2026): Das geöffnete Fenster lässt sich nur an der oberen Kante
    (Griff `.grab` und der Streifen darum, ca. 32 px hoch) nach unten wegwischen und schließt dann wie `closePanel()`.
    Wischen oder Scrollen im übrigen Fenster (Kategorien, Textfeld, Turnstile, Knöpfe) schließt es nie.
@@ -492,7 +492,9 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    Aktivität. GitHub Actions Workflow `.github/workflows/keep-alive.yml`, alle 5 Tage (`cron: "17 6 */5 * *"`) und per
    Hand startbar (`workflow_dispatch`): eine Leseabfrage auf `/rest/v1/reports?select=id&limit=1` mit dem Publishable Key
    (öffentlich, kein Secret nötig). Schlägt der Aufruf fehl, schlägt der Workflow fehl (GitHub schickt dann eine Mail).
-   Hinweis: GitHub schaltet geplante Workflows in Repos ohne Commits nach 60 Tagen ab; in CLAUDE.md vermerken.
+   Geändert (Übergabe Version 5, 18.12.2026): gebaut mit `*/3` (alle 3 Tage), rot auch bei leerer Antwort.
+   Achtung: GitHub schaltet geplante Läufe in öffentlichen Repos nach 60 Tagen ohne Aktivität ab. Dann unter „Actions“
+   wieder einschalten.
    Testen: einmal per Hand starten, grünen Lauf zeigen.
 15. Nutzungsauswertung ohne Personenbezug (Entscheidung Simon, 03.12.2026) – erst Plan in `docs/plan-auswertung.md`,
    mit Simon abstimmen, dann bauen:
