@@ -17,6 +17,9 @@ begin;
 -- 1. Funktionen: PUBLIC-Recht gilt für alle Schemas (nur so lässt es sich entziehen), anon/authenticated in public
 alter default privileges for role postgres revoke execute on functions from public;
 alter default privileges for role postgres in schema public revoke execute on functions from anon, authenticated;
+-- Schema extensions (pgcrypto, uuid-ossp gehören postgres): dort alter Zustand, sonst wären Funktionen neuer
+-- oder aktualisierter Erweiterungen für niemanden außer postgres aufrufbar
+alter default privileges for role postgres in schema extensions grant execute on functions to public;
 
 -- 2. Tabellen und Sequenzen in public
 alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
@@ -24,5 +27,8 @@ alter default privileges for role postgres in schema public revoke all on sequen
 
 -- 3. flags: Restrechte entfernen (Migration 15 hat nur insert/update/delete entzogen); select bleibt
 revoke truncate, trigger, references on public.flags from anon, authenticated;
+
+-- 4. Einzige bestehende Sequenz, die noch offen war (Migration 19); geschrieben wird nur über mod_*-Funktionen
+revoke all on sequence public.moderation_log_id_seq from anon, authenticated;
 
 commit;

@@ -420,6 +420,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   NOCH NICHT ausgeführt; Test `grundrechte_test.sql` im Trockenlauf (Rollback) bestanden. Ab dieser Migration gilt:
   Jede neue Funktion, Tabelle oder Sequenz, die der Browser braucht, bekommt ein ausdrückliches `grant` an
   anon/authenticated, auch Funktionen, die in RLS-Regeln oder security-invoker-Funktionen aufgerufen werden.
+  `create or replace function` behält die Rechte, `drop` + `create` setzt sie zurück: dann neu freigeben.
+  Gilt nur für Objekte von `postgres`; legt Supabase selbst (`supabase_admin`) etwas in public an, ist es offen.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
