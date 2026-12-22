@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Datenschutzerklärung – Clean Veedel</title>
-<link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-gefuellt-rot-transparent.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/logo-neu/favicon-cv.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-cv-32.png">
+<link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
@@ -20,6 +20,7 @@
   .brand .w1 { font-weight: 300; color: #3D3935; } .brand .w2 { font-weight: 500; color: var(--red); }
   .brand .w1, .brand .w2 { text-shadow: .5px 1px 1.1px rgba(26,26,26,.30); }
   .brand small { font: 12px Inter, system-ui, sans-serif; color: var(--muted); margin-left: 6px; }
+  @media (max-width: 400px) { .brand { font-size: 18px; } .brand small { display: none; } .bar { gap: 8px; } }
   .back { color: var(--ink); border: 2px solid var(--ink); border-radius: 22px; padding: 6px 14px;
     font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
   main { max-width: 700px; margin: 0 auto; padding: 24px 16px calc(40px + env(safe-area-inset-bottom)); }
@@ -41,7 +42,7 @@
 
 <main>
   <h2>Datenschutzerklärung</h2>
-  <p class="stand">Stand: 16.12.2026</p>
+  <p class="stand">Stand: 18.12.2026</p>
   <p class="stand" lang="en"><a href="privacy.html">English version</a></p>
 
   <h3>1. Verantwortlicher</h3>
@@ -52,7 +53,13 @@
   <p>Die Seite wird über GitHub Pages ausgeliefert (GitHub Inc., USA). Beim Aufruf
   verarbeitet der Anbieter technisch notwendig deine IP-Adresse, Datum und Uhrzeit
   sowie die abgerufene Seite. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO
-  (Betrieb und Sicherheit der Seite).</p>
+  (Betrieb und Sicherheit der Seite). GitHub ist nach eigenen Angaben nach dem EU-US Data Privacy Framework zertifiziert
+  (Angemessenheitsbeschluss der EU-Kommission, Art. 45 DSGVO) und nutzt zusätzlich die Standardvertragsklauseln der EU
+  (Art. 46 Abs. 2 lit. c DSGVO).</p>
+  <p>Schon beim Öffnen der Karte lädt dein Browser die Meldungen von Supabase (Abschnitt 4), das Programm für den Spamschutz
+  und die Kartenbibliothek von Cloudflare (Abschnitte 3 und 7) und die Karte von OpenStreetMap (Abschnitt 7). Alle drei erhalten dabei deine
+  IP-Adresse und technische Angaben zu deinem Browser. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO
+  (Darstellung der Karte, Schutz vor Spam).</p>
 
   <h3>3. Cloudflare</h3>
   <p>Die Domain läuft über Cloudflare (Cloudflare Inc., USA). Cloudflare verarbeitet
@@ -62,17 +69,21 @@
   Postfach bei Gmail weitergeleitet (Abschnitt 6). Beim Absenden einer Meldung, einer Markierung ohne Konto
   oder einer Kontaktnachricht sowie beim Anmelden, Registrieren und Anfordern eines
   Links für ein neues Passwort wird deine IP-Adresse zur
-  Spamprüfung an Cloudflare übermittelt. Wir speichern sie nicht in unserer
-  Datenbank. Supabase und Cloudflare können sie kurzzeitig in technischen
-  Protokollen verarbeiten. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+  Spamprüfung an Cloudflare übermittelt. Bei Meldungen, Markierungen und Kontaktnachrichten speichern wir sie nicht in
+  unserer Datenbank. Meldest du dich an, speichert Supabase zu deiner Anmeldung IP-Adresse und Browserkennung (Schutz der
+  Konten). Beim Abmelden werden sie gelöscht. Meldest du dich nicht ab oder gelingt das Abmelden beim Server nicht (z. B. ohne
+  Internetverbindung), bleiben sie gespeichert, spätestens bis dein Konto gelöscht wird. Supabase und Cloudflare können sie kurzzeitig in technischen
+  Protokollen verarbeiten. Cloudflare ist nach eigenen Angaben nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO).
+  Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit der Seite, Schutz vor Spam und Missbrauch).</p>
 
   <h3>4. Meldungen</h3>
   <p>Wenn du Müll meldest, speichern wir den gewählten Ort (Koordinaten), die
   gewählten Kategorien (auch Gefahren wie Scherben oder Giftköder), deinen Beschreibungstext und den Zeitpunkt. Du brauchst dafür kein
   Konto. Schreibe bitte keine personenbezogenen Daten in die Beschreibung. Die
   Daten liegen bei Supabase (Supabase Inc.) in einem Rechenzentrum in Irland (EU).
+  Soweit Supabase Daten außerhalb der EU verarbeitet, gelten die Standardvertragsklauseln der EU (Art. 46 Abs. 2 lit. c DSGVO).
   Die Meldungen sind auf der Karte für alle sichtbar. Rechtsgrundlage:
-  Art. 6 Abs. 1 lit. f DSGVO.</p>
+  Art. 6 Abs. 1 lit. f DSGVO (Müll sichtbar machen, damit er weggeräumt wird).</p>
   <p>Zu jeder Meldung speichern wir den Stadtteil, in dem sie liegt.
   Die Stadtteilgrenzen stammen aus den Offenen Daten der Stadt Köln. Wenn du ohne Konto
   eine Stelle als weggeräumt markierst, speichern wir nur den Zeitpunkt und zählen, wie
@@ -84,8 +95,28 @@
   Statistik erhalten. Depots (gesammelte Säcke, die auf Abholung warten) bleiben auf der
   Karte, bis sie als abgeholt gemeldet sind (danach gilt dasselbe wie für beseitigte
   Meldungen), höchstens 12 Monate nach dem Anlegen; dann entfernen wir sie von der Karte
-  und löschen den Beschreibungstext. Als „Nichts da / Fake“ ausgeblendete Meldungen sind nicht mehr
-  auf der Karte zu sehen. Wir löschen sie 12 Monate nach der Meldung.</p>
+  und löschen den Beschreibungstext. Als „Nichts da / Fake“ oder von der Moderation ausgeblendete
+  Meldungen sind nicht mehr auf der Karte zu sehen. Wir löschen sie 12 Monate nach der Meldung. Hat eine
+  Person eine ausgeblendete oder wieder geöffnete Stelle allein abgehakt und dafür einen Punkt bekommen, nehmen wir die Meldung nach
+  12 Monaten nur von der Karte und löschen die Texte; Ort, Kategorien, Zeitpunkt und die abgehakte Stelle
+  bleiben für Punkte und Statistik erhalten. Fotos zu Meldungen, die nicht mehr auf der Karte sind, bleiben gespeichert und
+  über ihren Link abrufbar, bis sie nach Abschnitt 5 gelöscht werden.</p>
+  <p><strong>Moderation.</strong> Der Betreiber und von ihm ernannte Moderatorinnen und Moderatoren prüfen Hinweise
+  („Nichts da / Fake“, „Hier ist nicht sauber“) und können Meldungen ausblenden, berichtigen (Kategorien, Text, Ort),
+  eine Abhakung zurücknehmen oder wiederherstellen und Fotos löschen, zum Beispiel wenn Personen oder Kennzeichen zu
+  sehen sind. Endgültig löschen kann eine Meldung nur der Betreiber. Wer moderiert, sieht dabei weder Namen noch E-Mail-Adresse
+  der Person, von der eine Meldung, ein Foto oder ein Hinweis stammt; Fotos desselben Kontos lassen sich aber über den
+  Dateipfad verknüpfen (Abschnitt 5). Jede Aktion halten wir in einem internen Protokoll fest: das Konto, das
+  gehandelt hat, Zeitpunkt, betroffene Stelle, Grund und den Stand vorher und nachher (bei Textänderungen auch den
+  alten Text, nie Fotos). Wird jemand für die Moderation ernannt oder entfernt, steht auch dieses Konto im Protokoll. Das ganze Protokoll sieht nur der Betreiber, Moderierende sehen nur ihre eigenen Einträge.
+  Der Betreiber sieht außerdem, wie viele Aktionen jemand ausgeführt hat und wie viele davon er rückgängig gemacht hat.
+  Wir löschen Einträge nach 12 Monaten, darin enthaltene Beschreibungstexte schon dann, wenn die Meldung archiviert oder
+  gelöscht ist. Wer moderiert, für den speichern wir zusätzlich die Rolle am Konto, bis sie entzogen oder das Konto
+  gelöscht wird; um jemanden zu ernennen, sucht der Betreiber das Konto über die E-Mail-Adresse und sieht Anzeigename und
+  Anmeldedatum. Nach dem Löschen des Kontos bleiben die Protokolleinträge ohne Bezug zum Konto bis zum Ablauf
+  der 12 Monate. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (verlässliche Karte, Schutz vor Missbrauch und
+  rechtswidrigen Inhalten, Nachvollziehbarkeit der Moderation). Hältst du eine Entscheidung für falsch, schreib uns an
+  <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.</p>
   <p><strong>Meldung erweitern.</strong> Mit Konto kannst du eine offene oder grau markierte Meldung ergänzen
   („Hier liegt noch mehr“): weitere Kategorien, einen Text und ein Foto. Die Ergänzung steht mit Zeitpunkt
   öffentlich bei der Meldung, ohne Namen oder E-Mail-Adresse (zum Foto siehe Abschnitt 5). Schreibe bitte auch
@@ -95,7 +126,7 @@
   beim Abhaken).
   Den Text einer Ergänzung löschen wir zusammen mit dem Beschreibungstext der Meldung (siehe oben); Kategorien
   und Zeitpunkt bleiben wie bei der Meldung ohne Text erhalten, die ganze Ergänzung löschen wir mit der Meldung.
-  Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+  Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (aktuelle Karte, Schutz vor Missbrauch).</p>
 
   <h3>5. Konten und Fotos</h3>
   <p>Für ein Konto speichern wir deine E-Mail-Adresse, ein
@@ -105,10 +136,22 @@
   kam, für welches Veedel du punktest und den Zeitpunkt. Mit Fotos speichern wir ein Vorher-
   und ein Nachher-Foto; wurde die Stelle mit Foto gemeldet, dient das Meldefoto als Vorher-Foto
   und wir speichern nur dein Nachher-Foto. Mit Konto kannst du auch beim Melden ein Foto hinzufügen.
+  Meldest du mit Konto, speichern wir intern, dass die Meldung von deinem Konto stammt. Das brauchen wir für Punkte,
+  für „aktiv“ und zum Schutz vor Missbrauch. Öffentlich ist das nicht. Die Zuordnung entfällt, wenn du dein Konto löschst
+  oder wir die Meldung löschen. Saubere Stellen löschen wir nicht (Abschnitt 4); dort bleibt die Zuordnung, bis du dein
+  Konto löschst. Hakt jemand anderes eine von dir gemeldete Stelle ab oder holt das Depot dort ab, zeigen wir dir das 30 Tage lang in deinem
+  Profil, mit Stadtteil und Zeitpunkt, aber nicht, wer es war. Dafür speichern wir, wann du diese Hinweise zuletzt angesehen hast.
   Markierst du ein Depot als abgeholt, speichern wir, welches Konto das war und wann, damit ein Konto
   höchstens 10 Depots pro Tag als abgeholt markieren kann (Schutz vor Missbrauch). Die Zuordnung zu
   deinem Konto löschen wir nach Ablauf des Tages, spätestens nach zwei Tagen. Rechtsgrundlage:
-  Art. 6 Abs. 1 lit. f DSGVO.</p>
+  Art. 6 Abs. 1 lit. f DSGVO (Punkte, Rückmeldung an Meldende, Schutz vor Missbrauch).</p>
+  <p><strong>E-Mail bestätigen.</strong> Bei der Registrierung schicken wir dir eine E-Mail mit einem Link, mit dem du
+  deine Adresse bestätigst. Damit verhindern wir, dass sich jemand mit einer fremden Adresse registriert.
+  Hat jemand deine Adresse ohne dein Wissen eingetragen, ignoriere die Mail: Ohne Bestätigung kann sich mit dem Konto
+  niemand anmelden. Wird die Adresse nicht bestätigt, löschen wir das Konto automatisch, sobald die letzte
+  Bestätigungsmail 30 Tage her ist (nach „Passwort vergessen“ bis zu 2 Tage später; wir prüfen das einmal täglich). Auf Wunsch löschen wir es unverzüglich: Schreib uns an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.
+  Erzeugt und verschickt wird sie wie die Mail bei „Passwort vergessen“ (nächster Absatz).
+  Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO (dein Konto, Schutz vor Missbrauch).</p>
   <p><strong>Passwort vergessen.</strong> Wenn du über „Passwort vergessen?“ einen Link anforderst, schicken wir
   an die eingegebene Adresse eine E-Mail mit einem Link zum Festlegen eines neuen Passworts. Gibt es zu der Adresse
   kein Konto, verschicken wir nichts. Der Link gilt nur kurze Zeit und nur einmal. Die Mail erzeugt Supabase
@@ -119,7 +162,7 @@
   „Nichts da / Fake“, speichern wir dein Konto und den Zeitpunkt bei der Meldung. Ausgeblendet wird sie erst,
   wenn ein zweites Konto dasselbe meldet; wer die Meldung erstellt hat, zählt nicht mit. Öffentlich sichtbar ist
   dieser Hinweis nicht. Wir löschen ihn spätestens 2 Tage, nachdem die Stelle beseitigt oder als Depot abgehakt
-  ist, sofort, wenn wir eine ausgeblendete Meldung wiederherstellen, sonst mit der Meldung (höchstens 12 Monate).
+  ist, sofort, wenn wir den Hinweis nach Prüfung verwerfen oder eine ausgeblendete Meldung wiederherstellen, sonst mit der Meldung (höchstens 12 Monate).
   Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch).</p>
   <p><strong>„Hier ist nicht sauber“.</strong> Ist eine als sauber abgehakte Stelle noch grün, kannst du mit
   Konto melden, dass sie nicht sauber ist. Dafür speichern wir ein Foto der Stelle, deinen Text (freiwillig),
@@ -130,9 +173,11 @@
   alle Teilnehmenden) nicht mitstimmen und höchstens 10 solcher Meldungen pro Tag möglich sind. Wir löschen
   die Zuordnung zu deinem Konto, sobald die Abstimmung vorbei ist (Stelle zurückgestuft oder nicht mehr grün),
   frühestens 2 Tage nach deiner Meldung. Den Text löschen wir zusammen mit dem Beschreibungstext der Meldung.
-  Stellen wir eine Zurückstufung wieder her, löschen wir die zugehörigen „Nicht sauber“-Meldungen. Melden zwei verschiedene Konten,
-  dass die Stelle nicht sauber ist, stufen wir die Beseitigung zurück: Die Meldung ist wieder offen, die Punkte
-  dafür werden abgezogen, und die Beseitigung zählt nicht mehr für „aktiv“, „Ecken“ und die Rangliste. Die
+  Stellen wir eine Zurückstufung wieder her oder verwerfen wir die Hinweise nach Prüfung, löschen wir die zugehörigen
+  „Nicht sauber“-Meldungen. Auch die Moderation kann eine Beseitigung zurückstufen (Abschnitt 4, „Moderation“). Melden zwei verschiedene Konten,
+  dass die Stelle nicht sauber ist, stufen wir die Beseitigung in der Regel automatisch zurück (wir können das
+  abschalten, dann entscheidet die Moderation): Die Meldung ist wieder offen, die Punkte
+  dafür werden abgezogen, und die Beseitigung zählt nicht mehr für „aktiv“, deine sauber gemachten Stellen und die Rangliste. Die
   zurückgestufte Beseitigung bleibt mit ihren Fotos gespeichert und ist bei der Meldung als zurückgestuft zu
   sehen, ohne Namen oder E-Mail-Adresse. Wer zurückgestuft wurde, kann dieselbe Stelle 24 Stunden lang nicht
   erneut abhaken. Wurde deine Beseitigung zurückgestuft und hältst du das für falsch, schreib uns an
@@ -140,12 +185,18 @@
   gegebenenfalls wieder her. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (verlässliche Karte, Schutz vor
   Missbrauch der Punkte).</p>
   <p>Hast du ein Veedel angegeben und in den letzten 30 Tagen mindestens eine Stelle mit Fotos
-  abgehakt (allein oder als Teilnehmende einer Team-Route, siehe unten), zählst du in der öffentlichen Rangliste bei diesem Veedel als aktive Person mit, sofern
+  abgehakt (allein oder als Teilnehmende einer Team-Route, siehe unten) oder mindestens zwei Stellen mit eigenem Foto
+  gemeldet, zählst du in der öffentlichen Rangliste bei diesem Veedel als aktive Person mit, sofern
   das Veedel dort steht. Veröffentlicht wird nur die Anzahl der Aktiven je Veedel, nie dein Name oder
   dein Konto. Die Zahl berechnen wir einmal täglich. Ist in deinem Veedel nur eine Person aktiv, können
   Menschen, die dich kennen, daraus schließen, dass du es bist. Rechtsgrundlage: Art. 6 Abs. 1 lit. f
   DSGVO (Motivation durch den Vergleich der Veedel). Du kannst jederzeit widersprechen, indem du im
-  Profil kein Veedel angibst; dann zählst du ab der nächsten täglichen Berechnung nicht mehr mit.</p>
+  Profil kein Veedel angibst; dann zählst du ab der nächsten täglichen Berechnung bei keinem Veedel mehr mit.</p>
+  <p>Unabhängig vom Veedel zählen wir alle aktiven Konten nach derselben Regel zusammen und zeigen öffentlich nur zwei
+  Zahlen: wie viele Personen gerade aktiv sind und wie viele davon in den letzten 7 Tagen zum ersten Mal aktiv wurden.
+  Dafür werten wir die Zeitpunkte deiner mit Fotos abgehakten Stellen, deiner Team-Routen und deiner Meldungen mit eigenem
+  Foto aus, solange sie gespeichert sind. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (zeigen, wie viele mitmachen). Auch
+  dagegen kannst du widersprechen: Schreib uns an <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>.</p>
   <p>Wenn du mit Konto eine Route speicherst, reservieren wir die gewählten Stellen für dein
   Konto: Wir speichern, welche Stellen das sind, welches Konto sie reserviert hat und bis wann
   (bis Tagesende, höchstens 12 Stunden, auf die volle Stunde gerundet). Öffentlich sichtbar ist
@@ -178,7 +229,7 @@
   betrifft das auch dich: Wir speichern dann dauerhaft, welche Konten mit deiner Meldung gepunktet haben
   (ohne Route und Zeit, Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO). Löscht der Host sein Konto, schließen wir
   eine laufende Route vorher ab; die Punkte der anderen bleiben erhalten; seine Beseitigungen werden mit dem Konto gelöscht und zählen dann
-  für niemanden mehr bei „aktiv“, „Ecken“ und in der Rangliste.</p>
+  für niemanden mehr bei „aktiv“, den sauber gemachten Stellen und in der Rangliste.</p>
   <p>Fotos werden vor dem Hochladen in deinem Browser verkleinert. Dabei werden alle
   eingebetteten Daten wie Aufnahmeort (GPS) und Gerät entfernt. Fotos sind für alle
   sichtbar. Bitte fotografiere keine Gesichter oder Kennzeichen. Öffentlich sichtbar ist
@@ -186,11 +237,16 @@
   deine Fotos in einem Ordner mit einer festen, zufälligen Kennung deines Kontos. Über diesen
   öffentlichen Dateipfad lassen sich deine Fotos (Meldungen, Beseitigungen, Ergänzungen,
   „Nicht sauber“) untereinander verknüpfen, ohne dass Name oder E-Mail-Adresse sichtbar werden.
-  Der Anzeigename wird öffentlich nur genannt, wenn du der Jahres-Ehrung zustimmst.</p>
+  Der Anzeigename wird öffentlich nur genannt, wenn du der Jahres-Ehrung zustimmst. Rechtsgrundlage dafür ist deine Einwilligung (Art. 6 Abs. 1 lit. a
+  DSGVO). Du kannst sie jederzeit für die Zukunft widerrufen, indem du den Haken im Profil entfernst.</p>
   <p>Die Daten liegen bei Supabase in Irland (EU). Rechtsgrundlage: Art. 6 Abs. 1 lit. b
   DSGVO (Nutzung deines Kontos). Speicherdauer: Kontodaten und Fotos (auch von Ergänzungen und
-  „Hier ist nicht sauber“) speichern wir, bis du dein Konto löschst, auch wenn die
-  zugehörige Meldung schon gelöscht ist.</p>
+  „Hier ist nicht sauber“) speichern wir, bis du dein Konto löschst (nie bestätigte Konten siehe oben,
+  „E-Mail bestätigen“). Manche Fotos löschen wir schon vorher: Fotos, die die Moderation entfernt, Fotos einer Meldung, die
+  der Betreiber endgültig löscht (Abschnitt 4), und Fotos, die zu keinem Eintrag (mehr) gehören, zum Beispiel weil die
+  Meldung gelöscht ist oder das Abhaken nicht abgeschlossen wurde. Nach diesen Fotos suchen wir automatisch, in der Regel
+  einmal täglich, und löschen sie frühestens drei Tage nach dem Hochladen. Kopien in Zwischenspeichern können danach noch kurze Zeit
+  abrufbar sein.</p>
   <p>Konto löschen: Du kannst dein Konto jederzeit selbst im Profil unter „Konto löschen“ löschen
   (Bestätigung durch Eintippen von „LÖSCHEN“) oder die Löschung per E-Mail an
   <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a> verlangen. Bei der Löschung im Profil
@@ -221,7 +277,7 @@
   (berechtigtes Interesse: Rückfragen beantworten, Nachweis erledigter Anfragen).</p>
   <p><strong>E-Mail-Versand über Resend.</strong> Damit wir von deiner Nachricht erfahren und du eine
   Eingangsbestätigung bekommst, verschicken wir E-Mails über den Dienst Resend (Resend, Inc., USA). Auch E-Mails zu
-  deinem Konto (z. B. „Passwort vergessen“, Abschnitt 5) verschicken wir über Resend; Speicherdauer und Übermittlung
+  deinem Konto (z. B. Bestätigung deiner E-Mail-Adresse bei der Registrierung, „Passwort vergessen“, Abschnitt 5) verschicken wir über Resend; Speicherdauer und Übermittlung
   in die USA (siehe unten) gelten auch für sie. Mit Resend
   besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO). Eine Benachrichtigung mit deinem Namen (falls
   angegeben), deiner E-Mail-Adresse, den gewählten Themen und deiner Nachricht geht an kontakt@cleanveedel.de und
@@ -243,16 +299,16 @@
   Beim Laden der Karte wird deine IP-Adresse an deren Server übertragen. Dabei erfährt
   OpenStreetMap auch, welchen Kartenausschnitt du lädst – zeigst du deinen Standort an, ist das
   ungefähr deine Umgebung.
-  Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+  Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Darstellung der Karte).</p>
   <p>Schaltest du die Karte auf „Luftbild“ um, laden wir Luftbilder und Straßennamen von Geobasis NRW
   (Bezirksregierung Köln, Land Nordrhein-Westfalen) über den Server www.wmts.nrw.de. Erst dann wird deine
   IP-Adresse dorthin übertragen, und Geobasis NRW erfährt, welchen Kartenausschnitt du lädst – zeigst du
   deinen Standort an, ist das ungefähr deine Umgebung. Solange du
   nicht umschaltest, besteht keine Verbindung dorthin. Deine Wahl speichern wir nicht; beim nächsten Aufruf
-  startet die Seite wieder mit der Straßenkarte. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+  startet die Seite wieder mit der Straßenkarte. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Darstellung der Karte).</p>
   <p>Die Kartenbibliothek Leaflet laden wir von cdnjs (Cloudflare Inc., USA).
   Dabei wird deine IP-Adresse an Cloudflare übertragen. Rechtsgrundlage:
-  Art. 6 Abs. 1 lit. f DSGVO.</p>
+  Art. 6 Abs. 1 lit. f DSGVO (Darstellung der Karte).</p>
 
   <h3>8. Cookies und Speicher im Browser</h3>
   <p>Wir setzen keine Cookies und keine Analyse- oder Werbewerkzeuge ein.
@@ -271,7 +327,9 @@
   Seite neu lädst oder schließt; ohne Konto legt sie dabei nichts in deinem Browser ab.
   Damit die Willkommens-Box auf der Karte nicht bei jedem Neuladen wieder erscheint, merkt sich die Seite im
   Sitzungsspeicher deines Browsers (sessionStorage) nur den Vermerk, dass die Box in diesem Tab schon gezeigt wurde.
-  Er enthält keine Angaben zu dir, wird nicht an uns gesendet und wird von deinem Browser gelöscht, wenn du den Tab schließt
+  Ebenso merkt sie sich dort, dass du den Hinweis auf eine Aktion geschlossen hast, und, wenn du dich vor dem Löschen
+  deines Kontos neu anmeldest, dass du danach dorthin zurückkehrst (mit Uhrzeit, 10 Minuten gültig).
+  Diese Vermerke enthalten keine Angaben zu dir, werden nicht an uns gesendet und von deinem Browser gelöscht, wenn du den Tab schließt
   (§ 25 Abs. 2 Nr. 2 TDDDG). Sonst speichert die Seite nichts in deinem Browser.</p>
   <p>Wenn du dir deinen Standort auf der Karte zeigen lässt oder die Route nutzt, fragt die Seite
   nach deinem Standort (nur mit deiner Freigabe im Browser, § 25 Abs. 2 Nr. 2 TDDDG). Er wird nur
@@ -287,6 +345,11 @@
   <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a>. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde
   beschweren, in NRW bei der Landesbeauftragten für Datenschutz
   und Informationsfreiheit.</p>
+  <p>Du musst uns keine Daten geben. Ohne E-Mail-Adresse und Passwort ist aber kein Konto möglich, ohne Ort und Kategorie keine Meldung.</p>
+  <h3>10. Dein Widerspruchsrecht</h3>
+  <p><strong>Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten, kannst du aus Gründen, die sich aus deiner
+  besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Eine E-Mail an
+  <a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a> genügt.</strong></p>
 
   <footer><a href="./">Karte</a> · <a href="impressum.html">Impressum</a></footer>
 </main>

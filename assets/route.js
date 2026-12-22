@@ -580,7 +580,9 @@ async function finishSteps() {
     try {
       const body = { report_id: id, user_id: CV.user.id, kind };
       if (kind !== "fake") body.disposal = s.disp;
-      // Hochgeladene Pfade merken: ein neuer Versuch lädt nicht doppelt hoch
+      // Hochgeladene Pfade merken: ein neuer Versuch lädt nicht doppelt hoch. Nach 2 Tagen neu hochladen, denn der
+      // Server löscht Fotos ohne Eintrag nach 3 Tagen (Migration 20261218_22).
+      if (!s.upAt || Date.now() - s.upAt > 48 * 3600e3) { s.beforePath = s.afterPath = null; s.upAt = Date.now(); }
       if (kind === "fotos" && !s.beforePath) { s.beforePath = await CV.uploadBlob(s.before, me.photo_key); await persist(); }
       if ((kind === "fotos" || kind === "nachher") && !s.afterPath) { s.afterPath = await CV.uploadBlob(s.after, me.photo_key); await persist(); }
       if (kind === "fotos") body.before_photo_path = s.beforePath;
@@ -727,7 +729,7 @@ function renderRoute() {
   if (meLL) kids.push(el("p", { className: "meta", text: tr("rtDist", { m: fmtM(dist(meLL, s)) }) }));
   if (route.cur !== 0) kids.push(el("button", { type: "button", className: "btn line", text: t("rtHereStart"), on: { click: () => setStartHere(route.cur) } }));
   if (s.description) kids.push(el("p", { text: s.description }));
-  if (s.photo) kids.push(el("div", { className: "thumbs" }, el("img", { src: CV.photoUrl(s.photo), alt: "", loading: "lazy" })));
+  if (s.photo) kids.push(el("div", { className: "thumbs" }, zoomable(el("img", { crossOrigin: "anonymous", src: CV.photoUrl(s.photo), alt: "", loading: "lazy" }))));
 
   if (s.st !== "todo") {
     kids.push(el("p", { className: "strong", text: t(s.st === "done" ? "rtStDone" : s.st === "fake" ? "rtStFake" : "rtStSkip") }),

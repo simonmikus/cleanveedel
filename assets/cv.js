@@ -16,6 +16,11 @@ const CV = (() => {
   let session = null;
   try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
 
+  // Stand aus dem Speicher: Ein anderer Tab kann die Anmeldung inzwischen erneuert oder beendet haben
+  function stored() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return session; }
+  }
+
   // explicit: Abmelden durch die Person selbst (nicht nur abgelaufene Sitzung)
   function saveSession(s, explicit) {
     session = s && s.access_token
@@ -39,6 +44,7 @@ const CV = (() => {
       const code = data.error_code || data.code || data.error || "";
       const err = new Error(data.msg || data.message || data.error_description || "auth");
       err.code = String(code);
+      err.status = res.status;
       throw err;
     }
     return data;
@@ -49,7 +55,8 @@ const CV = (() => {
   const captcha = (tok) => ({ gotrue_meta_security: { captcha_token: tok || "" } });
 
   async function signUp(email, password, name, tsToken) {
-    const data = await authCall("signup", { email, password, data: { display_name: name }, ...captcha(tsToken) });
+    // redirect_to: Ziel des Links in der Bestätigungsmail (wie bei „Passwort vergessen“)
+    const data = await authCall("signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email, password, data: { display_name: name }, ...captcha(tsToken) });
     if (!data.access_token) { const e = new Error("confirm"); e.code = "confirm"; throw e; }
     saveSession(data);
   }
@@ -75,9 +82,10 @@ const CV = (() => {
     }
   }
 
-  // Link aus der Mail: #access_token=…&type=recovery (oder #error=…, z. B. Link abgelaufen).
-  // Liefert "recovery", "error" oder null. Jeder Anmelde-Schlüssel verschwindet sofort aus der Adresszeile.
-  // Die Sitzung aus dem Link bleibt nur im Arbeitsspeicher, bis das neue Passwort gespeichert ist:
+  // Link aus der Mail: #access_token=…&type=recovery bzw. type=signup (E-Mail bestätigt) (oder #error=…, z. B. Link abgelaufen).
+  // Liefert "recovery", "signup", "error" oder null. Jeder Anmelde-Schlüssel verschwindet sofort aus der Adresszeile.
+  // Die Sitzung aus dem Link bleibt nur im Arbeitsspeicher, bis das Passwort gespeichert ist
+  // (acceptLink: nach der Bestätigungsmail auch, wenn es dasselbe ist wie bei der Registrierung):
   // Ein untergeschobener Link (fremdes Konto) meldet niemanden still um.
   let pending = null;
   async function consumeAuthLink() {
@@ -85,17 +93,19 @@ const CV = (() => {
     if (!h.has("access_token") && !h.has("refresh_token") && !h.has("error") && !h.has("error_code")) return null;
     history.replaceState(null, "", location.pathname + location.search);
     if (h.has("error") || h.has("error_code")) return "error";
-    if (h.get("type") !== "recovery" || !h.get("refresh_token")) return null;
+    const type = h.get("type");
+    if ((type !== "recovery" && type !== "signup") || !h.get("refresh_token")) return null;
     try {
       // Sofort erneuern: Der Schlüssel aus dem Link (bleibt im Browserverlauf) wird damit wertlos
       pending = await authCall("token?grant_type=refresh_token", { refresh_token: h.get("refresh_token") });
-      return pending.access_token && pending.user ? "recovery" : (pending = null, "error");
+      return pending.access_token && pending.user ? type : (pending = null, "error");
     } catch (e) {
       pending = null;
       return "error";
     }
   }
   function discardRecovery() { pending = null; }
+  function acceptLink() { if (pending) { saveSession(pending); pending = null; } }
 
   // Neues Passwort festlegen: nach dem Link aus der Mail (pending) oder für das angemeldete Konto
   async function setPassword(password) {
@@ -115,26 +125,52 @@ const CV = (() => {
   }
 
   async function signOut() {
-    const tok = session && session.access_token;
+    const last = stored(), old = session && last && last.user.id === session.user.id ? last : session;
     // Zwischengespeicherte Route samt Fotos auf diesem Gerät löschen (assets/route.js)
     try { indexedDB.deleteDatabase("cleanveedel"); } catch (e) { /* kein IndexedDB */ }
     saveSession(null, true);
-    if (tok) {
-      fetch(CFG.url + "/auth/v1/logout", { method: "POST", headers: { apikey: CFG.key, Authorization: "Bearer " + tok } })
-        .catch(() => {});
-    }
+    if (!old) return;
+    // Auch beim Server abmelden (löscht dort IP-Adresse und Browserkennung); ein abgelaufener Schlüssel wird dafür
+    // erneuert. Höchstens 5 Sekunden warten, im Browser ist man schon abgemeldet.
+    const atServer = async () => {
+      const tok = fresh(old) ? old.access_token : (await authCall("token?grant_type=refresh_token", { refresh_token: old.refresh_token })).access_token;
+      await fetch(CFG.url + "/auth/v1/logout", { method: "POST", keepalive: true, headers: { apikey: CFG.key, Authorization: "Bearer " + tok } });
+    };
+    await Promise.race([atServer().catch(() => {}), new Promise((ok) => setTimeout(ok, 5000))]);
   }
 
   // Gültigen Zugangsschlüssel liefern, bei Bedarf erneuern
+  const fresh = (s) => s.expires_at - 60 > Date.now() / 1000;
+  let renewing = null;   // mehrere Aufrufe zugleich teilen sich eine Erneuerung (jeder Schlüssel dafür gilt nur einmal)
   async function token() {
     if (!session) return null;
-    if (session.expires_at - 60 > Date.now() / 1000) return session.access_token;
+    if (fresh(session)) return session.access_token;
+    if (!renewing) renewing = renew().finally(() => { renewing = null; });
+    return renewing;
+  }
+  // Hat ein anderer Tab die Anmeldung geändert, dessen Stand übernehmen statt den alten Schlüssel zu verbrauchen.
+  // Anderes Konto: übernehmen, aber den laufenden Aufruf nicht unter diesem Konto ausführen.
+  async function renew() {
+    const mine = session, adopt = () => {
+      const s = stored();
+      if (s && s.refresh_token === mine.refresh_token) return false;
+      saveSession(s);
+      return true;
+    };
+    const usable = () => (session && session.user.id === mine.user.id ? session.access_token : null);
+    if (adopt() && (!session || session.user.id !== mine.user.id || fresh(session))) return usable();
+    const used = session;
     try {
-      saveSession(await authCall("token?grant_type=refresh_token", { refresh_token: session.refresh_token }));
+      const s = await authCall("token?grant_type=refresh_token", { refresh_token: used.refresh_token });
+      if (session !== used) return usable();   // inzwischen abgemeldet
+      saveSession(s);
       return session.access_token;
     } catch (e) {
-      // Netzfehler (fetch wirft TypeError): angemeldet bleiben, der Aufruf scheitert als Netzfehler
-      if (e instanceof TypeError) throw e;
+      // Netzfehler (fetch wirft TypeError) oder Störung beim Server: angemeldet bleiben, nur dieser Aufruf scheitert
+      if (e instanceof TypeError || e.status >= 500 || e.status === 429) throw e;
+      if (session !== used) return usable();
+      const s = stored();
+      if (s && s.refresh_token !== used.refresh_token) { saveSession(s); return usable(); }
       saveSession(null);
       return null;
     }
@@ -188,10 +224,11 @@ const CV = (() => {
     if (!res.ok) { const e = new Error("upload"); e.status = res.status; throw e; }
     return path;
   }
+  // Bilder immer mit crossOrigin = "anonymous" laden (vor src setzen): Dann nimmt der Browser keine Cookies an
   const photoUrl = (path) => CFG.url + "/storage/v1/object/public/photos/" + path;
 
   return {
-    CFG, signUp, signIn, signOut, recover, consumeAuthLink, discardRecovery, setPassword, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
+    CFG, signUp, signIn, signOut, recover, consumeAuthLink, discardRecovery, acceptLink, setPassword, token, api, rpc, shrinkPhoto, uploadPhoto, uploadBlob, photoUrl,
     get user() { return session ? session.user : null; },
     get recoveryEmail() { return pending ? pending.user.email : null; }
   };

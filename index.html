@@ -5,10 +5,10 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clean Veedel – Müll in Köln melden und wegräumen</title>
-<link rel="icon" type="image/svg+xml" href="assets/logo-neu/cleanveedel-logo-gefuellt-rot-transparent.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/logo-neu/favicon-cv.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-neu/favicon-cv-32.png">
+<link rel="apple-touch-icon" href="assets/logo-neu/apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="description" content="Mitmach-Karte für Köln: Müll melden, wegräumen und sehen, welches Veedel am meisten aufräumt.">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -87,6 +87,9 @@
   .pill.open { background: var(--pill-gray); color: var(--text); } .pill.open .dot { background: var(--red); }
   .pill.active { background: var(--lila-bg); color: var(--lila-ink); } .pill.active .dot { background: var(--lila); }
   .short { display: none; }
+  /* Neue Aktive der letzten 7 Tage (Simon, 18.12.2026): grüne Zahl am Knopf „Aktive“, nur über 0 */
+  .pill .plus { padding: 2px 6px; border-radius: 9px; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.2; }
+  .pill .plus[hidden] { display: none; }
   .pill.open.on { outline: 2px solid var(--red); outline-offset: 2px; }
   .pill.clean.on { outline: 2px solid var(--green); outline-offset: 2px; }
   .pill.depot { background: #FBEEDF; color: #7A3A06; } .pill.depot .dot { background: var(--depot); border-radius: 2px; }
@@ -409,6 +412,18 @@
   .goalbar { height: 10px; border-radius: 5px; background: var(--line2); overflow: hidden; }
   .goalbar > div { height: 100%; width: 0; background: #6B3FA0; border-radius: 5px; transition: width .4s; }
   .goal .note { margin: 10px 0 0; }
+  .pagedlg p.ranknew { margin: 0 0 16px; font-weight: 600; color: var(--green); }
+  /* Feier bei 200 Aktiven (Simon, 18.12.2026): kleine Karte unten, verdeckt keinen Knopf, Karte bleibt bedienbar */
+  .party { position: absolute; z-index: 540; left: 50%; bottom: 26px; transform: translateX(-50%); box-sizing: border-box; width: 460px;
+    max-width: calc(100% - 140px); padding: 12px 46px 12px 16px; border-radius: 12px; background: #fff; border-left: 5px solid var(--green);
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.45; color: var(--text); }
+  .party p { margin: 0; }
+  .party .sheet-x { top: 0; right: 0; }
+  .party[hidden], body.demo-on .party, body.here-on .party, body.sheet-open .party { display: none; }
+  @media (max-width: 899px) {
+    .party { width: auto; left: 64px; right: 64px; transform: none; max-width: none; padding: 10px 40px 10px 12px; }
+    .mapwrap:has(.welbox:not([hidden])) .party, .mapwrap:has(.evbox:not([hidden])) .party, .mapwrap:has(.depotbox:not([hidden])) .party { display: none; }
+  }
   /* ---------- Papagei-Animation (8-Bit) zwischen Karte und „So geht's“ ---------- */
   /* Kleiner und nicht wie ein Knopf (Usability-Test 14.12.2026, B5): kein Zeiger, kein Hover, nicht antippbar */
   .parrot { padding: 14px 16px 4px; line-height: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; }
@@ -463,15 +478,15 @@
   .ask { margin-top: 24px; background: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
   .ask .btn { align-self: flex-start; background: var(--ink); color: #fff; height: 44px; font-weight: 600; }
 
-  .about { display: flex; flex-wrap: wrap; gap: 48px; padding-top: 80px; padding-bottom: 80px; }
+  .about { display: flex; flex-wrap: wrap; gap: 12px 48px; padding-top: 80px; padding-bottom: 80px; }
   .about > div:first-child { flex: 1 1 480px; }
   .about > div:first-child p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: var(--text); }
   .about .kicker { margin-bottom: 8px; color: var(--red) !important; font-size: 15px !important; }
-  .about > div:first-child p.aboutfoot { margin-top: 28px; font-size: 14px; color: var(--muted); }
   .about h2 { margin: 0 0 20px; font-weight: 700; font-size: clamp(32px, 4.5vw, 42px); line-height: 1.1; }
   .goals { flex: 1 1 360px; display: flex; flex-direction: column; gap: 12px; }
   .goals h3 { margin: 0; font-size: 20px; font-family: inherit; }
   .goals .g { margin: 0; padding: 16px; border-radius: 12px; background: var(--sand); font-weight: 600; }
+  .goals .g .winfo { margin-top: 6px; font-weight: 400; color: var(--text); }
   .partner { margin-top: 8px; padding: 20px; border-radius: 12px; border: 2px dashed var(--red); }
   .partner p { margin: 0 0 6px; } .partner p + p { margin: 0; font-size: 15px; color: var(--text); }
 
@@ -569,6 +584,14 @@
     text-decoration: none; white-space: nowrap; cursor: pointer; }
   .hact.txt { white-space: normal; text-align: right; max-width: 190px; border-color: var(--depot); color: var(--depot); }
   .hact svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+  /* Gefahr-Block: schwarz-gelber Warnrand, Symbol vor dem Namen (Simon, 18.12.2026) */
+  .hact.hz { border: 3px solid transparent; color: #111; max-width: none;
+    background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(-45deg, #111 0 6px, #FACC15 6px 12px) border-box; }
+  /* Rahmenfarbe einzelner Knöpfe (Simon, 18.12.2026): grün Bestellen/Anmelden, gelb Wertstoff-Center */
+  .hact.g { border-color: var(--green); color: var(--green); }
+  .hact.y { border: 2.5px solid var(--danger); color: var(--ink); }
+  .hrow .hn .hico { display: inline-flex; vertical-align: -0.3em; margin-right: 6px; color: #111; }
+  .hrow .hn .hico svg { width: 20px; height: 20px; }
   .hblock { margin: 0 0 10px; }
   .hblock h3 { margin: 0 0 2px; padding-top: 6px; border-top: 4px solid var(--hc, var(--gray)); font-size: 15px; color: var(--ink); }
   .hfoot { margin: 6px 0 0 !important; font-size: 13px; color: var(--muted) !important; }
@@ -667,6 +690,12 @@
   .xphoto { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--input); background: #fff;
     font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); }
   .thumbs:empty { display: none; }
+  img.zoomable { cursor: zoom-in; }
+  /* Foto groß: füllt den ganzen Bildschirm über allem, Tipp, Esc oder X schließt */
+  dialog.phview { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; background: #111; overflow: hidden; }
+  dialog.phview::backdrop { background: #111; }
+  .phview img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-out; }
+  .phview .sheet-x { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; background: #fff; color: var(--ink); border-radius: 50%; }
   .ts-box:empty { display: none; }
   dialog#authDlg { border: 0; border-radius: 16px; padding: 24px; width: min(420px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
   dialog#authDlg::backdrop { background: rgba(0,0,0,.4); }
@@ -674,7 +703,8 @@
   .tabs { display: flex; gap: 6px; }
   .tabs button { flex: 1; height: 40px; border-radius: 20px; border: 2px solid var(--input); background: #fff; font-weight: 600; }
   .tabs button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
-  #aTitle { margin: 0; font-size: 24px; letter-spacing: .01em; }
+  #aTitle { margin: 0; font-size: 24px; letter-spacing: .01em; display: flex; align-items: center; }
+  #aTitle .mark { flex: none; margin-right: 10px; }   /* Wort-Bildmarke wie in der Kopfzeile (Simon, 18.12.2026) */
   #aTitle .w1 { font-weight: 300; color: var(--text); }
   #aTitle .w2 { font-weight: 500; color: var(--red); }
   #aForgot { margin-top: -6px; }
@@ -712,6 +742,11 @@
   .overlay h2[tabindex="-1"]:focus { outline: none; }
   .pagedlg .pagefoot { margin: 20px 0 0; font-size: 14px; color: var(--muted); }
   .pagedlg .pagefoot a { color: var(--text); }
+  /* Kontakt: engere Abstände Text → Formular und Spamschutz → Links (Simon, 18.12.2026). Weiße Karte auf weißem Overlay: Innenabstand weg */
+  #dlg-kontakt .contact { gap: 16px 40px; }
+  #dlg-kontakt .contact form { padding: 0; }
+  #dlg-kontakt .contact .msg { min-height: 0; }
+  #dlg-kontakt .pagefoot { margin-top: 12px; }
   /* Papagei direkt hinter der Überschrift „So geht's“, in derselben Reihe (Wunsch Simon, 15.12.2026) */
   .howhead { display: flex; align-items: center; gap: 14px; margin: 0 44px 12px 0; }
   .howhead h2 { margin: 0; flex: none; }
@@ -741,6 +776,9 @@
     box-shadow: inset 0 0 0 1px var(--red), 0 2px 6px rgba(0,0,0,.2); }
   .profbtn svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }   /* größer (Simon, 16.12.2026) */
   .profbtn svg .f { fill: currentColor; stroke: none; }   /* Person gefüllt im Kreis (Vorlage Simon, 16.12.2026) */
+  .profbtn i { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+    background: var(--red); color: #fff; font: 700 12px/20px Inter, sans-serif; }   /* neue saubere Stellen, wie .modbtn i */
+  .profbtn i[hidden] { display: none; }
   body.demo-on .profbtn { display: none; }                  /* Demo-Karte sitzt unten links */
   .intro { left: 64px !important; }                         /* Kasten „Tippe auf einen Punkt“ rechts neben dem Knopf */
   @media (max-width: 899px) {
@@ -802,6 +840,11 @@
     .pill.open { background: color-mix(in srgb, var(--pill-gray) 70%, transparent); }
     .pill.depot { background: color-mix(in srgb, #FBEEDF 70%, transparent); }
     .pill.active { background: color-mix(in srgb, var(--lila-bg) 70%, transparent); }
+    /* Mit grüner Zahl am Knopf „Aktive“ enger, damit sie auf 360 px ohne Wischen zu sehen ist (200 aktiv +12) */
+    .pills:has(.plus:not([hidden])) .wrap { padding: 4px 8px; gap: 4px; }
+    .pills:has(.plus:not([hidden])) .pill { padding: 0 6px; gap: 4px; }
+    .pills:has(.plus:not([hidden])) .pill.active .dot { display: none; }
+    .pill .plus { padding: 1px 4px; font-size: 11px; }
     .pill svg, .long { display: none; } .short { display: inline; }
     /* Kopfzeile bleibt auch hineingezoomt stehen (Wunsch Simon, 13.12.2026; vorher ab Zoom 15 weggeklappt) */
 
@@ -907,7 +950,7 @@
       <button type="button" class="pill clean" id="pillClean" aria-pressed="false"><span class="dot"></span><span><strong id="nClean">–</strong> <span class="long" data-i18n="pClean"></span><span class="short" data-i18n="pCleanS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill open" id="pillOpen" aria-pressed="false"><span class="dot"></span><span><strong id="nOpen">–</strong> <span class="long" data-i18n="pOpen"></span><span class="short" data-i18n="pOpenS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill depot" id="pillDepot" aria-pressed="false"><span class="dot"></span><span><strong id="nDepot">–</strong> <span class="long" data-i18n="pDepot"></span><span class="short" data-i18n="pDepotS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button type="button" class="pill active" id="pillActive"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pill active" id="pillActive"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><span class="plus" id="nNew" hidden></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
   </div>
 </header>
@@ -935,6 +978,7 @@
         <button type="button" class="routebtn" id="routeBtn" aria-pressed="false" data-i18n-aria="rtBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><path class="rdash" d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7"/><path d="M17.5 9.5V1.6"/><path class="flag" d="M17.5 1.8h5l-1.6 2.1 1.6 2.1h-5z"/></svg></button>
         <button type="button" class="profbtn" id="profBtn" aria-label="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><clipPath id="profClip"><circle cx="12" cy="12" r="9.5"/></clipPath></defs><circle cx="12" cy="12" r="9.5"/><circle class="f" cx="12" cy="9.2" r="3.5"/><ellipse class="f" cx="12" cy="21.2" rx="7.2" ry="7" clip-path="url(#profClip)"/></svg></button>
         <button type="button" class="evbtn" id="evBtn" aria-expanded="false" aria-controls="evBox" data-i18n-aria="evBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><rect class="f" x="13.5" y="13" width="4.5" height="4.5" rx=".8"/></svg></button>
+        <div class="party" id="party" role="status" hidden><p data-i18n="partyP"></p><button type="button" class="sheet-x" id="partyX" aria-label="Schließen" data-i18n-aria="close">×</button></div>
         <button type="button" class="btn red herebtn" id="hereBtn" data-i18n="hereBtn" hidden></button>
         <div class="democard" id="demoCard" role="dialog" aria-labelledby="demoT" aria-describedby="demoP" tabindex="-1" hidden>
           <p class="demotag"><span class="demobadge" data-i18n="demoTag"></span> <span id="demoN"></span> <span class="demoacc" id="demoAcc" data-i18n="demoAcc" hidden></span></p>
@@ -1223,6 +1267,7 @@
   <h2 data-i18n="rankTitle" id="rankHead" tabindex="-1"></h2>
   <p class="lead"><span data-i18n="rankLead"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="rankLeadi" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
   <p class="lead winfo" id="rankLeadi" data-info="rankLeadi" hidden></p>
+  <p class="ranknew" id="rankNew" hidden></p>
   <div class="goal" id="rankGoal">
     <p class="goaln"><strong id="goalN">–</strong></p>
     <div class="goalbar" role="progressbar" aria-labelledby="goalN" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0"><div id="goalBar"></div></div>
@@ -1311,13 +1356,12 @@
     <p data-i18n="about2"></p>
     <p data-i18n="about3"></p>
     <p data-i18n="about4"></p>
-    <p class="aboutfoot" data-i18n="aboutFoot"></p>
   </div>
   <div class="goals">
     <h3 data-i18n="goalsT"></h3>
-    <p class="g" data-i18n="g1"></p>
-    <p class="g" data-i18n="g2"></p>
-    <p class="g" data-i18n="g3"></p>
+    <div class="g"><span data-i18n="g1"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="g1i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button><span class="winfo" id="g1i" data-info="g1i" hidden></span></div>
+    <div class="g"><span data-i18n="g2"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="g2i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button><span class="winfo" id="g2i" data-info="g2i" hidden></span></div>
+    <div class="g"><span data-i18n="g3"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="g3i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button><span class="winfo" id="g3i" data-info="g3i" hidden></span></div>
     <div class="partner">
       <p><strong data-i18n="partnerT"></strong></p>
       <p><span data-i18n="partnerP"></span> <a href="#kontakt" data-i18n="partnerL"></a></p>
@@ -1352,17 +1396,22 @@
     </form>
   </div>
   <p class="pagefoot"><a href="mailto:kontakt@cleanveedel.de">kontakt@cleanveedel.de</a> · <a href="https://www.instagram.com/cleanveedel" rel="noopener">Instagram</a> ·
-    <a href="impressum.html" data-i18n="imprint"></a> · <a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></p>
+    <a href="impressum.html" data-i18n="imprint"></a> · <a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a> · <span style="white-space:nowrap" data-i18n="noCookies"></span> · <a href="https://github.com/simonmikus/cleanveedel" rel="noopener" data-i18n="source"></a></p>
 </section>
 <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
 </div>
 </dialog>
 </main>
 
+<dialog class="phview" id="phView" data-i18n-aria="photoBig">
+  <img alt="" crossorigin="anonymous">
+  <button type="button" class="sheet-x" aria-label="Schließen" data-i18n-aria="close">×</button>
+</dialog>
+
 <dialog id="authDlg" aria-labelledby="aTitle">
   <button type="button" class="xbtn" id="aClose" aria-label="Schließen">×</button>
   <form id="authForm" novalidate>
-    <h2 id="aTitle"><span class="w1">clean</span><span class="w2">veedel</span></h2>
+    <h2 id="aTitle" aria-label="Clean Veedel"><span class="w1">clean</span><span class="w2">veedel</span></h2>
     <div class="tabs" id="aTabs"><button type="button" id="aTabLogin" data-i18n="aLogin"></button><button type="button" id="aTabReg" data-i18n="aRegister"></button></div>
     <label class="field" id="aNameRow"><span data-i18n="aName"></span><input id="aName" name="nickname" maxlength="30" autocomplete="nickname"></label>
     <p class="note" id="aInfo" hidden></p>
@@ -1379,7 +1428,7 @@
   </form>
 </dialog>
 
-<script src="assets/cv.js?v=20261206c"></script>
+<script src="assets/cv.js?v=20261218f"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -1405,7 +1454,6 @@ const CLICK_TO_REPORT = true;
 // Material ohne eigene Aktion (Materialbestellung) und Aktion anmelden, geprüft 17.12.2026 (HTTP 200)
 const MAT_URL = "https://www.awbkoeln.de/putzmunter/material-bestellen";
 const REG_URL = "https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden";
-const AWB_PICKUP_MAIL = "putzmunter@awbkoeln.de";
 // Zoom 18: ca. 0,4 m pro Bildschirmpixel. Ein Fingertipp trifft auf wenige Meter genau (Duplikat-Prüfung: 10 m),
 // und am Handy sind noch rund 130 m Straße zu sehen, genug zum Wiedererkennen. 17 wäre doppelt so ungenau.
 const ZOOM_CLICK = 18;
@@ -1415,13 +1463,17 @@ const T = {
   de: {
     beta: "Testversion",
     nHow: "So geht's", nRank: "Rangliste", nFaq: "Fragen", nHelp: "Hilfe & Nummern", nAbout: "Über uns", nContact: "Kontakt",
-    login: "Anmelden", profile: "Profil", footSlogan: "Zusammen für saubere Veedel.",
+    login: "Anmelden", profile: "Profil", newsOne: "Profil, eine Neuigkeit zu deinen Stellen", newsMany: "Profil, {n} Neuigkeiten zu deinen Stellen", footSlogan: "Zusammen für saubere Veedel.",
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Stellen diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
     pActive: "Aktive", pActiveS: "aktiv",
     goalText: "{n} von {goal} Aktiven",
-    activeExpl: "Aktiv ist, wer in den letzten 30 Tagen mindestens eine Stelle mit Vorher-Nachher-Foto abgehakt hat, allein oder in einer Team-Route. Unser Ziel für den Pilot: 200 Aktive.",
+    activeExpl: "Aktiv ist, wer in den letzten 30 Tagen eine Stelle mit Foto abgehakt (auch im Team) oder zwei Stellen mit Foto gemeldet hat.",
+    newAria: "{n} neu in den letzten 7 Tagen",
+    rankNew: "Diese Woche sind {n} neue Aktive dazugekommen. Danke!", rankNew1: "Diese Woche ist eine neue aktive Person dazugekommen. Danke!",
+    rankNew0: "Mach diese Woche mit: Jede Stelle zählt, jede Hand hilft.",
+    partyP: "200 Aktive! 🎉 Ihr habt’s geschafft. Danke an jede und jeden, die sich engagieren. Köln ist ein Stück sauberer – wegen euch.",
     pDepot: "Depots warten auf Abholung", pDepotS: "Depots",
     welT: "Schön, dat do do bes!\u00a0👋",
     welP: "Hier räumen wir Köln zusammen auf, Stelle für Stelle. So machst du mit:\u00a0👇",
@@ -1447,7 +1499,7 @@ const T = {
     depotMore: "Mehr dazu", depotWhat: "Was ist ein Depot?",
     matP: "Säcke gibt's kostenlos bei der AWB, auch ohne Aktion.",
     matLink: "Material bestellen", matReg: "Größere Aktion anmelden",
-    evBtn: "Aufräumaktion anzeigen", noTouch: "Nicht anfassen.",
+    evBtn: "Aufräumaktion anzeigen", noTouch: "Nicht anfassen.", noTouchInj: "Nicht anfassen. Verletzungs- und Infektionsgefahr.",
     a2tipsT: "So legst du ein Depot richtig an:",
     depotTips: [
       "Säcke fest zuknoten. Essensreste extra gut einpacken, sonst reißen Ratten, Krähen oder Füchse sie auf.",
@@ -1484,7 +1536,7 @@ const T = {
     limitNoPhoto: "Ohne Foto kannst du höchstens 10 Stellen pro Tag abhaken. Mit Fotos geht es weiter.",
     needsPhoto: "Diese Stelle wurde mit Foto gemeldet und kann nur mit Nachher-Foto abgehakt werden.",
     noReportPhoto: "Das Meldefoto fehlt. Bitte mach ein eigenes Vorher- und Nachher-Foto.", photoOpt: "Foto (optional)", photoHint: "Bitte keine Gesichter oder Kennzeichen fotografieren.",
-    send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen",
+    send: "Melden", sending: "Wird gesendet …", cancel: "Abbrechen", close: "Schließen", photoBig: "Foto groß",
     thanks: "Gemeldet. Danke!",
     outside: "Diese Stelle liegt nicht in Köln.",
     wording: "Bitte beschreib nur den Müll, ohne Beleidigungen.",
@@ -1587,9 +1639,12 @@ const T = {
     about2: "Die Stadtreinigung leistet viel, aber vereinzelten Müll überall in der Stadt kann sie nicht sofort einsammeln. Und wo Müll liegt, kommt schnell neuer dazu: Menschen lassen an vermüllten Orten eher selbst etwas fallen. Saubere Plätze bleiben dagegen länger sauber.",
     about3: "Darum räumen wir selbst auf, denn jede saubere Stelle steckt andere an, mitzumachen.",
     about4: "Weil wir unser Veedel lieben.",
-    aboutFoot: "Der Code ist offen. Wir nutzen keine Cookies.",
+    noCookies: "🍪 Keine Cookies",
     goalsT: "Unsere Ziele",
     g1: "200 Aktive drei Monate nach dem Launch", g2: "Weniger Müll in jedem Veedel", g3: "Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft",
+    g1i: "Aktiv ist, wer im Monat eine Stelle wegräumt oder zwei Stellen mit Foto meldet. Jede Hand zählt.",
+    g2i: "Saubere Plätze bleiben länger sauber. Jede beseitigte Stelle steckt andere an.",
+    g3i: "Wir räumen mit Kölle putzmunter auf. Geplant: Volle Depots werden automatisch an die Abfallwirtschaft gemeldet.",
     partnerT: "Partner werden", partnerP: "Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln?", partnerL: "Schreibt uns.",
     contactP: "Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.",
     topicL: "Worum geht es? (mehrere möglich)",
@@ -1597,19 +1652,22 @@ const T = {
     nameL: "Name (optional)", mailL: "E-Mail für die Antwort", msgL: "Nachricht", kSend: "Nachricht senden",
     kNote: "Mit Spamschutz. Hinweise zum", kEmpty: "Bitte gib eine E-Mail-Adresse und eine Nachricht ein.",
     kThanks: "Danke! Deine Nachricht ist angekommen.",
-    imprint: "Impressum", privacy: "Datenschutz", privacyUrl: "datenschutz.html",
+    imprint: "Impressum", source: "Quellcode", privacy: "Datenschutz", privacyUrl: "datenschutz.html",
     aLogin: "Anmelden", aRegister: "Registrieren", aName: "Name (wird angezeigt)", aMail: "E-Mail", aPass: "Passwort (mind. 8 Zeichen)", aPassLeft: "Noch {n} Zeichen", aPassOk: "✓ Lang genug",
     aGo: "Anmelden", aGoReg: "Konto anlegen", aTest: "Testphase: Konten sind für eine kleine Testgruppe gedacht.",
     aWrong: "E-Mail oder Passwort stimmt nicht.", aExists: "Zu dieser E-Mail gibt es schon ein Konto.",
     aWeak: "Das Passwort ist zu kurz (mind. 8 Zeichen).", aName2: "Bitte gib einen Namen mit 2 bis 30 Zeichen ein.",
     aHello: "Willkommen, du bist angemeldet.",
+    aConfirm: "Fast geschafft! Bestätige deine Adresse über den Link in unserer Mail (auch im Spam). Schon ein Konto? Dann melde dich an.",
+    aNotConf: "Bitte bestätige zuerst deine E-Mail. Keine Mail da? Registriere dich einfach noch einmal.",
+    aConfInfo: "E-Mail bestätigt! Leg jetzt dein Passwort für {mail} fest. Es darf das von der Registrierung sein.",
     aReauth: "Melde dich zur Sicherheit neu an. Danach geht es zurück zu „Konto löschen“.",
     aForgot: "Passwort vergessen?", aBack: "Zurück zum Anmelden", aSendLink: "Link schicken", aSetPass: "Passwort speichern",
     aForgotInfo: "Gib die E-Mail deines Kontos ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.",
     aLinkSent: "Wenn es zu dieser E-Mail ein Konto gibt, kommt gleich eine Mail mit Link. Schau auch im Spam-Ordner nach.",
     aNewInfo: "Lege ein neues Passwort für {mail} fest.", aNewPass: "Neues Passwort (mind. 8 Zeichen)",
     aPassSaved: "Neues Passwort gespeichert. Du bist angemeldet.", aSamePass: "Das ist dein bisheriges Passwort. Bitte wähle ein anderes.",
-    aLinkBad: "Der Link ist abgelaufen oder wurde schon benutzt. Fordere unter „Passwort vergessen?“ einen neuen an.",
+    aLinkBad: "Der Link ist abgelaufen oder wurde schon benutzt. Melde dich an oder hol dir unter „Passwort vergessen?“ einen neuen.",
     aTooMany: "Zu viele Versuche. Bitte warte kurz und versuche es dann noch einmal.",
     aMailBad: "Bitte gib eine gültige E-Mail-Adresse ein.",
     aOtherAcc: "Achtung: Gerade bist du als {mail} angemeldet. Nach dem Speichern bist du mit dem Konto aus dem Link angemeldet.",
@@ -1628,9 +1686,8 @@ const T = {
     hSelf: "Selbst wegbringen", hSelfI: "Ossendorf und Gremberghoven. Haushaltsübliche Mengen kostenlos.", actSelf: "Wertstoff-Center",
     hMat: "Material holen", hMatI: "Säcke kostenlos von der AWB, auch ohne eigene Aktion. Handschuhe, wenn vorrätig.", actMat: "Bestellen",
     hAction: "Aktion mit Material", hActionI: "Die AWB stellt Säcke (Handschuhe, wenn vorrätig) und holt den Müll ab.", actAction: "Anmelden",
-    hPick: "Säcke abholen lassen", hPickI: "Schreib der AWB an putzmunter@awbkoeln.de, wo die Säcke stehen. Sie holt sie ab.", actPick: "Mail",
     hAwb: "AWB allgemein",
-    hGlass: "Scherben, Spritzen", hGlassA: "Nicht anfassen · als Gefahr melden",
+    hGlass: "Scherben, Spritzen", hGlassA: "Gefahr melden", hGlassI: "Nicht anfassen. Verletzungs- und Infektionsgefahr.",
     hBait: "Giftköder", hBaitI: "Nicht anfassen. Akut: 110.",
     hUxo: "Blindgänger, Munition", hUxoI: "Nicht berühren, Abstand halten. Nicht erreichbar: Polizei 0221 229-0.",
     hFire: "Feuerwehr, Rettungsdienst", hFireI: "Auch bei Öl oder Chemikalien im Gewässer.",
@@ -1646,13 +1703,17 @@ const T = {
   en: {
     beta: "Test version",
     nHow: "How it works", nRank: "Ranking", nFaq: "FAQ", nHelp: "Help & numbers", nAbout: "About us", nContact: "Contact",
-    login: "Sign in", profile: "Profile", footSlogan: "Together for clean Veedel.",
+    login: "Sign in", profile: "Profile", newsOne: "Profile, one update on your spots", newsMany: "Profile, {n} updates on your spots", footSlogan: "Together for clean Veedel.",
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
     pActive: "active members", pActiveS: "active",
     goalText: "{n} of {goal} active members",
-    activeExpl: "Active means you checked off at least one spot with a before and after photo in the last 30 days, alone or on a team route. Our goal for the pilot: 200 active members.",
+    activeExpl: "Active means: in the last 30 days you checked off one spot with a photo (also in a team) or reported two spots with a photo.",
+    newAria: "{n} new in the last 7 days",
+    rankNew: "{n} new active members joined this week. Thank you!", rankNew1: "One new active member joined this week. Thank you!",
+    rankNew0: "Join in this week: every spot counts, every hand helps.",
+    partyP: "200 active members! 🎉 You did it. Thank you to everyone who gets involved. Cologne is a little cleaner – because of you.",
     pDepot: "depots awaiting pick-up", pDepotS: "depots",
     welT: "Good to have you here!\u00a0👋",
     welP: "Here we clean up Cologne together, one spot at a time. Here's how to join in:\u00a0👇",
@@ -1677,7 +1738,7 @@ const T = {
     depotL1: "Tie bags", depotL2: "keep paths clear", depotL3: "no bulky waste, nothing hazardous",
     matP: "Free bags from the AWB, even without a clean-up event.",
     matLink: "Order supplies (German)", matReg: "Register a bigger clean-up (German)",
-    evBtn: "Show clean-up event", noTouch: "Do not touch.",
+    evBtn: "Show clean-up event", noTouch: "Do not touch.", noTouchInj: "Do not touch. Risk of injury and infection.",
     depotMore: "Learn more", depotWhat: "What is a depot?",
     a2tipsT: "How to set up a depot properly:",
     depotTips: [
@@ -1715,7 +1776,7 @@ const T = {
     limitNoPhoto: "You can check off at most 10 spots per day without photos. With photos you can keep going.",
     needsPhoto: "This spot was reported with a photo and can only be checked off with an after photo.",
     noReportPhoto: "The report photo is missing. Please take your own before and after photo.", photoOpt: "Photo (optional)", photoHint: "Please do not photograph faces or number plates.",
-    send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close",
+    send: "Report", sending: "Sending …", cancel: "Cancel", close: "Close", photoBig: "Enlarged photo",
     thanks: "Reported. Thanks!",
     outside: "This spot is not in Cologne.",
     wording: "Please describe only the litter, without insults.",
@@ -1818,9 +1879,12 @@ const T = {
     about2: "The city's cleaning services do a lot, but they can't pick up scattered litter all over the city straight away. And where litter lies, more soon follows: people are more likely to drop something in places that are already littered. Clean places, on the other hand, stay clean for longer.",
     about3: "That's why we clean up ourselves, because every clean spot inspires others to join in.",
     about4: "Because we love our Veedel.",
-    aboutFoot: "The code is open. We don't use cookies.",
+    noCookies: "🍪 No cookies",
     goalsT: "Our goals",
     g1: "200 active members three months after launch", g2: "Less litter in every Veedel", g3: "Close cooperation with organisations and the waste management services",
+    g1i: "Active means cleaning up one spot or reporting two spots with a photo within a month. Every hand counts.",
+    g2i: "Clean places stay clean for longer. Every cleaned-up spot inspires others.",
+    g3i: "We clean up with Kölle putzmunter. Planned: full depots are reported to the waste management services automatically.",
     partnerT: "Become a partner", partnerP: "Are you an initiative, association or company from Cologne?", partnerL: "Write to us.",
     contactP: "Got an idea, criticism or want to connect? Write to us. You don't need an account.",
     topicL: "What is it about? (choose all that apply)",
@@ -1828,19 +1892,22 @@ const T = {
     nameL: "Name (optional)", mailL: "E-mail for our reply", msgL: "Message", kSend: "Send message",
     kNote: "With spam protection. Notes on", kEmpty: "Please enter an e-mail address and a message.",
     kThanks: "Thanks! Your message has arrived.",
-    imprint: "Legal notice", privacy: "Privacy", privacyUrl: "privacy.html",
+    imprint: "Legal notice", source: "Source code", privacy: "Privacy", privacyUrl: "privacy.html",
     aLogin: "Sign in", aRegister: "Register", aName: "Name (shown to others)", aMail: "E-mail", aPass: "Password (min. 8 characters)", aPassLeft: "{n} more characters", aPassOk: "✓ Long enough",
     aGo: "Sign in", aGoReg: "Create account", aTest: "Test phase: accounts are meant for a small test group.",
     aWrong: "E-mail or password is wrong.", aExists: "There is already an account for this e-mail.",
     aWeak: "The password is too short (min. 8 characters).", aName2: "Please enter a name with 2 to 30 characters.",
     aHello: "Welcome, you are signed in.",
+    aConfirm: "Almost done! Confirm your address using the link in our e-mail (check spam too). Already have an account? Just sign in.",
+    aNotConf: "Please confirm your e-mail first. No e-mail? Just register again.",
+    aConfInfo: "E-mail confirmed! Now set your password for {mail}. It can be the one you registered with.",
     aReauth: "Please sign in again for security. You will then return to “Delete account”.",
     aForgot: "Forgot password?", aBack: "Back to sign in", aSendLink: "Send link", aSetPass: "Save password",
     aForgotInfo: "Enter the e-mail of your account. We will send you a link to set a new password.",
     aLinkSent: "If there is an account for this e-mail, a mail with a link is on its way. Please also check your spam folder.",
     aNewInfo: "Set a new password for {mail}.", aNewPass: "New password (min. 8 characters)",
     aPassSaved: "New password saved. You are signed in.", aSamePass: "That is your current password. Please choose a different one.",
-    aLinkBad: "The link has expired or was already used. Request a new one under “Forgot password?”.",
+    aLinkBad: "The link has expired or was already used. Sign in or get a new one under “Forgot password?”.",
     aTooMany: "Too many attempts. Please wait a moment and try again.",
     aMailBad: "Please enter a valid e-mail address.",
     aOtherAcc: "Note: you are currently signed in as {mail}. After saving, you will be signed in with the account from the link.",
@@ -1858,9 +1925,8 @@ const T = {
     hSelf: "Take it yourself", hSelfI: "Ossendorf and Gremberghoven. Household amounts free.", actSelf: "Recycling centre",
     hMat: "Get supplies", hMatI: "Free bags from the AWB, even without your own clean-up. Gloves when in stock.", actMat: "Order",
     hAction: "Clean-up with supplies", hActionI: "The AWB provides bags (gloves when in stock) and collects the litter.", actAction: "Register",
-    hPick: "Have bags collected", hPickI: "Email the AWB at putzmunter@awbkoeln.de saying where the bags are. They collect them.", actPick: "Email",
     hAwb: "AWB general",
-    hGlass: "Broken glass, syringes", hGlassA: "Don't touch · report as hazard",
+    hGlass: "Broken glass, syringes", hGlassA: "Report hazard", hGlassI: "Don't touch. Risk of injury and infection.",
     hBait: "Poison bait", hBaitI: "Don't touch. Acute: 110.",
     hUxo: "Unexploded bombs, ammunition", hUxoI: "Don't touch, keep your distance. No answer: police 0221 229-0.",
     hFire: "Fire brigade, ambulance", hFireI: "Also for oil or chemicals in water.",
@@ -1905,7 +1971,7 @@ function setMenu(open) {
 }
 $("burger").addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menuOpen); });
 document.addEventListener("click", (e) => { if (menuOpen && !$("nav").contains(e.target)) setMenu(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("callDlg").open) { setMenu(false); closePanel(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("callDlg").open && !$("phView").open) { setMenu(false); closePanel(); } });
 $("nav").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 // ---------- Karte ----------
@@ -2584,20 +2650,29 @@ const HELP = [
   { t: "hTrashT", c: "var(--gray)", rows: [
     { n: "hWild", url: SAGS_URL, a: "actSags", i: "hWildI" },
     { n: "hBulky", url: "https://www.awbkoeln.de/sperrmuell", a: "actBulky", i: "hBulkyI" },
-    { n: "hSelf", url: "https://www.awbkoeln.de/wertstoff-center", a: "actSelf", i: "hSelfI" },
-    { n: "hMat", url: MAT_URL, a: "actMat", i: "hMatI" },
-    { n: "hAction", url: REG_URL, a: "actAction", i: "hActionI" },
-    { n: "hPick", mail: AWB_PICKUP_MAIL, a: "actPick", i: "hPickI" },
+    { n: "hSelf", url: "https://www.awbkoeln.de/wertstoff-center", a: "actSelf", i: "hSelfI", col: "y" },
+    { n: "hMat", url: MAT_URL, a: "actMat", i: "hMatI", col: "g" },
+    { n: "hAction", url: REG_URL, a: "actAction", i: "hActionI", col: "g" },
     { n: "hAwb", call: "awb" } ] },
-  { t: "hDangerT", c: "var(--depot)", rows: [
-    { n: "hGlass", report: true, a: "hGlassA" },
-    { n: "hBait", call: "pol", i: "hBaitI" },
-    { n: "hUxo", call: "ord", i: "hUxoI" } ] },
+  { t: "hDangerT", c: "var(--depot)", hz: true, rows: [
+    { n: "hGlass", report: true, a: "hGlassA", i: "hGlassI", ico: "bio" },
+    { n: "hBait", call: "pol", i: "hBaitI", ico: "skull" },
+    { n: "hUxo", call: "ord", i: "hUxoI", ico: "boom" } ] },
   { t: "hSosT", c: "var(--red)", foot: "hNoSos", rows: [
     { n: "hFire", call: "n112", i: "hFireI" },
     { n: "hPolice", call: "n110" },
     { n: "hPoison", call: "giz" } ] },
 ];
+// Symbole der Gefahr-Zeilen (Simon, 18.12.2026): Biogefahr, Totenkopf (wie auf der Karte), Explosion. Eigene SVG, kein Emoji.
+const HICO = {
+  bio: '<svg viewBox="0 0 24 24" aria-hidden="true"><mask id="hico-bio"><rect width="24" height="24" fill="#fff"/>' +
+    '<circle cx="12" cy="6.5" r="3.6"/><circle cx="17.3" cy="15.6" r="3.6"/><circle cx="6.7" cy="15.6" r="3.6"/><circle cx="12" cy="12.6" r="1.7"/>' +
+    '</mask><g mask="url(#hico-bio)" fill="currentColor"><circle cx="12" cy="8.3" r="5"/><circle cx="15.7" cy="14.8" r="5"/><circle cx="8.3" cy="14.8" r="5"/></g>' +
+    '<circle cx="12" cy="12.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  skull: SKULL_SVG,
+  boom: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5L13.2 7.6L17 5.1L15.8 8.2L21 6L16.1 10.9L19.8 12.4L17 13.3L22.2 16.6L15.4 15.4L15.8 20.2L13.1 16.3L12.4 22.2L10.6 17.3L7.5 18.6L9 15L2.5 18.7L7.2 13.3L3.2 11.7L7.7 10.8L3.5 5.8L8.3 8.3L7 4.3L10.8 7.5Z"/>' +
+    '<path fill="#FACC15" d="M12 6.3L12.6 9.8L14.5 8.6L13.9 10.1L16.5 9L14 11.5L15.9 12.2L14.5 12.7L17.1 14.3L13.7 13.7L13.9 16.1L12.6 14.1L12.2 17.1L11.3 14.7L9.8 15.3L10.5 13.5L7.2 15.3L9.6 12.6L7.6 11.8L9.8 11.4L7.8 8.9L10.1 10.1L9.5 8.1L11.4 9.7Z"/></svg>',
+};
 function renderHelp() {
   $("helpBody").replaceChildren(...HELP.map((blk) => {
     const sec = mkEl("section", "hblock"), ul = mkEl("ul", "hrows");
@@ -2606,9 +2681,12 @@ function renderHelp() {
       let act;
       if (r.url) act = extLink(r.url, t(r.a));
       else if (r.call) act = callBtn(r.call);
-      else if (r.mail) { act = mkEl("a", "hact", t(r.a)); act.href = "mailto:" + r.mail; }
       else { act = mkEl("button", "hact txt", t(r.a)); act.type = "button"; act.addEventListener("click", startDangerReport); }
-      return hRow(t(r.n), [act], r.i && t(r.i), "hi-" + r.n);
+      if (blk.hz) act.classList.add("hz");
+      if (r.col) act.classList.add(r.col);
+      const li = hRow(t(r.n), [act], r.i && t(r.i), "hi-" + r.n);
+      if (r.ico) li.querySelector(".hn").insertAdjacentHTML("afterbegin", '<span class="hico">' + HICO[r.ico] + "</span>");
+      return li;
     }));
     sec.append(mkEl("h3", "", t(blk.t)), ul);
     if (blk.foot) sec.append(mkEl("p", "hfoot", t(blk.foot)));
@@ -2673,15 +2751,27 @@ async function loadStats() {
     $("nOpen").textContent = s.open;
     $("nClean").textContent = s.clean_week;
     $("nActive").textContent = s.active;
+    newActive = s.new_active == null ? null : Math.max(0, Number(s.new_active) || 0);
     renderGoal(s.active);
+    if (s.goal_party === true && !partyClosed) $("party").hidden = false;
   } catch (e) { /* Zahlen bleiben „–“ */ }
 }
 
 // Fortschritt zum Pilotziel (Zahl der Aktiven aus get_stats; kein Datum)
 const PILOT_GOAL = 200;
 let lastActive = null;
+let newActive = null;      // neue Aktive der letzten 7 Tage, rechnet die Datenbank (Migration _20); null = unbekannt
+let partyClosed = false;   // Feier geschlossen: gilt nur für diesen Seitenaufruf, kein Browser-Speicher
+$("partyX").addEventListener("click", () => { partyClosed = true; $("party").hidden = true; });
 function renderGoal(n) {
   if (n != null) lastActive = Number(n);
+  const neu = $("nNew"), satz = $("rankNew");
+  neu.hidden = !newActive;                  // nie „+0“, nie Minus
+  neu.textContent = newActive ? "+" + newActive : "";
+  neu.setAttribute("aria-label", newActive ? t("newAria").replace("{n}", newActive) : "");
+  neu.setAttribute("role", "img");
+  satz.hidden = newActive === null;
+  satz.textContent = t(newActive > 1 ? "rankNew" : newActive === 1 ? "rankNew1" : "rankNew0").replace("{n}", newActive);
   if (lastActive == null) return;
   $("goalN").textContent = t("goalText").replace("{n}", lastActive).replace("{goal}", PILOT_GOAL);
   const bar = document.querySelector("#rankGoal .goalbar");
@@ -2731,13 +2821,36 @@ async function loadMe() {
     try { me = await CV.rpc("my_profile"); } catch (e) { me = null; }
   }
   renderAuth();
+  loadNews();
 }
+
+// Eigene gemeldete Stellen, die jemand anderes weggeräumt hat: Zahl am Profil-Knopf, Liste mit Zeitpunkt im Profil
+let news = 0, newsOf = null;   // newsOf: Konto, zu dem die Zahl gehört
+async function loadNews() {
+  const uid = CV.user && CV.user.id;
+  if (uid !== newsOf) { news = 0; newsOf = uid; }
+  let n = news;   // bei einem Fehler bleibt die Zahl stehen
+  if (uid) { try { n = Number((await CV.rpc("my_cleaned_reports")).neu) || 0; } catch (e) { /* kein Netz */ } }
+  if (uid !== (CV.user && CV.user.id)) return;   // inzwischen ab- oder umgemeldet
+  news = n;
+  renderNews();
+}
+function renderNews() {
+  const on = !!CV.user, n = on ? news : 0, b = $("profBtn");
+  let i = b.querySelector("i");
+  if (!i) { i = document.createElement("i"); b.append(i); }
+  i.hidden = !n; i.textContent = n || "";
+  b.setAttribute("aria-label", n ? t(n === 1 ? "newsOne" : "newsMany").replace("{n}", n) : t(on ? "profile" : "login"));
+  $("login").textContent = t(on ? "profile" : "login") + (n ? " (" + n + ")" : "");
+}
+// Zurück aus dem Profil (Seite aus dem Zwischenspeicher) oder zurück im Tab: Zahl neu laden
+window.addEventListener("pageshow", (e) => { if (e.persisted) loadNews(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && CV.user) loadNews(); });
 
 function renderAuth() {
   const on = !!CV.user;
-  $("login").textContent = t(on ? "profile" : "login");
   // Profil-Knopf auf der Karte: immer Personen-Symbol (Simon, 15.12.2026); Ziel und Beschriftung je nach Anmeldung
-  $("profBtn").setAttribute("aria-label", t(on ? "profile" : "login"));
+  renderNews();
   document.body.classList.toggle("signed-in", on);
   $("newText").textContent = t(on ? "newTextAcc" : "newText");
   $("newPhotoRow").hidden = !on;
@@ -2746,6 +2859,8 @@ function renderAuth() {
   if (r) openPin(r);
 }
 
+// Anmelden: Bildmarke aus der Kopfzeile geklont (nicht nachgebaut), davor die Wortmarke
+$("aTitle").prepend(document.querySelector("a.brand .mark").cloneNode(true));
 $("profBtn").addEventListener("click", () => { if (CV.user) location.href = "profil.html"; else openAuth(); });
 $("login").addEventListener("click", (e) => {
   e.stopPropagation();
@@ -2758,9 +2873,12 @@ $("login").addEventListener("click", (e) => {
 function newPassInfo() {
   const mail = CV.recoveryEmail || "";
   const other = CV.user && mail && CV.user.email !== mail;
-  return t("aNewInfo").replace("{mail}", mail) + (other ? " " + t("aOtherAcc").replace("{mail}", CV.user.email) : "");
+  return t(fromSignup ? "aConfInfo" : "aNewInfo").replace("{mail}", mail) + (other ? " " + t("aOtherAcc").replace("{mail}", CV.user.email) : "");
 }
 // Modi: login, register, forgot (Link anfordern), newpass (nach dem Link aus der Mail)
+// fromSignup: Link aus der Bestätigungsmail. Auch dann das Passwort festlegen lassen: Supabase behält bei doppelter
+// Registrierung das erste Passwort, das könnte jemand anderes mit dieser Adresse gesetzt haben.
+let fromSignup = false;
 let authMode = "login";
 function setAuthMode(mode, keepMsg) {   // keepMsg: nur Sprache gewechselt, Hinweis bleibt
   authMode = mode;
@@ -2774,7 +2892,7 @@ function setAuthMode(mode, keepMsg) {   // keepMsg: nur Sprache gewechselt, Hinw
   $("aBack").hidden = mode !== "forgot";
   $("aInfo").hidden = mode !== "forgot" && mode !== "newpass";
   $("aInfo").textContent = mode === "forgot" ? t("aForgotInfo") : mode === "newpass" ? newPassInfo() : "";
-  $("aPassL").textContent = t(mode === "newpass" ? "aNewPass" : "aPass");
+  $("aPassL").textContent = t(mode === "newpass" && !fromSignup ? "aNewPass" : "aPass");
   $("aSubmit").textContent = t({ login: "aGo", register: "aGoReg", forgot: "aSendLink", newpass: "aSetPass" }[mode]);
   $("aPass").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
   $("ts4").hidden = mode === "newpass";   // neues Passwort setzen braucht kein Turnstile (Sitzung aus dem Link)
@@ -2828,10 +2946,15 @@ $("authForm").addEventListener("submit", async (e) => {
       return;
     }
     if (authMode === "newpass") {
-      await CV.setPassword(pass);
+      try { await CV.setPassword(pass); }
+      catch (err) {
+        // Passwort von der Registrierung noch einmal eingegeben: passt, Sitzung aus dem Link übernehmen
+        if (!fromSignup || !/same_password/i.test((err.code || "") + " " + err.message)) throw err;
+        CV.acceptLink();
+      }
       $("authDlg").close();
       $("authForm").reset();
-      toast(t("aPassSaved"));
+      toast(t(fromSignup ? "aHello" : "aPassSaved"));
       return;
     }
     if (authMode === "login") await CV.signIn(email, pass, tsTok);
@@ -2843,7 +2966,9 @@ $("authForm").addEventListener("submit", async (e) => {
     toast(t("aHello"));
   } catch (err) {
     const c = (err.code || "") + " " + err.message;
-    msg.textContent = /rate_limit|429/i.test(c) ? t("aTooMany")
+    // Registriert, aber noch nicht bestätigt (nur wenn „Confirm email“ in Supabase an ist)
+    if (err.code === "confirm") { msg.textContent = t("aConfirm"); msg.className = "msg ok"; return; }
+    msg.textContent = /email_not_confirmed/i.test(c) ? t("aNotConf") : /rate_limit|429/i.test(c) ? t("aTooMany")
       : /captcha/i.test(c) ? t("captcha")
       : authMode === "newpass" && /401|403|bad_jwt|session|expired/i.test(c) ? t("aLinkBad")
       : /same_password/i.test(c) ? t("aSamePass")
@@ -2857,10 +2982,37 @@ $("authForm").addEventListener("submit", async (e) => {
   }
 });
 window.addEventListener("cv-auth", loadMe);
-// Link aus der Mail „Passwort zurücksetzen“: neues Passwort festlegen lassen
+
+// ---------- Moderation (Übergabe Version 5, PR B) ----------
+// Admin und Moderatoren: assets/moderation.js wird nur nachgeladen, wenn die Datenbank dem Konto eine Rolle meldet.
+// Geschützt wird in der Datenbank (Migration 20261218_19), nicht hier.
+let modUi = null, modLoading = null, modSeq = 0;
+async function loadStaff() {
+  const n = ++modSeq;
+  let role = null;
+  if (CV.user) {
+    try { role = await CV.rpc("my_staff_role"); } catch (e) { /* ohne Migration 19 oder Netzfehler: keine Moderation */ }
+  }
+  if (n !== modSeq) return;                 // inzwischen ab- oder umgemeldet
+  if (role && !modUi) {
+    modLoading = modLoading || new Promise((ok) => {
+      const el = document.createElement("script");
+      el.src = "assets/moderation.js?v=20261218e";
+      el.onload = ok;
+      el.onerror = () => { modLoading = null; ok(); };
+      document.body.append(el);
+    });
+    await modLoading;
+    if (n !== modSeq) return;
+  }
+  if (modUi) modUi.setRole(role || null);
+}
+window.addEventListener("cv-auth", loadStaff);
+// Link aus der Mail „Passwort zurücksetzen“ oder „E-Mail bestätigen“
 CV.consumeAuthLink().then((kind) => {
-  if (kind === "recovery") { showAuth("newpass"); $("aPass").focus(); }
-  else if (kind === "error") { showAuth("forgot"); $("aMsg").textContent = t("aLinkBad"); $("aMsg").className = "msg err"; }
+  fromSignup = kind === "signup";
+  if (kind === "recovery" || kind === "signup") { showAuth("newpass"); $("aPass").focus(); }
+  else if (kind === "error") { showAuth("login"); $("aMsg").textContent = t("aLinkBad"); $("aMsg").className = "msg err"; }
 });
 // Erneut anmelden vor dem Löschen des Kontos (aus profil.html): Anmelden öffnen, danach zurück (RET_KEY)
 if (location.hash === "#anmelden") {
@@ -3059,15 +3211,33 @@ function renderVeedel(r) {
 // zeigten dann beide ihre Fotos (4 statt 2). Jetzt zählt nur der neueste Aufruf, und er ersetzt den Inhalt.
 let pinSeq = 0;
 const fmtDate = (d) => new Date(d).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
+// Foto groß zeigen: alle Fotos im Pin-Fenster, in der Route und in der Moderation
+function zoomable(img) {
+  img.classList.add("zoomable");
+  img.tabIndex = 0;
+  img.setAttribute("role", "button");
+  img.setAttribute("aria-label", t("photoBig") + (img.alt ? ": " + img.alt : ""));
+  const open = () => {
+    const big = $("phView").querySelector("img");
+    big.src = img.src; big.alt = img.alt;
+    $("phView").showModal();
+  };
+  img.addEventListener("click", open);
+  img.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  return img;
+}
+$("phView").addEventListener("click", () => $("phView").close());
+$("phView").addEventListener("close", () => $("phView").querySelector("img").removeAttribute("src"));
 function photoFig(path, label) {
   const f = document.createElement("figure");
+  f.dataset.photo = path;              // Moderation: Knopf „Foto entfernen“ am Foto
   const img = document.createElement("img");
-  img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
+  img.crossOrigin = "anonymous"; img.src = CV.photoUrl(path); img.alt = label; img.loading = "lazy";
   // Foto fehlt (z. B. Konto gelöscht, Entscheidung Simon 16.12.2026): Bild samt Beschriftung ausblenden statt kaputtem Symbol
   img.addEventListener("error", () => f.remove());
   const cap = document.createElement("figcaption");
   cap.textContent = label;
-  f.append(img, cap);
+  f.append(zoomable(img), cap);
   return f;
 }
 async function renderPinPhotos(r) {
@@ -3135,11 +3305,12 @@ async function renderPinPhotos(r) {
     if (c.before_photo_path && c.before_photo_path !== r.photo_path) th.append(photoFig(c.before_photo_path, t("lbBefore")));
     if (c.after_photo_path) th.append(photoFig(c.after_photo_path, t("lbAfter")));
     const mine = disputes.filter((d) => d.cleanup_id === c.id);
-    for (const d of mine) th.append(photoFig(d.photo_path, t("lbNotClean")));
+    for (const d of mine) if (d.photo_path) th.append(photoFig(d.photo_path, t("lbNotClean")));
     wrap.append(p, th);
     for (const d of mine) if (d.note) { const n = document.createElement("p"); n.className = "note"; n.textContent = t("lbNotClean") + ": " + d.note; wrap.append(n); }
     return wrap;
   }));
+  if (modUi) modUi.photos();
 }
 
 // „Hier liegt noch mehr“ und „Hier ist nicht sauber“ auf- und zuklappen
@@ -3217,6 +3388,7 @@ function openPin(r) {
   renderVeedel(r);
   renderPinPhotos(r);
   renderGov(r);
+  if (modUi) modUi.pin(r);
   showPanel("p-pin");
   focusOn(L.latLng(r.lat, r.lng));
 }
@@ -3280,7 +3452,7 @@ function renderGov(r, open) {
 }
 
 map.on("click", (e) => {
-  if (demoOn) return;                 // Demo-Ablauf: Vorschau, kein Melden
+  if (demoOn || (modUi && modUi.moving)) return;   // Demo-Ablauf: Vorschau, kein Melden; Moderation verschiebt eine Stelle
   if (routeMode === "plan") return;   // beim Planen werden nur Punkte angetippt
   if (CLICK_TO_REPORT) { clickToReport(e.latlng); return; }
   if (map.getZoom() < ZOOM_REPORT) { toast(t("closer")); return; }
@@ -3394,7 +3566,12 @@ function renderToggles(boxId, values, set, onAdd) {
   }));
 }
 // Gefahr gewählt (Scherben, Gefahr, Lebensgefahr): kurzer Satz „Nicht anfassen.“ (Simon, 16.12.2026)
-function syncNoTouch() { $("noTouch").hidden = !DANGERS.some((d) => newCats.has(d)); }
+// Scherben oder Gefahr: zusätzlich „Verletzungs- und Infektionsgefahr“ (Simon, 18.12.2026); nur Giftköder: „Nicht anfassen.“
+function syncNoTouch() {
+  const el = $("noTouch");
+  el.hidden = !DANGERS.some((d) => newCats.has(d));
+  el.textContent = t(newCats.has("scherben") || newCats.has("gefahr") ? "noTouchInj" : "noTouch");
+}
 const sosOnAdd = (v) => { if (SOS_CATS.includes(v)) showSos(); };
 function renderNewChips() { renderToggles("cats", CATEGORIES, newCats, sosOnAdd); renderToggles("dangers", DEADLY, newCats, sosOnAdd); syncNoTouch(); }
 function renderAddChips() { renderToggles("addCats", CATEGORIES, addCats); renderToggles("addDangers", DEADLY, addCats); }
@@ -3831,6 +4008,7 @@ function applyLang() {
   const r = selId !== null && reports.find((x) => x.id === selId);
   if (r) openPin(r); else draw();
   if (routeLang) routeLang();
+  if (modUi) modUi.lang();
 }
 $("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 
@@ -3840,7 +4018,8 @@ applyLang();
 onZoom();
 syncHead();
 loadMe();
+loadStaff();
 </script>
-<script src="assets/route.js?v=20261217a"></script>
+<script src="assets/route.js?v=20261218c"></script>
 </body>
 </html>

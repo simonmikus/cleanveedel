@@ -26,7 +26,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Ausnahme Schriften: Montserrat und Inter liegen als Dateien im Repo, nie von Google Fonts laden.
 * Deutsch und Englisch, Smartphone zuerst, keine Cookies, kein localStorage für Tracking, keine Banner.
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
-  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf und Favicon gefüllt rot. Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
+  + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf gefüllt rot. Favicon und App-Symbole (`favicon-cv-32.png`, `favicon-cv.svg`, `favicon.ico` im Wurzelverzeichnis; seit 18.12.2026 umbenannt statt `?v=`, weil Safari alte Favicons behält, `apple-touch-icon.png`, `icon-192/512.png`, SVG-Favicon) zeigen seit 18.12.2026 das 3D-Logo mit Schatten (Simon), Symbole weiß hinterlegt, Verweise mit `?v=2`; neu erzeugen per Chrome headless aus `cleanveedel-logo-3d-schatten.svg`. Anmeldefenster: Wort-Bildmarke (Bildmarke aus der Kopfzeile geklont). Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
 * Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
   Gefahr rot-gelb gestreift mit „!“ im weißen Kreis, Lebensgefahr (Giftköder, Sturmschäden u. Ä.) zusätzlich mit
   schwarzem Totenkopf (SVG, kein Emoji) (Entscheidung 06.12.2026, ersetzt „gelb mit ⚠“): Vorrang vor „offen“
@@ -166,7 +166,7 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „i“ bleiben beim Neuzeichnen offen. Kopfzeile: `scroll-padding-top: 0` am Handy entfernt (stammte aus der Zeit, als
   die Kopfzeile beim Zoomen wegklappte); Sprungziele landen jetzt überall unter der Kopfzeile (`--head-h` + 8 px).
   Über uns: Titel „Köln räumt selbst auf - Zesamme för subbere Veedel!“, Absätze about1–about4 wörtlich von Simon,
-  klein am Ende „Der Code ist offen. Wir nutzen keine Cookies.“ (`aboutFoot`); `aboutFree` und das alte „Weil du dein
+  klein und kursiv am Ende „Wir nutzen keine Cookies.“ (seit 18.12.2026 stattdessen in der Fußzeile, `noCookies`); `aboutFree` und das alte „Weil du dein
   Veedel liebst.“ entfallen. Ziel g3: „Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft“.
 * Karte als Hauptseite, Abschnitte als Overlays (Entscheidung Simon, 15.12.2026, Variante A, Branch `karte-overlays`):
   Kein Seitenscrollen mehr. Die Karte füllt Breite und Höhe unter der Kopfzeile (100dvh − `--head-h`), Handy und
@@ -238,9 +238,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   mit zwei Links „Material bestellen“ (`MAT_URL` = https://www.awbkoeln.de/putzmunter/material-bestellen, Bestellung
   ohne eigene Aktion) und „Größere Aktion anmelden“ (`REG_URL` = …/koelle-putzmunter/aktion-anmelden), neuer Tab,
   `rel="noopener"`; in q7 hinter dem „i“, unter den Schritten in „So geht's“ und beim Planen der Route hinter dem „i“,
-  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeilen „Material holen“ (Bestellen) und „Säcke abholen
-  lassen“ (Mail an `AWB_PICKUP_MAIL` = putzmunter@awbkoeln.de; laut AWB-Seite holt die AWB gesammelten Müll ab, wenn man
-  schreibt, wo er steht; Depot-„i“ führt dorthin). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
+  nicht im Depot-Kasten. In „Hilfe & Nummern“ (Block Müll) Zeile „Material holen“ (Bestellen). Die Zeile „Säcke abholen
+  lassen“ (Mail an putzmunter@awbkoeln.de) ist entfallen (Simon, 18.12.2026). Handschuhe laut AWB zurzeit nicht lieferbar, daher nur „wenn vorrätig“.
   Mehr Luft (Simon, 17.12.2026): Willkommens- und Event-Box mit größerem Zeilenabstand; Kleingedrucktes der Event-Box
   durch eine Linie von den Knöpfen getrennt, 👉 vor dem Link „Kurze Nachricht …“. Willkommens-Box vereinzelt mit Emojis
   (👋 im Titel, 👇 vor den Schritten, sonst keine, damit sie wirken). Dafür darf die Willkommens-Box am Handy höher werden
@@ -268,6 +267,67 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   „Hilfe & Nummern“. Fragen: q9 entfällt (in q4), a5 ist die Legende (geklont, kurze Beschriftungen `lgMarkedS`,
   `lgPhotoS`), lange Teile hinter dem „i“ (`data-info`, Listen als Array).
   Kopfzeile: enge Stufe 900–1279 px, noch enger 900–1099 px, damit sechs Menüpunkte in eine Zeile passen.
+* Gefahr-Zeilen in „Hilfe & Nummern“ (Simon, 18.12.2026, Branch `hilfe-gefahr-symbole`): Symbol vor dem Namen
+  (eigene SVG in `HICO`, kein Emoji): „Scherben, Spritzen“ Biogefahr, „Giftköder“ Totenkopf (`SKULL_SVG`),
+  „Blindgänger, Munition“ Explosion. Die Knöpfe im Block Gefahr haben einen schwarz-gelben Warnrand (`.hact.hz`).
+  „Scherben, Spritzen“: Knopf „Gefahr melden“, „Nicht anfassen. Verletzungs- und Infektionsgefahr.“ hinter dem „i“.
+  Im Fenster „Müll melden“ steht bei Scherben oder Gefahr „Nicht anfassen. Verletzungs- und Infektionsgefahr.“,
+  bei nur Giftköder/Lebensgefahr weiter „Nicht anfassen.“
+  Block Müll: „Bestellen“ und „Anmelden“ mit grünem Rahmen (`.hact.g`), „Wertstoff-Center“ mit gelbem (`.hact.y`).
+* Moderation (Entscheidung Simon, 17./18.12.2026, Branch `moderation`, Migration `20261218_19`, `assets/moderation.js`):
+  Rollen in `staff_roles`: Admin (nur Simon, einmalig per SQL, Abfrage nicht im Repo) und Moderatoren (ernennt der Admin
+  in der Anwendung über die E-Mail-Adresse). Kein TOTP. Ernennen, Entfernen und endgültig löschen nur mit
+  Anmeldung von höchstens 15 Minuten (`amr`). Der letzte Admin kann sich nicht entfernen; löscht er sein Konto, ist die Rolle weg.
+  Moderatoren moderieren nichts Eigenes, der Admin schon (gemeldet, abgehakt, Team-Route mitgemacht; Teilnahme nach 31 Tagen nicht mehr bekannt).
+  Jede Aktion nur über `mod_*`/`staff_*`, mit Grund, genau ein Eintrag in `moderation_log` (Fotopfade nie, 12 Monate).
+  Ausblenden ist der Standard statt Löschen, Punkte bleiben; `report_hidden` merkt den vorherigen Status.
+  Foto entfernen und endgültig löschen nur über die Edge Function `moderate` (Verify JWT aus, erst Datei, dann Verweis).
+  Schalter `community_reset_enabled` (`app_settings`): aus = zwei Konten stufen nicht mehr zurück, Hinweise nur in die
+  Prüfliste. Zusätze gegenüber der Übergabe: „Hinweise verwerfen“ (`mod_dismiss`) und Grund „Geprüft, in Ordnung“,
+  sonst blieben geprüfte Stellen ewig in der Prüfliste. Abhakungen sind nur noch zu Stellen öffentlich lesbar, die auf der
+  Karte sind (auch archivierte nicht mehr). Der alte Zähl-Trigger `flag_after_insert` aus `schema.sql` fehlte live schon;
+  die Migration entfernt ihn überall. Unabhängig geprüft 18.12.2026. Bekanntes Risiko (offen für Simon): Ein Moderator kann eine
+  fremde Abhakung wieder öffnen, selbst abhaken und den Punkt bekommen (steht im Protokoll).
+  Das Skript lädt `index.html` nur, wenn `my_staff_role()` eine Rolle meldet; geschützt wird allein in der Datenbank.
+  Verschoben (laut Übergabe erlaubt): Konto sperren. Neuer Status oder neue Fotospalte: Moderation und
+  `purge_old_data` mitdenken.
+* Fotos vergrößern (Übergabe Version 5, C1, 18.12.2026, Branch `foto-gross`): Tipp auf ein Foto (Pin-Fenster, Route,
+  Moderation) zeigt es über den ganzen Bildschirm (`#phView`), erneuter Tipp, Esc oder X schließt. Neue Fotostellen: `zoomable(img)`.
+* Motivation und Aktiv-Regel (Entscheidung Simon, 18.12.2026, Branch `motivation-aktive`, Übergabe Version 5, C2–C7):
+  Die Regel „Aktiv“ steht nur in `active_users(von, bis)` (Migration `20261218_20`); Zähler und Aktive je Veedel nutzen sie.
+  „Eigenes Foto“ = Datei im Storage gehört dem meldenden Konto (nicht über „Meldung erweitern“ von anderen).
+  `get_stats()` liefert dazu `new_active` (jetzt aktiv, vor den letzten 7 Tagen noch nie; grüne Zahl am Knopf „Aktive“ und
+  Satz in der Rangliste, nie 0 oder Minus) und `goal_party` (Feier 14 Tage ab dem ersten Erreichen von 200, einmalig, Tabelle
+  `milestones`, Zeitplan `active-goal` alle 15 Minuten). Feier: Karte unten, schließbar nur für den Seitenaufruf, am Handy erst
+  nach Willkommens-, Event- und Depot-Kasten. Über uns: je Ziel ein „i“ (Texte wörtlich von Simon), „🍪 Keine Cookies“ nur in der
+  Fußzeile neben „Datenschutz“.
+  E-Mail bestätigen: Link aus der Mail (`type=signup`) lässt erst das Passwort festlegen und meldet dann an
+  (`newpass` mit `fromSignup`): Supabase behält bei doppelter Registrierung das erste Passwort, also evtl. ein fremdes.
+  Anzeigename nie in die Mail (frei wählbar, sonst Werbung an fremde Adressen; Prüfung 18.12.2026). Vorlagen `docs/mails/` (zweisprachig, eine Mail), Schritte für Simon
+  `docs/anleitung-bestaetigungsmail.md`; „Confirm email“ ist an (Simon, 18.12.2026, mit echter Mail getestet).
+* Tägliches Aufräumen (Entscheidung Simon, 18.12.2026, Branch `taegliches-aufraeumen`, Migration `20261218_22`): verwaiste Fotos
+  (zu keinem Eintrag gehörig) frühestens 3 Tage nach dem Hochladen (nicht 24 h: `route.js` verwendet Uploads bis ca. 36 h
+  später noch einmal), über pg_cron → pg_net → Edge Function `cleanup-photos` (Verify JWT aus, ohne Schlüssel, weil ohne
+  Eingaben und höchstens ein Lauf in 20 h). Nie bestätigte Konten 30 Tage nach der letzten Bestätigungsmail.
+  Neue Spalte mit Fotopfad: `orphan_photos()` ergänzen, sonst bricht das Aufräumen ab (Absicht; erkannt am Spaltennamen
+  mit photo/foto/image/img/bild/picture, also so benennen). Tabellen mit Bezug auf Konten immer mit `on delete`.
+  Nachbesserung nach unabhängiger Prüfung (Branch `aufraeumen-nachbesserung`, `_23`): Ergebnis in `housekeeping`
+  (`last_ok`), Anzeige für den Admin unter Moderation → Team, rot nach 3 Tagen ohne Erfolg; Sperre nach Fehler 1 h.
+  `purge_old_data()`: 12-Monats-Grenze auch für wieder geöffnete Stellen mit gezählter Abhakung.
+  `route.js` lädt Fotos nach 48 h neu hoch. Offen für Simon: feste Frist (Vorschlag 12 Monate) für Fotos sauberer Stellen.
+  Belassen: Wettlauf „altes verwaistes Foto genau beim Löschen eingetragen“ (Sekunden, nur eigener Beleg betroffen).
+* Benachrichtigung „Deine Stelle ist sauber“ (Wunsch Simon, 18.12.2026, Branch `benachrichtigung-sauber`, Migration `_24`): nur in der
+  Anwendung, keine Mail (Resend-Grenze). Rote Zahl am Profil-Knopf und „Profil (n)“ im Menü, Liste mit Datum und Uhrzeit im
+  Profil, 30 Tage, nur Meldungen mit Konto, nur fremde Abhakungen (auch ohne Foto, nie Fake oder nur markiert), nie wer es
+  war. Aus `cleanups` berechnet (`my_cleaned_reports()`), gespeichert nur `profiles.news_seen_at`.
+  Nachbesserung nach unabhängiger Prüfung (Branch `pruefung-nachbesserung-2`, Migration `_25`): abgeholte Depots zählen ab dem
+  Abholen („Depot abgeholt am“), ausgeblendete und dann archivierte Stellen tauchen nicht auf.
+  Anmeldung (`cv.js`): Vor dem Erneuern gilt der Stand aus dem Speicher (anderer Tab), Serverstörungen melden nicht ab,
+  Abmelden löscht die Sitzung auch beim Server (abgelaufener Schlüssel wird dafür erneuert).
+  Fotos aus Supabase immer mit `crossOrigin = "anonymous"` laden: Supabase schickt ein Cloudflare-Cookie (`__cf_bm`) mit.
+  Gemessen in Chrome am 18.12.2026: Es wird nie gespeichert (auch ohne crossOrigin abgelehnt), „Keine Cookies“ stimmt.
+  Offen für Simon: Was passiert nach Widerruf mit schon veröffentlichten Nennungen der Jahres-Ehrung? Widerspruch gegen die
+  Zählung der Aktiven geht nur von Hand.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -278,7 +338,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   lehnt Supabase mit `captcha_failed` ab.
 * Punkte rechnet nur die Datenbank, nie der Browser.
 * Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
-Aktiv = mindestens eine bestätigte Beseitigung im Monat.
+Aktiv (geändert Simon, 18.12.2026, Migration `_20`) = in 30 Tagen mindestens eine Beseitigung mit Foto (auch Team-Route) oder
+mindestens zwei Stellen mit eigenem Foto gemeldet; ausgeblendete zählen nicht.
 
 ### Wörterbuch für Texte (Entscheidung Simon, 14.12.2026, Branch `texte-woerterbuch`)
 
@@ -336,14 +397,32 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   nachts von `purge_old_data()` wieder gelöscht) ist ausgeführt (03.12.2026), Test `abholen_test.sql` bestanden.
   `20261203_13_team_routen` (Team-Routen, s. o.; `reserve_reports` nur noch über `create_team_route`,
   Zeitplan `team-routes` alle 15 Minuten) ist ausgeführt (04.12.2026), Test `team_routen_test.sql` bestanden.
-  Fake-Meldung wiederherstellen nur mit `select public.restore_report('<id>');` (nicht Status direkt ändern; löscht auch Fake-Hinweise). Neue Änderungen immer als neue Datei.
+  Fake-Meldung wiederherstellen in der Moderation („Einblenden“) oder mit `select public.restore_report('<id>');` (nicht Status direkt ändern; löscht auch Fake-Hinweise). Neue Änderungen immer als neue Datei.
   `20261205_14_kategorien_abstand`, `_15_ergaenzungen_fake`, `_16_zurueckstufen` (PR #8) sind
   ausgeführt (06.12.2026), Tests `kategorien_test.sql`, `ergaenzungen_fake_test.sql`, `zurueckstufen_test.sql` bestanden. Edge Function `submit-report` Version 9 deployt (06.12.2026).
   `20261212_17_routenpunkte_eigene_gefahr` (Punkte-Vorschau, eigene Gefahr-Meldungen, nur lesende Funktionen) ist
-  NOCH NICHT ausgeführt; Test `routenpunkte_test.sql`. Ohne sie fehlen nur Punktehinweis und Kasten im Pin-Fenster später.
-  `20261216_18_konto_loeschen` (Konto löschen) NOCH NICHT ausgeführt; Test `konto_loeschen_test.sql`. Edge Function
-  `delete-account` NOCH NICHT deployt (Verify JWT aus). Ohne beide scheitert nur der Knopf „Konto löschen“ mit Hinweis.
-* Skripte `assets/cv.js` und `assets/route.js` werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
+  ausgeführt (live geprüft 18.12.2026); Test `routenpunkte_test.sql`.
+  `20261216_18_konto_loeschen` (Konto löschen) ausgeführt, Edge Function `delete-account` Version 1 deployt
+  (live geprüft 18.12.2026, Verify JWT aus); Test `konto_loeschen_test.sql`.
+  `20261218_19_moderation` (Rollen, Moderation, Protokoll) ist ausgeführt (18.12.2026), Test `moderation_test.sql` live
+  bestanden; Edge Function `moderate` Version 1 deployt (Verify JWT aus). Admin eingetragen,
+  Foto entfernen und endgültig löschen live geprüft (18.12.2026).
+  `20261218_20_aktiv_regel` (Regel „Aktiv“, neue Aktive, Feier) ist ausgeführt (18.12.2026), Test `aktiv_regel_test.sql` live bestanden.
+  `20261218_21_neue_aktive_korrektur` (neue Aktive: „früher aktiv“ nur bei zwei Fotomeldungen innerhalb von 30 Tagen) ist ausgeführt (18.12.2026).
+  `20261218_22_aufraeumen` (tägliches Aufräumen) und Edge Function `cleanup-photos` sind live (18.12.2026),
+  Test `aufraeumen_test.sql` live bestanden.
+  `20261218_23_aufraeumen_nachbesserung` und `cleanup-photos` Version 2 sind live (18.12.2026, Funktionen per Prüfsumme
+  mit dem Repo verglichen).
+  `20261218_24_neuigkeiten` ist ausgeführt (18.12.2026), Test `neuigkeiten_test.sql` live bestanden.
+  `20261218_25_neuigkeiten_depot` ist ausgeführt (18.12.2026), derselbe Test live bestanden.
+  Unabhängige Prüfung der Migrationen 13–17 gegen die Live-DB (22.12.2026): alles wie im Repo.
+  `20261222_26_grundrechte` (neue Objekte in public verschlossen, Restrechte auf `flags` und `moderation_log_id_seq` weg)
+  ist ausgeführt (23.12.2026, PR #41), Test `grundrechte_test.sql` live bestanden. Ab dieser Migration gilt:
+  Jede neue Funktion, Tabelle oder Sequenz, die der Browser braucht, bekommt ein ausdrückliches `grant` an
+  anon/authenticated, auch Funktionen, die in RLS-Regeln oder security-invoker-Funktionen aufgerufen werden.
+  `create or replace function` behält die Rechte, `drop` + `create` setzt sie zurück: dann neu freigeben.
+  Gilt nur für Objekte von `postgres`; legt Supabase selbst (`supabase_admin`) etwas in public an, ist es offen.
+* Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
 * `supabase/schema.sql` – Tabellen `profiles`, `reports`, `cleanups`, `flags`, View `leaderboard`, RLS, Storage-Bucket `photos`.
@@ -372,7 +451,7 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
      außer die Beseitigung wird zurückgestuft (Entscheidung 04.12.2026, siehe „Zurückstufen“).
    * Wird an derselben Stelle kurz nach der Beseitigung erneut gemeldet, wird die Beseitigung angezweifelt (Regel in Abstimmung).
 3. Konten (Supabase Auth), Abhaken mit Vorher-Nachher-Foto, Profil mit Punkten.
-4. `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
+4. (Erledigt 18.12.2026; offen für Simon: Gilt die Lizenz auch für Name und Logo?) `LICENSE` (AGPL-3.0) anlegen und Simon kurz erklären, was AGPL bedeutet.
 5. (Erledigt 03.12.2026) Smartphone, Fenster „Müll melden“ (Wunsch Simon, 03.12.2026): Das geöffnete Fenster lässt sich nur an der oberen Kante
    (Griff `.grab` und der Streifen darum, ca. 32 px hoch) nach unten wegwischen und schließt dann wie `closePanel()`.
    Wischen oder Scrollen im übrigen Fenster (Kategorien, Textfeld, Turnstile, Knöpfe) schließt es nie.
@@ -461,13 +540,15 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    * Später mit der AWB (erst nach Zusage, NICHT BAUEN): Neue Depots mit Foto werden der AWB automatisch gemeldet. Die AWB
      markiert ein Depot als „Abholung kommt“ (Pin blau, Fenster mit blauem Rahmen). Blau markierte Depots kann niemand
      außer der AWB beseitigen oder ändern (in der Datenbank erzwingen, nicht nur im Browser). Neuer Status, eigene Rolle
-     für AWB-Konten mit eigener RLS. Plan in `docs/plan-awb.md`, Sicherheitsregeln unabhängig prüfen lassen.
+     für AWB-Konten mit eigener RLS (geändert 17.12.2026: kein AWB-Konto, sondern geheimer Link je Depot). Plan in `docs/plan-awb.md`, Sicherheitsregeln unabhängig prüfen lassen.
      Anfrage an die AWB ist als Gmail-Entwurf vorbereitet (03.12.2026), Antwort abwarten.
 14. Supabase wach halten (Entscheidung Simon, 03.12.2026): Kostenlose Supabase-Projekte pausieren nach 7 Tagen ohne
    Aktivität. GitHub Actions Workflow `.github/workflows/keep-alive.yml`, alle 5 Tage (`cron: "17 6 */5 * *"`) und per
    Hand startbar (`workflow_dispatch`): eine Leseabfrage auf `/rest/v1/reports?select=id&limit=1` mit dem Publishable Key
    (öffentlich, kein Secret nötig). Schlägt der Aufruf fehl, schlägt der Workflow fehl (GitHub schickt dann eine Mail).
-   Hinweis: GitHub schaltet geplante Workflows in Repos ohne Commits nach 60 Tagen ab; in CLAUDE.md vermerken.
+   Geändert (Übergabe Version 5, 18.12.2026): gebaut mit `*/3` (alle 3 Tage), rot auch bei leerer Antwort.
+   Achtung: GitHub schaltet geplante Läufe in öffentlichen Repos nach 60 Tagen ohne Aktivität ab. Dann unter „Actions“
+   wieder einschalten.
    Testen: einmal per Hand starten, grünen Lauf zeigen.
 15. Nutzungsauswertung ohne Personenbezug (Entscheidung Simon, 03.12.2026) – erst Plan in `docs/plan-auswertung.md`,
    mit Simon abstimmen, dann bauen:
