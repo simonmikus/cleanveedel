@@ -458,6 +458,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   Version 10 deployt (24.12.2026, Verify JWT aus).
   `20261224_28_meine_meldungen` (nur lesend: `my_report_stats`, `my_places`, `cv_report_hidden`) als Probelauf gegen die Live-DB
   ist ausgeführt (24.12.2026), Test `meine_meldungen_test.sql` live bestanden.
+  `20261224_29_fotopfade` (Fotos ohne Ordner, Verschieben alter Fotos) als Probelauf gegen die Live-DB bestanden
+  (24.12.2026), Test `fotopfade_test.sql`; noch nicht ausgeführt. `20261231_30_fotopfade_abschluss` erst eine Woche später.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
@@ -607,3 +609,7 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    Trigger), nicht mehr über den Ordnernamen; Upload-Policy entsprechend anpassen. Bestehende Fotos: verschieben oder
    bis zur 12-Monats-Löschung lassen (mit Simon klären). Neue Migration, Upload-Code in `assets/cv.js`, `index.html`,
    `assets/route.js`. Sicherheitsregeln und Datenschutzerklärung unabhängig prüfen lassen. Erst Plan, dann bauen.
+   Umsetzung (Plan `docs/plan-fotopfade.md`, Entscheidung Simon 24.12.2026, Branch `plan-fotopfade`): Fotos heißen
+   `<uuid>.jpg` ohne Ordner, „eigenes Foto“ nur über `owner_id` (`photo_ok`, Migration `_29`). Alte Fotos verschiebt die
+   einmalige Edge Function `move-photos` (Verify JWT aus, ohne Eingaben, danach löschen). Frühestens eine Woche nach der
+   neuen Seite: `move-photos` noch einmal aufrufen, dann Migration `_30` (alter Ordner beim Hochladen verboten).

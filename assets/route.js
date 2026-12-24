@@ -583,8 +583,8 @@ async function finishSteps() {
       // Hochgeladene Pfade merken: ein neuer Versuch lädt nicht doppelt hoch. Nach 2 Tagen neu hochladen, denn der
       // Server löscht Fotos ohne Eintrag nach 3 Tagen (Migration 20261218_22).
       if (!s.upAt || Date.now() - s.upAt > 48 * 3600e3) { s.beforePath = s.afterPath = null; s.upAt = Date.now(); }
-      if (kind === "fotos" && !s.beforePath) { s.beforePath = await CV.uploadBlob(s.before, me.photo_key); await persist(); }
-      if ((kind === "fotos" || kind === "nachher") && !s.afterPath) { s.afterPath = await CV.uploadBlob(s.after, me.photo_key); await persist(); }
+      if (kind === "fotos" && !s.beforePath) { s.beforePath = await CV.uploadBlob(s.before); await persist(); }
+      if ((kind === "fotos" || kind === "nachher") && !s.afterPath) { s.afterPath = await CV.uploadBlob(s.after); await persist(); }
       if (kind === "fotos") body.before_photo_path = s.beforePath;
       if (kind === "fotos" || kind === "nachher") body.after_photo_path = s.afterPath;
       await CV.api("/rest/v1/cleanups", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(body) });

@@ -209,13 +209,14 @@ const CV = (() => {
     return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("photo"))), "image/jpeg", 0.8));
   }
 
-  // Foto in den eigenen (zufällig benannten) Ordner hochladen, Pfad zurückgeben
-  async function uploadPhoto(file, photoKey) {
-    return uploadBlob(await shrinkPhoto(file), photoKey);
+  // Foto unter einem eigenen Zufallsnamen hochladen (kein Ordner pro Konto, Migration _29), Pfad zurückgeben.
+  // Wem es gehört, weiß nur die Datenbank (storage.objects.owner_id).
+  async function uploadPhoto(file) {
+    return uploadBlob(await shrinkPhoto(file));
   }
   // Schon verkleinertes Foto hochladen (Route: Fotos werden gleich nach der Aufnahme verkleinert)
-  async function uploadBlob(blob, photoKey) {
-    const path = photoKey + "/" + crypto.randomUUID() + ".jpg";
+  async function uploadBlob(blob) {
+    const path = crypto.randomUUID() + ".jpg";
     const tok = await token();
     const res = await fetch(CFG.url + "/storage/v1/object/photos/" + path, {
       method: "POST",
