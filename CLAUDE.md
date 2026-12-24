@@ -27,10 +27,11 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
 * Deutsch und Englisch, Smartphone zuerst, keine Cookies, kein localStorage für Tracking, keine Banner.
 * Design nach `docs/entwurf/` (Version 2, 29.11.2026): Rot #C8102E, Weiß, Wortmarke „clean“ (Montserrat 300, #3D3935)
   + „veedel“ (Montserrat 500, rot), Fließtext Inter. Slogan: „Zusammen für saubere Veedel.“ Bildzeichen ist da (05.12.2026), Quelle `assets/logo-neu/`: Header 3D mit Schatten, Fußzeile gefüllt rot mit weißer Outline, Standort-Knopf gefüllt rot. Favicon und App-Symbole (`favicon-cv-32.png`, `favicon-cv.svg`, `favicon.ico` im Wurzelverzeichnis; seit 18.12.2026 umbenannt statt `?v=`, weil Safari alte Favicons behält, `apple-touch-icon.png`, `icon-192/512.png`, SVG-Favicon) zeigen seit 18.12.2026 das 3D-Logo mit Schatten (Simon), Symbole weiß hinterlegt, Verweise mit `?v=2`; neu erzeugen per Chrome headless aus `cleanveedel-logo-3d-schatten.svg`. Anmeldefenster: Wort-Bildmarke (Bildmarke aus der Kopfzeile geklont). Standort-Punkt auf der Karte bleibt der rote gestrichelte Kreis (`.draft`), nie das Logo. Logo-Farben nur über `:root` (`--red`, `--logo-light`, `--logo-dark`, `--logo-shadow`).
-* Kartenpunkte: offen rot „!“, ohne Konto markiert grau „?“, Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
+* Kartenpunkte: offen rot „!“, ohne Konto als weggeräumt gesagt rot „?“ (seit Übergabe Version 6, A1, vorher grau), Depot orange eckig „D“, sauber grün „✓“ (bleibt 7 Tage, Entscheidung 03.12.2026).
   Gefahr rot-gelb gestreift mit „!“ im weißen Kreis, Lebensgefahr (Giftköder, Sturmschäden u. Ä.) zusätzlich mit
   schwarzem Totenkopf (SVG, kein Emoji) (Entscheidung 06.12.2026, ersetzt „gelb mit ⚠“): Vorrang vor „offen“
-  (markiert bleibt grau), zählt in Legende, Heatmap und Knopf „offen“ wie offene Stellen.
+  und „?“ (Gefahr mit „?“: gestreift mit „?“ im Kreis; Lebensgefahr mit „?“: Totenkopf plus kleines „?“ unten links),
+  zählt in Legende, Heatmap und Knopf „offen“ wie offene Stellen; „?“-Stellen zählen seit A1 auch in der Heatmap.
 * Rangliste nur für Veedel, nie für Personen. Jahres-Ehrung nur mit Haken im Profil (Standard aus).
 * Melden ohne Konto, nur über die Edge Function `submit-report` (prüft Turnstile, Köln-Grenzen, Duplikate in 10 m / 24 h,
   geändert 04.12.2026, damit beide Straßenseiten gemeldet werden können; echter Abstand, Fehler nennt die vorhandene
@@ -328,6 +329,14 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Gemessen in Chrome am 18.12.2026: Es wird nie gespeichert (auch ohne crossOrigin abgelehnt), „Keine Cookies“ stimmt.
   Offen für Simon: Was passiert nach Widerruf mit schon veröffentlichten Nennungen der Jahres-Ehrung? Widerspruch gegen die
   Zählung der Aktiven geht nur von Hand.
+* Usability-Test 2 (Übergabe Version 6, Teil A, Branch `usability-test-2`): „?“ rot statt grau, Legende mit „!“/„?“ in den
+  Kreisen. Filter unter „offene Stellen“ (`#oFilter`): Alle · ! Liegt noch da · ? Bitte prüfen, mit Zahlen aus den geladenen
+  Stellen, nur im Arbeitsspeicher, geöffnete Stelle bleibt sichtbar; aus und zurück auf „Alle“ bei Route, Team-Route, Demo,
+  Willkommens-, Event- und Depot-Kasten (`syncFilter()`). Demo heißt „Demo“, am Ende Einblendung „Demo beendet. Ab jetzt ist
+  alles echt.“, danach erst die Event-Box. „Ist weggeräumt“ ohne Konto: ein Tipp, nach bestandenem Turnstile wird genau einmal
+  automatisch gesendet (`markPending`, `tsHook.mark`); Fenster schließen oder andere Stelle öffnen sendet nichts.
+  `color-scheme: only light` auf allen fünf Seiten (manche Browser färben trotzdem um). Gewählter Reiter Anmelden/Registrieren
+  mit Haken und fett.
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
