@@ -396,6 +396,14 @@ $("shareBtn").addEventListener("click", async () => {
 });
 
 $("logout").addEventListener("click", async () => { await CV.signOut(); location.href = "./"; });
+// Anderer Tab meldet ab oder ein anderes Konto an: neu laden, damit keine fremde Adresse stehen bleibt.
+// Erneuern des Schlüssels (gleiches Konto) lädt nicht neu.
+window.addEventListener("storage", (e) => {
+  if (e.key !== "cv-session") return;
+  let uid = null;
+  try { const s = JSON.parse(e.newValue || "null"); uid = s && s.user ? s.user.id : null; } catch (err) { uid = null; }
+  if (uid !== (CV.user ? CV.user.id : null)) location.reload();
+});
 
 // Konto löschen: Fenster mit Liste, Knopf erst aktiv, wenn LÖSCHEN eingetippt ist. Gelöscht wird auf dem
 // Server (Edge Function delete-account), der das Wort noch einmal prüft und die Person aus der Anmeldung bestimmt.
