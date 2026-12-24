@@ -112,6 +112,17 @@
   .depotbox { position: absolute; z-index: 560; left: 12px; top: 12px; max-width: 420px; margin-right: 64px; padding: 14px 52px 14px 16px;
     border-radius: 12px; background: #fff; border-left: 5px solid var(--depot); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.45; }
   .depotbox h3 { margin: 0 0 4px; font-size: 16px; }
+  /* Meine Orte: Kasten wie der Depot-Kasten, Rand dunkel; fremde Ebenen und Werkzeuge aus */
+  .plbox { position: absolute; z-index: 560; left: 12px; top: 12px; max-width: 380px; margin-right: 64px; padding: 12px 16px;
+    border-radius: 12px; background: #fff; border-left: 5px solid var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.45; }
+  .plbox h3 { margin: 0 0 2px; font-size: 16px; }
+  .plbox p { margin: 0; color: var(--text); }
+  .plbox .winfo { margin: 4px 0 0; }
+  .plbox .btn { margin-top: 8px; min-height: 40px; }
+  body.places .pills > .wrap:not(#plBar), body.places #routeBtn, body.places #evBtn, body.places #intro,
+  body.places #depotBox, body.places #evBox, body.places #welBox, body.places #party, body.places #hereBtn { display: none !important; }
+  .plpop p { margin: 0 0 2px; font-size: 14px; }
+  .plpop b { font-weight: 600; }
   .depotbox p { margin: 0 0 6px; color: var(--text); }
   .depotbox .linkbtn { padding: 4px 0; color: var(--depot); font-weight: 600; }
   .depotbox .sheet-x { top: 2px; right: 2px; }
@@ -988,6 +999,12 @@
       <button type="button" data-of="danger" aria-pressed="false"><i class="ofmk ofdg" aria-hidden="true">!</i><span data-i18n="ofDanger"></span> <b id="ofNDanger">0</b></button>
       <button type="button" data-of="marked" aria-pressed="false"><i class="ofmk" aria-hidden="true">?</i><span data-i18n="ofMarked"></span> <b id="ofNMarked">0</b></button>
     </div>
+    <!-- Meine Orte (Übergabe 7, B4): Auswahl nur in dieser Ansicht -->
+    <div class="wrap ofwrap" id="plBar" role="group" data-i18n-aria="plAria" hidden>
+      <button type="button" data-pl="all" aria-pressed="true"><span data-i18n="plAll"></span> <b id="plNAll">0</b></button>
+      <button type="button" data-pl="rep" aria-pressed="false"><span data-i18n="plRep"></span> <b id="plNRep">0</b></button>
+      <button type="button" data-pl="weg" aria-pressed="false"><span data-i18n="plWeg"></span> <b id="plNWeg">0</b></button>
+    </div>
   </div>
 </header>
 
@@ -1074,6 +1091,12 @@
           </div>
           <button type="button" class="wlang" id="welLang"></button>
           <button type="button" class="sheet-x" id="welX" aria-label="Schließen" data-i18n-aria="close">×</button>
+        </div>
+        <div class="plbox" id="plBox" role="region" aria-labelledby="plT" tabindex="-1" hidden>
+          <h3 id="plT" data-i18n="plT"></h3>
+          <p><span data-i18n="plOnly"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="plInfo" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+          <span class="winfo" id="plInfo" data-info="plInfo" hidden></span>
+          <button type="button" class="btn" id="plBack" data-i18n="plBack"></button>
         </div>
         <div class="depotbox" id="depotBox" role="note" aria-labelledby="depotBoxT" hidden>
           <h3 id="depotBoxT" data-i18n="depotBoxT"></h3>
@@ -1695,6 +1718,15 @@ const T = {
     topicL: "Worum geht es? (mehrere möglich)",
     t_event: "Event", t_verbesserung: "Ideen", t_feedback: "Feedback", t_vernetzen: "Vernetzen", t_sonstiges: "Sonstiges",
     kEventHint: "Wie viele Personen kommen, davon Kinder? Namen und Alter brauchen wir nicht.",
+    plT: "Meine Orte", plOnly: "Nur du siehst diese Karte.", plBack: "Zurück zur Karte", plAria: "Meine Orte auswählen",
+    plAll: "Alle", plRep: "Gemeldet", plWeg: "Weggeräumt",
+    plInfo: ["Nur was du angemeldet gemeldet oder weggeräumt hast.",
+      "Team-Routen: Die Stellen zählen beim Host. Deine Teilnahme wird 31 Tage nach dem Abschluss gelöscht.",
+      "Nie weggeräumte Meldungen werden nach 12 Monaten gelöscht und fehlen dann.",
+      "Nach „Konto löschen“ ist diese Ansicht weg."],
+    plRepAt: "Gemeldet am", plWegAt: "Weggeräumt am", plArea: "Veedel", plCats: "Müll", plState: "Jetzt",
+    plNone: "Noch keine eigenen Stellen.", plErr: "Deine Orte konnten nicht geladen werden.",
+    plBusy: "Erst Route oder Demo beenden.",
     nameL: "Name (optional)", mailL: "E-Mail für die Antwort", msgL: "Nachricht", kSend: "Nachricht senden",
     kNote: "Mit Spamschutz. Hinweise zum", kEmpty: "Bitte gib eine E-Mail-Adresse und eine Nachricht ein.",
     kThanks: "Danke! Deine Nachricht ist angekommen.",
@@ -1938,6 +1970,15 @@ const T = {
     partnerT: "Become a partner", partnerP: "Are you an initiative, association or company from Cologne?", partnerL: "Write to us.",
     contactP: "Got an idea, criticism or want to connect? Write to us. You don't need an account.",
     topicL: "What is it about? (choose all that apply)",
+    plT: "My places", plOnly: "Only you can see this map.", plBack: "Back to the map", plAria: "Choose my places",
+    plAll: "All", plRep: "Reported", plWeg: "Cleaned up",
+    plInfo: ["Only what you reported or cleaned up while signed in.",
+      "Team routes: the spots count for the host. Your participation is deleted 31 days after the route ends.",
+      "Reports that are never cleaned up are deleted after 12 months and then missing here.",
+      "After “Delete account” this view is gone."],
+    plRepAt: "Reported on", plWegAt: "Cleaned up on", plArea: "Veedel", plCats: "Litter", plState: "Now",
+    plNone: "No spots of your own yet.", plErr: "Your places could not be loaded.",
+    plBusy: "Finish the route or demo first.",
     t_event: "Event", kEventHint: "How many people are coming, and how many children? No names or ages needed.", t_verbesserung: "Ideas", t_feedback: "Feedback", t_vernetzen: "Connect", t_sonstiges: "Other",
     nameL: "Name (optional)", mailL: "E-mail for our reply", msgL: "Message", kSend: "Send message",
     kNote: "With spam protection. Notes on", kEmpty: "Please enter an e-mail address and a message.",
@@ -2091,6 +2132,7 @@ const cleanDots = L.layerGroup();   // „sauber“-Knopf: beseitigte Stellen al
 let showClean = false;
 const depotDots = L.layerGroup();   // „Depots“-Knopf: herausgezoomt orange Punkte, hineingezoomt „D“-Pins
 let showDepot = false;              // Grundzustand: Depots ausgeblendet, auch hineingezoomt
+let placesOn = false;              // Ansicht „Meine Orte“ (weiter unten)
 let reports = [];
 let reportsLoaded = false;
 let selId = null;
@@ -2211,6 +2253,11 @@ function onPinClick(r) {
 function onZoom() {
   const near = map.getZoom() >= ZOOM_PINS;
   const want = (layer, on) => { if (on) map.addLayer(layer); else map.removeLayer(layer); };
+  if (placesOn) {   // Meine Orte: nur die eigene Ebene
+    for (const l of [pins, dots, cleanDots, depotDots, heat]) map.removeLayer(l);
+    document.body.classList.toggle("zoomed", near);
+    return;
+  }
   want(pins, near);
   want(dots, !near && showDots);
   want(cleanDots, !near && showClean);
@@ -2337,6 +2384,7 @@ const DEMO_STEPS = [
   { t: "demo6T", p: "demo6P", pin: '<span class="pin clean">✓</span>', last: true }
 ];
 function startDemo() {
+  exitPlaces();                        // nie zusammen mit „Meine Orte“
   if (demoOn) return;
   demoOn = true; demoStep = 0; demoReturn = document.activeElement;
   syncFilter();
@@ -2805,6 +2853,7 @@ function openHelp() {
 // „Scherben, Spritzen: als Gefahr melden“: Overlay zu, die nächste Meldung startet mit „Gefahr“ (und dem Hinweis 112)
 let presetDanger = false;
 function startDangerReport() {
+  exitPlaces();                        // „Tipp auf die Stelle“ geht in „Meine Orte“ nicht
   presetDanger = true;
   $("dlg-hilfe").close();
   closePanel();
@@ -3130,6 +3179,99 @@ if (location.hash === "#anmelden") {
   else sessionStorage.removeItem(RET_KEY);
 }
 
+// ---------- Meine Orte (Wunsch Simon, 23.12.2026, Übergabe 7, B4) ----------
+// Eigene Meldungen und selbst weggeräumte Stellen, auch archivierte, nur aus my_places() (nur das eigene Konto).
+// Nur im Arbeitsspeicher, nie in der Adresszeile (Aufruf über profil.html → #orte, der Anker wird sofort entfernt).
+// In der Ansicht: fremde Punkte und Heatmap aus, kein Melden, keine Aktionen; nicht während Route, Team-Route, Demo.
+let places = [], plFilter = "all";   // placesOn steht oben bei den Ebenen
+const plLayer = L.layerGroup();
+const plOk = (p) => plFilter === "all" || (plFilter === "rep" ? p.gemeldet : p.weggeraeumt);
+function plPopup(p) {
+  const box = mkEl("div", "plpop");
+  const row = (label, value) => { const q = mkEl("p"); q.append(mkEl("b", "", label + ": "), document.createTextNode(value)); box.append(q); };
+  if (p.gemeldet_am) row(t("plRepAt"), fmtDate(p.gemeldet_am));
+  if (p.weggeraeumt_am) row(t("plWegAt"), fmtDate(p.weggeraeumt_am));
+  if (p.stadtteil) row(t("plArea"), p.stadtteil);
+  row(t("plCats"), catText(p));
+  row(t("plState"), t(stKey(p)));
+  return box;
+}
+function drawPlaces() {
+  plLayer.clearLayers();
+  $("plNAll").textContent = places.length;
+  $("plNRep").textContent = places.filter((p) => p.gemeldet).length;
+  $("plNWeg").textContent = places.filter((p) => p.weggeraeumt).length;
+  $("plBar").querySelectorAll("[data-pl]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pl === plFilter)));
+  for (const p of places) {
+    if (!plOk(p)) continue;
+    L.marker([p.lat, p.lng], {
+      title: catText(p) + ": " + t(stKey(p)), keyboard: true,
+      icon: L.divIcon({ className: "", html: '<span class="pin ' + look(p).cls + '">' + pinMark(p) + "</span>", iconSize: [30, 30], iconAnchor: [15, 15] })
+    }).bindPopup(() => plPopup(p)).addTo(plLayer);
+  }
+}
+async function enterPlaces() {
+  if (!CV.user) { openAuth(); return; }
+  const uid = CV.user.id;
+  if (demoOn || routeMode || $("routeBtn").classList.contains("has")) { toast(t("plBusy")); return; }
+  let list;
+  try { list = await CV.rpc("my_places"); } catch (e) { toast(t("plErr")); return; }
+  if (!CV.user || CV.user.id !== uid) return;  // inzwischen abgemeldet oder anderes Konto
+  if (demoOn || routeMode || $("routeBtn").classList.contains("has")) { toast(t("plBusy")); return; }   // Route kam beim Laden dazu
+  places = Array.isArray(list) ? list : [];
+  placesOn = true; plFilter = "all";
+  closePanel(); closePages(); closeWelcome(false);
+  if (showDots) { showDots = false; setPill("pillOpen", false); }
+  document.body.classList.add("places");
+  $("plBar").hidden = false; $("plBox").hidden = false;
+  syncFilter(); syncHead();
+  onZoom();
+  map.addLayer(plLayer);
+  drawPlaces();
+  // Kasten oben links nicht über die Punkte legen
+  const pad = $("plBox").offsetHeight + 24;
+  if (places.length) map.fitBounds(L.latLngBounds(places.map((p) => [p.lat, p.lng])), { maxZoom: 17, paddingTopLeft: [24, pad], paddingBottomRight: [56, 40] });
+  else toast(t("plNone"));
+  $("plBox").focus({ preventScroll: true });
+}
+function exitPlaces(focusBack = false) {
+  if (!placesOn) return;
+  placesOn = false; places = []; plFilter = "all";
+  plLayer.clearLayers(); map.removeLayer(plLayer); map.closePopup();
+  document.body.classList.remove("places");
+  $("plBar").hidden = true; $("plBox").hidden = true;
+  syncHead(); onZoom(); draw();
+  if (focusBack) map.getContainer().focus({ preventScroll: true });   // der Kasten mit dem Fokus ist weg
+}
+$("plBack").addEventListener("click", () => exitPlaces(true));
+$("plBar").querySelectorAll("[data-pl]").forEach((b) => b.addEventListener("click", () => { plFilter = b.dataset.pl; map.closePopup(); drawPlaces(); }));
+let plUid = CV.user ? CV.user.id : null;
+window.addEventListener("cv-auth", () => {        // abgemeldet oder anderes Konto: sofort leeren
+  const uid = CV.user ? CV.user.id : null;
+  if (uid !== plUid) exitPlaces();
+  plUid = uid;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !placesOn || document.querySelector("dialog[open]")) return;
+  if (plLayer.getLayers().some((m) => m.isPopupOpen())) { map.closePopup(); return; }   // erstes Esc: nur das Fenster
+  exitPlaces(true);
+});
+// Route oder Team-Route nie zusammen mit „Meine Orte“: gespeicherte Route, Team-Link (#team=), Route gestartet
+new MutationObserver(() => { if ($("routeBtn").classList.contains("has")) exitPlaces(); })
+  .observe($("routeBtn"), { attributes: true, attributeFilter: ["class"] });
+addEventListener("hashchange", () => { if (location.hash.startsWith("#team=")) exitPlaces(); });
+// Anderer Tab meldet ab oder ein anderes Konto an: sofort leeren
+addEventListener("storage", (e) => {
+  if (e.key !== "cv-session" || !placesOn) return;
+  let id = null;
+  try { const v = JSON.parse(e.newValue || "null"); id = v && v.user ? v.user.id : null; } catch (err) { id = null; }
+  if (id !== plUid) exitPlaces();
+});
+if (location.hash === "#orte") {
+  history.replaceState(null, "", location.pathname + location.search);
+  enterPlaces();
+}
+
 // ---------- Seitenleiste / Fenster von unten ----------
 let draft = null;
 let draftMarker = null;
@@ -3239,6 +3381,7 @@ function resetNewForm() {
 }
 
 function openNew(ll) {
+  if (placesOn) return;                // Meine Orte: kein Melden (auch nicht über „Hier Müll melden“)
   if (selId !== null) { selId = null; draw(); }
   if (!setDraft(ll)) return;
   resetNewForm();
@@ -3439,6 +3582,7 @@ $("moreBtn").addEventListener("click", () => setMore($("moreBox").hidden));
 $("notCleanBtn").addEventListener("click", () => setDispute($("disputeBox").hidden));
 
 function openPin(r) {
+  if (placesOn) return;                // Meine Orte: keine Aktionen
   if (markPending !== null && markPending !== r.id) cancelMark();   // andere Stelle: nichts senden
   clearDraft();
   $("p-pin").classList.remove("govonly");
@@ -3566,6 +3710,7 @@ function renderGov(r, open) {
 
 map.on("click", (e) => {
   if (demoOn || (modUi && modUi.moving)) return;   // Demo-Ablauf: Vorschau, kein Melden; Moderation verschiebt eine Stelle
+  if (placesOn) return;                // Meine Orte: kein Melden durch Tippen
   if (routeMode === "plan") return;   // beim Planen werden nur Punkte angetippt
   if (CLICK_TO_REPORT) { clickToReport(e.latlng); return; }
   if (map.getZoom() < ZOOM_REPORT) { toast(t("closer")); return; }
@@ -4158,6 +4303,7 @@ function applyLang() {
   if (r) openPin(r); else draw();
   if (routeLang) routeLang();
   if (modUi) modUi.lang();
+  if (placesOn) drawPlaces();          // Titel der Punkte in der neuen Sprache
 }
 $("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 

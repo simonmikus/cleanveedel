@@ -64,6 +64,22 @@
   .barbg { height: 8px; border-radius: 4px; background: var(--line2); margin: 0 0 6px; }
   .barbg div { height: 8px; border-radius: 4px; background: var(--red); }
 
+  /* Deine Meldungen */
+  .ib { width: 24px; height: 24px; border-radius: 12px; border: 1.5px solid var(--muted); background: #fff; color: var(--muted);
+    font: 700 13px/1 Georgia, serif; padding: 0; cursor: pointer; position: relative; flex: none; }
+  .ib::before { content: ""; position: absolute; inset: -10px; }   /* Trefferfläche 44 × 44 */
+  .ib[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  #repInfo { margin-bottom: 10px; }
+  table.rep { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.rep th, table.rep td { padding: 8px 4px; border-top: 1px solid var(--line2); text-align: right; }
+  table.rep thead th { border-top: 0; font-weight: 600; color: var(--muted); font-size: 13px; }
+  table.rep th:first-child, table.rep td:first-child { text-align: left; }
+  table.rep td { font-variant-numeric: tabular-nums; }
+  table.rep tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
+  details.more { margin-top: 10px; }
+  .btn-orte { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 10px; border-radius: 22px;
+    border: 2px solid var(--ink); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+  details.more summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 10px 0; min-height: 24px; }
   .tag { flex: none; font: 700 12px/1 Inter, system-ui, sans-serif; color: #fff; background: var(--red); border-radius: 10px; padding: 5px 8px; }
   #newsList .lbl small { display: block; font-size: 13px; color: var(--muted); }
 
@@ -164,6 +180,19 @@
     </div>
   </section>
 
+  <!-- Deine Meldungen (Übergabe 7, B1/B2): nur Zahlen aus my_report_stats(), nie wer -->
+  <section class="card" id="repBox" hidden>
+    <h2>Deine Meldungen <button type="button" class="ib" aria-expanded="false" aria-controls="repInfo" aria-label="Mehr dazu">i</button></h2>
+    <p class="hint" id="repInfo" hidden>Gezählt wird, was du angemeldet gemeldet hast. Ohne Anmeldung Gemeldetes kennt dein Konto nicht.
+      Nie weggeräumte Meldungen werden nach 12 Monaten gelöscht.</p>
+    <table class="rep" id="repTab">
+      <thead><tr><th></th><th>mit Foto</th><th>ohne Foto</th></tr></thead>
+      <tbody id="repBody"></tbody>
+    </table>
+    <p class="empty" id="repEmpty" hidden>Noch keine Meldungen.</p>
+    <details class="more" id="repMore"><summary>Was daraus wurde</summary><div id="repOut"></div></details>
+    <a class="btn-orte" id="repMap" href="./#orte">Meine Orte ansehen</a>
+  </section>
   <section class="card" id="kinds" hidden>
     <h2>Was du weggeräumt hast</h2>
     <div id="kindList"></div>
@@ -265,6 +294,7 @@ let me = null;
 
 function show(on) {
   $("out").hidden = on;
+  if (!on) { $("repBox").hidden = true; $("repBody").innerHTML = ""; $("repOut").innerHTML = ""; }
   if (!on) $("eMail").textContent = "";   // abgemeldet oder Konto gelöscht: Adresse sofort weg
   for (const id of ["in", "badgeBox", "kinds", "veedel", "orgBox", "shareBox", "honorBox", "edit", "logout", "delBox"]) $(id).hidden = !on;
 }
@@ -338,6 +368,35 @@ async function loadNews() {
   if (d.neu) CV.rpc("mark_news_seen", { p_until: d.stand }).catch(() => {});
 }
 
+// Deine Meldungen: Tabelle Müll / Gefahr / Lebensgefahr × mit/ohne Foto, darunter „Was daraus wurde“
+async function loadReports() {
+  let d;
+  try { d = await CV.rpc("my_report_stats"); } catch (e) { $("repBox").hidden = true; return; }
+  if (!d || !CV.user) return;
+  const z = d.zeilen || {};
+  const rows = [["Müll", z.muell], ["Gefahr", z.gefahr], ["Lebensgefahr", z.leben]];
+  let f = 0, o = 0;
+  const body = $("repBody"); body.innerHTML = "";
+  const tr = (label, a, b, cls) => {
+    const r = document.createElement("tr"); if (cls) r.className = cls;
+    for (const v of [label, a, b]) { const c = document.createElement("td"); c.textContent = v; r.append(c); }
+    body.append(r);
+  };
+  for (const [label, v] of rows) { const a = Number(v?.foto || 0), b = Number(v?.ohne || 0); f += a; o += b; tr(label, a, b); }
+  tr("Zusammen", f, o, "sum");
+  const none = f + o === 0;
+  $("repTab").hidden = none; $("repMore").hidden = none; $("repEmpty").hidden = !none;
+  const out = $("repOut"); out.innerHTML = "";
+  const outs = [["von anderen weggeräumt", d.weggeraeumt, true], ["als Depot gesammelt", d.depot, true],
+                ["gerade angezweifelt", d.angezweifelt, false], ["ausgeblendet", d.ausgeblendet, false]];
+  for (const [label, n, always] of outs) if (always || Number(n) > 0) out.append(line(label, String(Number(n || 0))));
+  $("repBox").hidden = false;
+}
+$("repBox").querySelector(".ib").addEventListener("click", (e) => {
+  const b = e.currentTarget, open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", String(open)); $("repInfo").hidden = !open;
+});
+
 async function load() {
   if (!CV.user) { show(false); $("newsBox").hidden = true; return; }
   try {
@@ -351,6 +410,7 @@ async function load() {
   }
   render();
   loadNews();
+  loadReports();
   // Zurück vom erneuten Anmelden: Fenster „Konto löschen“ gleich wieder öffnen
   if (location.hash === "#loeschen") { history.replaceState(null, "", location.pathname); openDel(); }
 }

@@ -346,6 +346,20 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Profil: E-Mail-Adresse unter „Profil ändern“ (nur aus der Sitzung), „Clean Veedel weitersagen“ vor „Organisationen“,
   Kamera-Symbol am Avatar entfernt bis es ein echtes Profilbild gibt (nach dem Pilot). Über uns: about3 „jeder Helfer steckt
   andere an“, hinter about2 ein „i“ mit der Studie Sagebiel u. a. 2020 (Berlin 2018, Table 1: 1,019 / 1,651 Kippen je 2 h).
+* Deine Meldungen und Meine Orte (Übergabe Version 7, Teil B, Branch `meine-meldungen`, Migration `_28`): Profil-Karte
+  „Deine Meldungen“ (Müll / Gefahr / Lebensgefahr × mit/ohne Foto, eingeklappt „Was daraus wurde“) nur aus
+  `my_report_stats()`; Knopf „Meine Orte ansehen“ → `index.html#orte` (Anker wird sofort entfernt). Ansicht „Meine Orte“
+  nur aus `my_places()`: eigene Meldungen und selbst abgehakte Stellen, auch archivierte, ohne Text/Foto/IDs; fremde Punkte,
+  Heatmap, Status-Knöpfe, Route, Kalender aus, kein Melden; Auswahl Alle · Gemeldet · Weggeräumt; nicht während Route,
+  Team-Route, Demo; Abmelden oder Kontowechsel leert sofort; nichts im Browser gespeichert. Ausgeblendet = `cv_report_hidden()`
+  (Status hidden oder archiviert nach Moderation „hide“); archivierte Stellen ohne gültige Abhakung fehlen in „Meine Orte“.
+  „Mit Foto“ = Meldefoto gehört im Storage dem meldenden Konto; „angezweifelt“ = nur Fake-Hinweise. Route, Team-Link,
+  „Gefahr melden“ und Abmelden in anderem Tab beenden die Ansicht. „Von mir angezweifelt“ (B3) bewusst nicht gebaut.
+  Ein selbst angelegtes Depot zählt als „gesammelt“, aber nicht als „von anderen weggeräumt“ (Simon, 24.12.2026).
+  Datenschutz Abschnitt 5 ergänzt (lit. b). Unabhängig geprüft 24.12.2026. Bekannte Grenzen (belassen): Nach 12 Monaten
+  ist das Moderationsprotokoll weg, eine ausgeblendete archivierte Stelle mit Abhakung erscheint dann wieder; nach 12 Monaten
+  archivierte Depots zeigen sauber; Abfrage liest alle Meldungen
+  (später `union` und Index auf `cleanups(user_id)`).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -442,6 +456,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   Gilt nur für Objekte von `postgres`; legt Supabase selbst (`supabase_admin`) etwas in public an, ist es offen.
   `20261224_27_event_anmeldung` (Thema `event` im Kontaktformular) ist ausgeführt (24.12.2026), Edge Function `submit-report`
   Version 10 deployt (24.12.2026, Verify JWT aus).
+  `20261224_28_meine_meldungen` (nur lesend: `my_report_stats`, `my_places`, `cv_report_hidden`) als Probelauf gegen die Live-DB
+  ist ausgeführt (24.12.2026), Test `meine_meldungen_test.sql` live bestanden.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
