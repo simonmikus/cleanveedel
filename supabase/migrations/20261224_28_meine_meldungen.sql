@@ -4,12 +4,18 @@
 -- my_report_stats(): nur Zahlen zu den eigenen Meldungen (reports.reporter_id = eigenes Konto),
 --   nie wer gezweifelt, abgehakt oder ausgeblendet hat.
 --   Lebensgefahr = deadly, Gefahr = danger ohne deadly, Müll = Rest. Jede Meldung zählt genau einmal.
---   Mit Foto = photo_path gesetzt (eigenes Meldefoto oder Ergänzungsfoto, das es ersetzt hat, Migration _15).
+--   Mit Foto = eigenes Meldefoto: Datei im Storage gehört dem meldenden Konto (wie active_users, Migration _20).
+--   Ein Ergänzungsfoto eines anderen Kontos (Migration _15) zählt nicht.
+--   Angezweifelt = offene/markierte Meldung mit Fake-Hinweis (nur reason 'fake', die anderen löscht mod_dismiss nicht).
 --   Ausgeblendet = Status hidden oder archiviert mit letzter Moderationsaktion „hide“ (wie my_cleaned_reports).
 -- my_places(): eigene Meldungen und selbst weggeräumte Stellen, auch archivierte, ohne Text, Fotos oder IDs.
 --   Weggeräumt = cleanups ohne kind 'fake' und ohne demoted_at (wie my_profile). Ausgeblendete fehlen.
 --   Archivierte Stellen ohne gültige Abhakung fehlen ebenfalls (nach 12 Monaten archiviert, Zustand unklar).
 --   Kein Parameter für eine Person: es gibt nur die eigenen Orte (auth.uid()).
+-- cv_report_hidden(): security invoker und niemandem freigegeben. Mit Zeilenargument würde PostgREST sie sonst als
+--   berechnete Spalte von reports anbieten; ein späteres versehentliches grant bliebe so harmlos (RLS auf moderation_log).
+-- Bekannte Grenze: Das Protokoll (moderation_log) wird nach 12 Monaten gelöscht. Danach gilt eine ausgeblendete und
+--   archivierte Stelle mit gültiger Abhakung wieder als nicht ausgeblendet.
 --
 -- Rechte (Regel seit Migration 26): nur authenticated darf ausführen, ausdrücklich freigegeben.
 
@@ -19,7 +25,7 @@ create or replace function public.cv_report_hidden(r public.reports)
 returns boolean
 language sql
 stable
-security definer
+security invoker
 set search_path = public
 as $$
   select r.status = 'hidden' or (r.status = 'archived' and coalesce(
@@ -37,7 +43,8 @@ as $$
   with mine as (
     select r.*,
            case when r.deadly then 'leben' when r.danger then 'gefahr' else 'muell' end as art,
-           r.photo_path is not null as foto,
+           exists (select 1 from storage.objects o
+                   where o.bucket_id = 'photos' and o.name = r.photo_path and o.owner_id = r.reporter_id::text) as foto,
            cv_report_hidden(r) as versteckt
     from reports r
     where r.reporter_id = (select auth.uid())
@@ -56,7 +63,7 @@ as $$
                      where g.user_id <> (select auth.uid()) and g.disposal is distinct from 'depot'),
     'depot',        (select count(distinct g.id) from gueltig g where g.disposal = 'depot'),
     'angezweifelt', (select count(*) from mine m
-                     where m.status in ('open', 'marked') and exists (select 1 from flags f where f.report_id = m.id)),
+                     where m.status in ('open', 'marked') and exists (select 1 from flags f where f.report_id = m.id and f.reason = 'fake')),
     'ausgeblendet', (select count(*) from mine m where m.versteckt));
 $$;
 

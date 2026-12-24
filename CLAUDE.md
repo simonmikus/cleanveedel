@@ -353,7 +353,12 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Heatmap, Status-Knöpfe, Route, Kalender aus, kein Melden; Auswahl Alle · Gemeldet · Weggeräumt; nicht während Route,
   Team-Route, Demo; Abmelden oder Kontowechsel leert sofort; nichts im Browser gespeichert. Ausgeblendet = `cv_report_hidden()`
   (Status hidden oder archiviert nach Moderation „hide“); archivierte Stellen ohne gültige Abhakung fehlen in „Meine Orte“.
-  „Von mir angezweifelt“ (B3) bewusst nicht gebaut. Datenschutz Abschnitt 5 ergänzt (lit. b).
+  „Mit Foto“ = Meldefoto gehört im Storage dem meldenden Konto; „angezweifelt“ = nur Fake-Hinweise. Route, Team-Link,
+  „Gefahr melden“ und Abmelden in anderem Tab beenden die Ansicht. „Von mir angezweifelt“ (B3) bewusst nicht gebaut.
+  Datenschutz Abschnitt 5 ergänzt (lit. b). Unabhängig geprüft 24.12.2026. Bekannte Grenzen (belassen): Nach 12 Monaten
+  ist das Moderationsprotokoll weg, eine ausgeblendete archivierte Stelle mit Abhakung erscheint dann wieder; nach 12 Monaten
+  archivierte Depots zeigen sauber; eigene Depots zählen bei „als Depot gesammelt“ mit; Abfrage liest alle Meldungen
+  (später `union` und Index auf `cleanups(user_id)`).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).

@@ -120,7 +120,7 @@
   .plbox .winfo { margin: 4px 0 0; }
   .plbox .btn { margin-top: 8px; min-height: 40px; }
   body.places .pills > .wrap:not(#plBar), body.places #routeBtn, body.places #evBtn, body.places #intro,
-  body.places #depotBox, body.places #evBox, body.places #welBox, body.places #party { display: none !important; }
+  body.places #depotBox, body.places #evBox, body.places #welBox, body.places #party, body.places #hereBtn { display: none !important; }
   .plpop p { margin: 0 0 2px; font-size: 14px; }
   .plpop b { font-weight: 600; }
   .depotbox p { margin: 0 0 6px; color: var(--text); }
@@ -2853,6 +2853,7 @@ function openHelp() {
 // „Scherben, Spritzen: als Gefahr melden“: Overlay zu, die nächste Meldung startet mit „Gefahr“ (und dem Hinweis 112)
 let presetDanger = false;
 function startDangerReport() {
+  exitPlaces();                        // „Tipp auf die Stelle“ geht in „Meine Orte“ nicht
   presetDanger = true;
   $("dlg-hilfe").close();
   closePanel();
@@ -3211,10 +3212,12 @@ function drawPlaces() {
 }
 async function enterPlaces() {
   if (!CV.user) { openAuth(); return; }
+  const uid = CV.user.id;
   if (demoOn || routeMode || $("routeBtn").classList.contains("has")) { toast(t("plBusy")); return; }
   let list;
   try { list = await CV.rpc("my_places"); } catch (e) { toast(t("plErr")); return; }
-  if (!CV.user) return;                         // inzwischen abgemeldet
+  if (!CV.user || CV.user.id !== uid) return;  // inzwischen abgemeldet oder anderes Konto
+  if (demoOn || routeMode || $("routeBtn").classList.contains("has")) { toast(t("plBusy")); return; }   // Route kam beim Laden dazu
   places = Array.isArray(list) ? list : [];
   placesOn = true; plFilter = "all";
   closePanel(); closePages(); closeWelcome(false);
@@ -3231,15 +3234,16 @@ async function enterPlaces() {
   else toast(t("plNone"));
   $("plBox").focus({ preventScroll: true });
 }
-function exitPlaces() {
+function exitPlaces(focusBack = false) {
   if (!placesOn) return;
   placesOn = false; places = []; plFilter = "all";
   plLayer.clearLayers(); map.removeLayer(plLayer); map.closePopup();
   document.body.classList.remove("places");
   $("plBar").hidden = true; $("plBox").hidden = true;
   syncHead(); onZoom(); draw();
+  if (focusBack) map.getContainer().focus({ preventScroll: true });   // der Kasten mit dem Fokus ist weg
 }
-$("plBack").addEventListener("click", exitPlaces);
+$("plBack").addEventListener("click", () => exitPlaces(true));
 $("plBar").querySelectorAll("[data-pl]").forEach((b) => b.addEventListener("click", () => { plFilter = b.dataset.pl; map.closePopup(); drawPlaces(); }));
 let plUid = CV.user ? CV.user.id : null;
 window.addEventListener("cv-auth", () => {        // abgemeldet oder anderes Konto: sofort leeren
@@ -3247,7 +3251,22 @@ window.addEventListener("cv-auth", () => {        // abgemeldet oder anderes Kon
   if (uid !== plUid) exitPlaces();
   plUid = uid;
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && placesOn && !document.querySelector("dialog[open]")) exitPlaces(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !placesOn || document.querySelector("dialog[open]")) return;
+  if (plLayer.getLayers().some((m) => m.isPopupOpen())) { map.closePopup(); return; }   // erstes Esc: nur das Fenster
+  exitPlaces(true);
+});
+// Route oder Team-Route nie zusammen mit „Meine Orte“: gespeicherte Route, Team-Link (#team=), Route gestartet
+new MutationObserver(() => { if ($("routeBtn").classList.contains("has")) exitPlaces(); })
+  .observe($("routeBtn"), { attributes: true, attributeFilter: ["class"] });
+addEventListener("hashchange", () => { if (location.hash.startsWith("#team=")) exitPlaces(); });
+// Anderer Tab meldet ab oder ein anderes Konto an: sofort leeren
+addEventListener("storage", (e) => {
+  if (e.key !== "cv-session" || !placesOn) return;
+  let id = null;
+  try { const v = JSON.parse(e.newValue || "null"); id = v && v.user ? v.user.id : null; } catch (err) { id = null; }
+  if (id !== plUid) exitPlaces();
+});
 if (location.hash === "#orte") {
   history.replaceState(null, "", location.pathname + location.search);
   enterPlaces();
@@ -3362,6 +3381,7 @@ function resetNewForm() {
 }
 
 function openNew(ll) {
+  if (placesOn) return;                // Meine Orte: kein Melden (auch nicht über „Hier Müll melden“)
   if (selId !== null) { selId = null; draw(); }
   if (!setDraft(ll)) return;
   resetNewForm();
@@ -3562,6 +3582,7 @@ $("moreBtn").addEventListener("click", () => setMore($("moreBox").hidden));
 $("notCleanBtn").addEventListener("click", () => setDispute($("disputeBox").hidden));
 
 function openPin(r) {
+  if (placesOn) return;                // Meine Orte: keine Aktionen
   if (markPending !== null && markPending !== r.id) cancelMark();   // andere Stelle: nichts senden
   clearDraft();
   $("p-pin").classList.remove("govonly");
@@ -4282,6 +4303,7 @@ function applyLang() {
   if (r) openPin(r); else draw();
   if (routeLang) routeLang();
   if (modUi) modUi.lang();
+  if (placesOn) drawPlaces();          // Titel der Punkte in der neuen Sprache
 }
 $("lang").addEventListener("click", (e) => { e.stopPropagation(); lang = lang === "de" ? "en" : "de"; applyLang(); });
 
