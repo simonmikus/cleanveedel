@@ -105,6 +105,9 @@
   .ofwrap .ofmk { width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; flex: none;
     font: 800 12px/18px Inter, system-ui, sans-serif; font-style: normal; text-align: center; }
   .ofwrap button[aria-pressed="true"] .ofmk { box-shadow: 0 0 0 1.5px #fff; }
+  .ofwrap .ofmk.ofdg { background: repeating-linear-gradient(45deg, var(--red) 0 3px, var(--danger) 3px 6px); }
+  .ofwrap .ofdg { color: transparent; position: relative; }
+  .ofwrap .ofdg::before { content: "!"; position: absolute; inset: 3px; border-radius: 6px; background: #fff; color: var(--red); font-size: 10px; line-height: 12px; }
   /* Kasten „Depots richtig anlegen“ über der Karte */
   .depotbox { position: absolute; z-index: 560; left: 12px; top: 12px; max-width: 420px; margin-right: 64px; padding: 14px 52px 14px 16px;
     border-radius: 12px; background: #fff; border-left: 5px solid var(--depot); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.45; }
@@ -115,6 +118,8 @@
   /* Material bei Kölle putzmunter (Simon, 16.12.2026): eine Zeile mit Link, an vier Stellen */
   .matline { font-size: 14px; color: var(--text); }
   .matline a { color: var(--ink); font-weight: 600; }
+  /* „Material bestellen“ und „Größere Aktion anmelden“ untereinander (Simon, 24.12.2026) */
+  .matline a { display: block; width: fit-content; padding: 3px 0; }
   .howmat { margin: 20px 0 0; font-size: 16px; }
   .faq p.matline { margin-top: 8px; }
   .depotbox p.matline { margin: 4px 0 0; padding-top: 6px; border-top: 1px solid var(--line2); }
@@ -127,6 +132,7 @@
   .evbox .evhead { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; }
   .evbox .evhead p { margin: 0; }
   .evbox .evwhen { font-weight: 700; color: var(--red); }
+  #evWhere b { font-weight: 700; color: var(--ink); }
   .evbox p { margin: 0 0 8px; color: var(--text); }
   .evbox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
   .evbox .acts .btn { min-height: 44px; height: auto; padding: 8px 14px; font-size: 14px; }
@@ -867,8 +873,9 @@
     .pills:has(.plus:not([hidden])) .pill.active .dot { display: none; }
     .pill .plus { padding: 1px 4px; font-size: 11px; }
     .pill svg, .long { display: none; } .short { display: inline; }
-    .pills .ofwrap { padding: 0 12px 4px; gap: 4px; }
-    .ofwrap button { flex: 1 1 auto; justify-content: center; padding: 0 7px; gap: 4px; font-size: 13px; }
+    .pills .ofwrap { padding: 0 8px 4px; gap: 3px; }
+    .ofwrap button { flex: 1 1 auto; justify-content: center; padding: 0 5px; gap: 3px; font-size: 12.5px; }
+    .ofwrap .ofmk { width: 16px; height: 16px; line-height: 16px; font-size: 11px; }
     /* Kopfzeile bleibt auch hineingezoomt stehen (Wunsch Simon, 13.12.2026; vorher ab Zoom 15 weggeklappt) */
 
     .block, .about { padding-top: 72px; padding-bottom: 72px; }
@@ -978,6 +985,7 @@
     <div class="wrap ofwrap" id="oFilter" role="group" data-i18n-aria="ofAria" hidden>
       <button type="button" data-of="all" aria-pressed="true"><span data-i18n="ofAll"></span> <b id="ofNAll">0</b></button>
       <button type="button" data-of="open" aria-pressed="false"><i class="ofmk" aria-hidden="true">!</i><span data-i18n="ofOpen"></span> <b id="ofNOpen">0</b></button>
+      <button type="button" data-of="danger" aria-pressed="false"><i class="ofmk ofdg" aria-hidden="true">!</i><span data-i18n="ofDanger"></span> <b id="ofNDanger">0</b></button>
       <button type="button" data-of="marked" aria-pressed="false"><i class="ofmk" aria-hidden="true">?</i><span data-i18n="ofMarked"></span> <b id="ofNMarked">0</b></button>
     </div>
   </div>
@@ -1282,7 +1290,7 @@
         <div class="txt"><h3><span>3</span> <b data-i18n="s3t"></b></h3><p data-i18n="s3"></p></div>
       </div>
     </div>
-    <p class="matline howmat"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a> · <a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p>
+    <p class="matline howmat"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a><a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p>
   </div>
 </section>
 <button type="button" class="sheet-x" data-ovl-close aria-label="Schließen" data-i18n-aria="close">×</button>
@@ -1339,7 +1347,7 @@
     <details><summary data-i18n="q11"></summary><p><span data-i18n="a11"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a11i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
       <div class="winfo" id="a11i" data-info="a11i" hidden></div></details>
     <details><summary data-i18n="q7"></summary><p><span data-i18n="a7"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a7i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
-      <div class="winfo" id="a7i" hidden><p data-info="a7i"></p><p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a> · <a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p></div></details>
+      <div class="winfo" id="a7i" hidden><p data-info="a7i"></p><p class="matline"><span data-i18n="matP"></span> <a href="https://www.awbkoeln.de/putzmunter/material-bestellen" target="_blank" rel="noopener" data-i18n="matLink"></a><a href="https://www.awbkoeln.de/koelle-putzmunter/aktion-anmelden" target="_blank" rel="noopener" data-i18n="matReg"></a></p></div></details>
     <details><summary data-i18n="q8"></summary><p><span data-i18n="a8"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a8i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
       <div class="winfo" id="a8i" data-info="a8i" hidden></div></details>
     <details><summary data-i18n="q10"></summary><p><span data-i18n="a10"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="a10i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
@@ -1495,7 +1503,7 @@ const T = {
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Stellen diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
-    ofAria: "Offene Stellen filtern", ofAll: "Alle", ofOpen: "Liegt noch da", ofMarked: "Bitte prüfen",
+    ofAria: "Offene Stellen filtern", ofAll: "Alle", ofOpen: "Müll", ofDanger: "Gefahr", ofMarked: "Bitte prüfen",
     pActive: "Aktive", pActiveS: "aktiv",
     goalText: "{n} von {goal} Aktiven",
     activeExpl: "Aktiv ist, wer in den letzten 30 Tagen eine Stelle mit Foto abgehakt (auch im Team) oder zwei Stellen mit Foto gemeldet hat.",
@@ -1509,7 +1517,7 @@ const T = {
     wel1L: "Melden", wel1: "Stelle antippen", wel1i: "Zoom rein und tipp genau auf die Stelle. Geht ohne Konto.",
     wel2L: "Wegräumen", wel2: "mit Foto abhaken", wel2i: "Räum den Müll weg und hak die Stelle mit Foto ab. Ohne Konto bekommt sie nur ein „?“, bis jemand sie prüft.",
     wel3L: "Punkten", wel3: "mit Konto sammeln", wel3i: "Mit Konto und Foto sammelst du Punkte für dich und dein Veedel. Für eigene Meldungen und ohne Foto gibt es keine Punkte.",
-    welLg: "Auf der Karte:", welLgOpen: "offen", welLgClean: "sauber", welSkip: "Direkt zur Karte", moreInfo: "Mehr dazu",
+    welLg: "Auf der Karte:", welLgOpen: "offen", welLgClean: "sauber", welSkip: "Überspringen", moreInfo: "Mehr dazu",
     demoTag: "Demo", demoAcc: "mit Konto", demoSkip: "Demo beenden", demoStart: "Demo ansehen",
     demoEnd: "Demo beendet. Ab jetzt ist alles echt.",
     demoNext: "Weiter", demoDone: "Fertig",
@@ -1738,7 +1746,7 @@ const T = {
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
-    ofAria: "Filter open spots", ofAll: "All", ofOpen: "Still there", ofMarked: "Please check",
+    ofAria: "Filter open spots", ofAll: "All", ofOpen: "Litter", ofDanger: "Hazard", ofMarked: "Please check",
     pActive: "active members", pActiveS: "active",
     goalText: "{n} of {goal} active members",
     activeExpl: "Active means: in the last 30 days you checked off one spot with a photo (also in a team) or reported two spots with a photo.",
@@ -1752,7 +1760,7 @@ const T = {
     wel1L: "Report", wel1: "tap the spot", wel1i: "Zoom in and tap exactly on the spot. No account needed.",
     wel2L: "Clean up", wel2: "check off with a photo", wel2i: "Clean up the litter and check off the spot with a photo. Without an account it only gets a “?” until someone checks it.",
     wel3L: "Score", wel3: "collect with an account", wel3i: "With an account and a photo you score for you and your Veedel (Cologne for neighbourhood). Your own reports don't count.",
-    welLg: "On the map:", welLgOpen: "open", welLgClean: "clean", welSkip: "Go to the map", moreInfo: "More info",
+    welLg: "On the map:", welLgOpen: "open", welLgClean: "clean", welSkip: "Skip", moreInfo: "More info",
     demoTag: "Demo", demoAcc: "with an account", demoSkip: "End demo", demoStart: "Watch the demo",
     demoEnd: "Demo finished. From here on it's real.",
     demoNext: "Next", demoDone: "Done",
@@ -2120,9 +2128,11 @@ const look = (r) => (isDanger(r) ? LOOK.danger : LOOK[r.status] || LOOK.open);
 // Alle Kategorien einer Meldung als Text (ältere Daten: nur category)
 const catText = (r) => (r.categories && r.categories.length ? r.categories : [r.category]).map((c) => t("cat_" + c)).join(", ");
 const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-// Filter „!“ / „?“: nur im Arbeitsspeicher. Eine geöffnete Stelle bleibt immer sichtbar.
-let oFilter = "all";               // "all" | "open" | "marked"
-const ofOk = (r) => oFilter === "all" || r.id === selId || r.status === oFilter;
+// Filter Alle · Müll · Gefahr · Bitte prüfen: nur im Arbeitsspeicher. Eine geöffnete Stelle bleibt immer sichtbar.
+// Müll = offen ohne Gefahr; Gefahr = jede Gefahr (auch mit „?“); Bitte prüfen = jedes „?“ (auch Gefahr).
+let oFilter = "all";               // "all" | "open" | "danger" | "marked"
+const ofOk = (r) => oFilter === "all" || r.id === selId ||
+  (oFilter === "open" ? r.status === "open" && !isDanger(r) : oFilter === "danger" ? isDanger(r) : r.status === "marked");
 const canClean = (r) => r.status === "open" || r.status === "marked";
 const ORDER = { cleaned: 0, depot: 1, marked: 2, open: 3 };
 const order = (r) => (isDanger(r) ? 4 : ORDER[r.status] || 0);   // Gefahr liegt oben
@@ -2131,9 +2141,14 @@ function draw() {
   // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
   heat._latlngs = reports.filter(canClean).map((r) => [r.lat, r.lng, 1]);   // auch „?“: dort liegt vielleicht noch Müll
   if (map.hasLayer(heat)) safeHeat(() => heat.redraw());
-  let nO = 0, nM = 0;
-  for (const r of reports) { if (r.status === "open") nO++; else if (r.status === "marked") nM++; }
-  $("ofNAll").textContent = nO + nM; $("ofNOpen").textContent = nO; $("ofNMarked").textContent = nM;
+  let nA = 0, nO = 0, nD = 0, nM = 0;
+  for (const r of reports) {
+    if (!canClean(r)) continue;
+    nA++;
+    if (isDanger(r)) nD++;
+    if (r.status === "marked") nM++; else if (!isDanger(r)) nO++;
+  }
+  $("ofNAll").textContent = nA; $("ofNOpen").textContent = nO; $("ofNDanger").textContent = nD; $("ofNMarked").textContent = nM;
   dots.clearLayers();
   for (const r of reports) {
     if (r.status !== "open" && r.status !== "marked") continue;
@@ -2472,6 +2487,9 @@ function renderEvent() {
   if (!EVENT) return;
   for (const [id, k] of [["evT", "title"], ["evWhen", "when"], ["evWhere", "where"], ["evP", "text"], ["evCal", "cal"],
     ["evMap", "map"], ["evNote", "note"], ["evRsvp1", "rsvp1"], ["evRsvpL", "rsvpLink"], ["evRsvp2", "rsvp2"]]) $(id).textContent = evT(k);
+  // „Treffpunkt Helmholtzplatz“ fett (Simon, 24.12.2026): alles bis zum ersten Komma
+  const w = evT("where"), c = w.indexOf(",");
+  if (c > 0) { const b = document.createElement("b"); b.textContent = w.slice(0, c); $("evWhere").replaceChildren(b, w.slice(c)); }
   if (evPin) evPin.setIcon(evIcon());
 }
 function openEvent(focus = true) {
@@ -4130,6 +4148,6 @@ syncHead();
 loadMe();
 loadStaff();
 </script>
-<script src="assets/route.js?v=20261218c"></script>
+<script src="assets/route.js?v=20261224a"></script>
 </body>
 </html>

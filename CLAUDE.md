@@ -330,8 +330,8 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Offen für Simon: Was passiert nach Widerruf mit schon veröffentlichten Nennungen der Jahres-Ehrung? Widerspruch gegen die
   Zählung der Aktiven geht nur von Hand.
 * Usability-Test 2 (Übergabe Version 6, Teil A, Branch `usability-test-2`): „?“ rot statt grau, Legende mit „!“/„?“ in den
-  Kreisen. Filter unter „offene Stellen“ (`#oFilter`): Alle · ! Liegt noch da · ? Bitte prüfen, mit Zahlen aus den geladenen
-  Stellen, nur im Arbeitsspeicher, geöffnete Stelle bleibt sichtbar; aus und zurück auf „Alle“ bei Route, Team-Route, Demo,
+  Kreisen. Filter unter „offene Stellen“ (`#oFilter`): Alle · ! Müll · Gefahr · ? Bitte prüfen (Simon, 24.12.2026; Müll = offen ohne
+  Gefahr, Gefahr = jede Gefahr auch mit „?“, Bitte prüfen = jedes „?“), mit Zahlen aus den geladenen Stellen, nur im Arbeitsspeicher, geöffnete Stelle bleibt sichtbar; aus und zurück auf „Alle“ bei Route, Team-Route, Demo,
   Willkommens-, Event- und Depot-Kasten (`syncFilter()`). Demo heißt „Demo“, am Ende Einblendung „Demo beendet. Ab jetzt ist
   alles echt.“, danach erst die Event-Box. „Ist weggeräumt“ ohne Konto: ein Tipp, nach bestandenem Turnstile wird genau einmal
   automatisch gesendet (`markPending`, `tsHook.mark`); Fenster schließen oder andere Stelle öffnen sendet nichts.

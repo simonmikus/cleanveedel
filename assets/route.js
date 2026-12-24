@@ -698,7 +698,7 @@ function renderRoute() {
         el("p", { text: t("rtMoveHint") + " " + t("rtPick") + " " + tr("rtUntil", { time: fmtTime(expectedUntil()) }) }),
         // Jede gespeicherte Route kann Team-Route werden: Material bei Kölle putzmunter (Simon, 16.12.2026)
         el("p", { className: "matline" }, t("matP") + " ",
-          el("a", { href: MAT_URL, target: "_blank", rel: "noopener", text: t("matLink") }), " · ",
+          el("a", { href: MAT_URL, target: "_blank", rel: "noopener", text: t("matLink") }),
           el("a", { href: REG_URL, target: "_blank", rel: "noopener", text: t("matReg") }))),
       ps.spot ? el("p", { className: "rtstart", text: tr("rtStart", { s: spotName(ps.spot) }) + " (" + t(ps.byLoc ? "rtStartLoc" : "rtStartMid") + ")" }) : null,
       ptsBox(sel.map((r) => r.id)));
