@@ -2,7 +2,7 @@
 // Alles, was ohne Konto passiert, läuft hier durch und braucht Cloudflare Turnstile:
 //   type "report"  (Standard) – Müll melden: Stadtgrenze, Duplikate (10 m / 24 h) und Wortfilter prüft die Datenbank.
 //                              Mehrere Kategorien als Liste "categories"; "category" (eine) bleibt für ältere Seitenstände.
-//   type "mark"              – als weggeräumt markieren (grau, Kontrolle mit Konto nötig)
+//   type "mark"              – als weggeräumt markieren (rotes „?“, Prüfung mit Konto nötig)
 //   type "message"           – Kontaktnachricht (landet in der Tabelle messages)
 //
 // Nötiges Secret (Edge Functions → Secrets): TURNSTILE_SECRET
@@ -25,7 +25,9 @@ const CATEGORIES = [
 ];
 // Nur für ältere Seitenstände, die noch eine einzelne alte Kategorie schicken
 const LEGACY = ["kleinmuell"];
-const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
+// Gleiche Liste wie messages_topics_check (Migration 20261224_27) und TOPICS in index.html.
+// "event" = Event-Anmeldung (Übergabe Version 7, A4). Unbekannte Themen werden still weggelassen.
+const TOPICS = ["event", "verbesserung", "feedback", "vernetzen", "sonstiges"];
 // Grobes Rechteck als Vorfilter; die echte Stadtgrenze prüft die Datenbank
 const KOELN = { minLat: 50.83, maxLat: 51.09, minLng: 6.77, maxLng: 7.17 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -132,6 +134,7 @@ Deno.serve(async (req) => {
     lang = body.lang === "en" ? "en" : "de";
     // Mehrere Themen möglich; "topic" (ein Thema) bleibt für ältere Seitenstände erlaubt
     const raw = Array.isArray(body.topics) ? body.topics : [body.topic];
+    if (raw.length > 10) return reply(422, { error: "invalid" });
     const topics = TOPICS.filter((t) => raw.includes(t));
     if (!email || !EMAIL.test(email) || !text) return reply(422, { error: "invalid" });
     message = { topics: topics.length ? topics : null, name: str(body.name, 80), email, body: text };
@@ -224,7 +227,8 @@ Deno.serve(async (req) => {
     const jobs = [
       sendMail({
         from: FROM, to: [notifyTo], reply_to: m.email,
-        subject: "Neue Kontaktnachricht über cleanveedel.de",
+        // Eigener Betreff für Event-Anmeldungen, damit Gmail sie einsortieren kann
+        subject: m.topics?.includes("event") ? "Event-Anmeldung über cleanveedel.de" : "Neue Kontaktnachricht über cleanveedel.de",
         text: `Von: ${m.name ?? "–"} <${m.email}>\nThemen: ${topics}\n\n${m.body}\n`,
       }, resendKey, `notify-${saved.id}`),
     ];

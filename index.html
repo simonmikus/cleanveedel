@@ -1389,7 +1389,9 @@
     <p class="kicker" data-i18n="aboutK"></p>
     <h2 data-i18n="aboutT" id="aboutHead"></h2>
     <p data-i18n="about1"></p>
-    <p data-i18n="about2"></p>
+    <p><span data-i18n="about2"></span> <button type="button" class="ibtn" aria-expanded="false" aria-controls="about2i" aria-label="Mehr dazu" data-i18n-aria="moreInfo">i</button></p>
+    <!-- Studie (Übergabe 7, A6): stützt „wo Müll liegt, kommt neuer dazu“, nicht „Helfer stecken an“; Zahlen aus Table 1 geprüft 24.12.2026 -->
+    <p class="winfo" id="about2i" hidden><span data-i18n="studyP"></span> <a href="https://doi.org/10.1088/2515-7620/abb6da" target="_blank" rel="noopener noreferrer" data-i18n="studyLink"></a></p>
     <p data-i18n="about3"></p>
     <p data-i18n="about4"></p>
   </div>
@@ -1423,6 +1425,7 @@
         <label class="f" style="flex:1 1 200px"><span data-i18n="mailL"></span><input type="text" inputmode="email" id="kMail" maxlength="200" autocomplete="email"></label>
       </div>
       <label class="f"><span data-i18n="msgL"></span><textarea id="kText" rows="5" maxlength="3000"></textarea></label>
+      <p class="note" id="kEventHint" data-i18n="kEventHint" hidden></p>
       <div class="row" style="align-items:center;flex-wrap:wrap;gap:12px">
         <button type="submit" class="btn red" id="kSend" style="flex:none;padding:0 28px" data-i18n="kSend"></button>
         <span class="note"><span data-i18n="kNote"></span> <a href="datenschutz.html" data-i18n="privacy" data-i18n-href="privacyUrl"></a></span>
@@ -1479,7 +1482,9 @@ const DEADLY = ["lebensgefahr"];
 const DANGERS = ["scherben", "gefahr", ...DEADLY];   // wie cv_danger() in der Datenbank
 const ALL_CATS = [...CATEGORIES, ...DEADLY];
 const DISPOSALS = ["tuete", "muellsack", "muelleimer", "depot"];
-const TOPICS = ["verbesserung", "feedback", "vernetzen", "sonstiges"];
+// Gleiche Liste wie messages_topics_check (Migration 20261224_27) und TOPICS in submit-report.
+// "event" (Event-Anmeldung, Übergabe Version 7, A4) steht vorn und ist nur sichtbar, solange das Event läuft.
+const TOPICS = ["event", "verbesserung", "feedback", "vernetzen", "sonstiges"];
 const ZOOM_PINS = 15;    // ab hier einzelne Punkte statt Heatmap
 const ZOOM_REPORT = 16;  // ab hier sind Straßen erkennbar, Tippen meldet Müll
 // Klick-zum-Melden (Experiment nach dem Usability-Test 14.12.2026, B7). true: Klick in die Karte zoomt auf ZOOM_CLICK,
@@ -1676,18 +1681,20 @@ const T = {
     aboutK: "ÜBER UNS", aboutT: "Köln räumt selbst auf - Zesamme för subbere Veedel!",
     about1: "Clean Veedel ist eine ehrenamtliche Initiative aus Köln, kostenlos und nicht kommerziell.",
     about2: "Die Stadtreinigung leistet viel, aber vereinzelten Müll überall in der Stadt kann sie nicht sofort einsammeln. Und wo Müll liegt, kommt schnell neuer dazu: Menschen lassen an vermüllten Orten eher selbst etwas fallen. Saubere Plätze bleiben dagegen länger sauber.",
-    about3: "Darum räumen wir selbst auf, denn jede saubere Stelle steckt andere an, mitzumachen.",
+    about3: "Darum räumen wir selbst auf, denn jeder Helfer steckt andere an, mitzumachen.",
     about4: "Weil wir unser Veedel lieben.",
     noCookies: "🍪 Keine Cookies",
     goalsT: "Unsere Ziele",
     g1: "200 Aktive drei Monate nach dem Launch", g2: "Weniger Müll in jedem Veedel", g3: "Enge Zusammenarbeit mit Organisationen und der Abfallwirtschaft",
     g1i: "Aktiv ist, wer im Monat eine Stelle wegräumt oder zwei Stellen mit Foto meldet. Jede Hand zählt.",
     g2i: "Saubere Plätze bleiben länger sauber. Jede beseitigte Stelle steckt andere an.",
+    studyP: "Feldversuch in Berlin (2018): An sauberen Bänken kamen in zwei Stunden im Schnitt 1,0 neue Kippen dazu, an verschmutzten 1,7.", studyLink: "Zur Studie (Englisch)",
     g3i: "Wir räumen mit Kölle putzmunter auf. Geplant: Volle Depots werden automatisch an die Abfallwirtschaft gemeldet.",
     partnerT: "Partner werden", partnerP: "Ihr seid eine Initiative, ein Verein oder eine Firma aus Köln?", partnerL: "Schreibt uns.",
     contactP: "Du hast eine Idee, Kritik oder willst dich vernetzen? Schreib uns. Ein Konto brauchst du dafür nicht.",
     topicL: "Worum geht es? (mehrere möglich)",
-    t_verbesserung: "Verbesserung", t_feedback: "Feedback", t_vernetzen: "Vernetzen", t_sonstiges: "Sonstiges",
+    t_event: "Event", t_verbesserung: "Ideen", t_feedback: "Feedback", t_vernetzen: "Vernetzen", t_sonstiges: "Sonstiges",
+    kEventHint: "Wie viele Personen kommen, davon Kinder? Namen und Alter brauchen wir nicht.",
     nameL: "Name (optional)", mailL: "E-Mail für die Antwort", msgL: "Nachricht", kSend: "Nachricht senden",
     kNote: "Mit Spamschutz. Hinweise zum", kEmpty: "Bitte gib eine E-Mail-Adresse und eine Nachricht ein.",
     kThanks: "Danke! Deine Nachricht ist angekommen.",
@@ -1919,18 +1926,19 @@ const T = {
     aboutK: "ABOUT US", aboutT: "Cologne cleans up itself - together for clean Veedel!",
     about1: "Clean Veedel is a volunteer initiative from Cologne, free and non-commercial.",
     about2: "The city's cleaning services do a lot, but they can't pick up scattered litter all over the city straight away. And where litter lies, more soon follows: people are more likely to drop something in places that are already littered. Clean places, on the other hand, stay clean for longer.",
-    about3: "That's why we clean up ourselves, because every clean spot inspires others to join in.",
+    about3: "That's why we clean up ourselves, because every helper inspires others to join in.",
     about4: "Because we love our Veedel.",
     noCookies: "🍪 No cookies",
     goalsT: "Our goals",
     g1: "200 active members three months after launch", g2: "Less litter in every Veedel", g3: "Close cooperation with organisations and the waste management services",
     g1i: "Active means cleaning up one spot or reporting two spots with a photo within a month. Every hand counts.",
     g2i: "Clean places stay clean for longer. Every cleaned-up spot inspires others.",
+    studyP: "Field experiment in Berlin (2018): clean benches gained 1.0 new cigarette butts on average in two hours, littered ones 1.7.", studyLink: "Read the study",
     g3i: "We clean up with Kölle putzmunter. Planned: full depots are reported to the waste management services automatically.",
     partnerT: "Become a partner", partnerP: "Are you an initiative, association or company from Cologne?", partnerL: "Write to us.",
     contactP: "Got an idea, criticism or want to connect? Write to us. You don't need an account.",
     topicL: "What is it about? (choose all that apply)",
-    t_verbesserung: "Improvement", t_feedback: "Feedback", t_vernetzen: "Connect", t_sonstiges: "Other",
+    t_event: "Event", kEventHint: "How many people are coming, and how many children? No names or ages needed.", t_verbesserung: "Ideas", t_feedback: "Feedback", t_vernetzen: "Connect", t_sonstiges: "Other",
     nameL: "Name (optional)", mailL: "E-mail for our reply", msgL: "Message", kSend: "Send message",
     kNote: "With spam protection. Notes on", kEmpty: "Please enter an e-mail address and a message.",
     kThanks: "Thanks! Your message has arrived.",
@@ -2582,6 +2590,7 @@ function showEventOnMap() {
 function syncEvent() {
   const on = evActive();
   $("evBtn").hidden = !on;
+  if (!on && $("topics").querySelector('input[value="event"]')) renderTopics();   // Event vorbei: Thema weg
   if (on) return;
   $("evBox").hidden = true;
   if (evPin) { map.removeLayer(evPin); evPin = null; }
@@ -2591,7 +2600,12 @@ $("evBox").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stop
 $("evBtn").addEventListener("click", () => { if ($("evBox").hidden) { closeWelcome(false); openEvent(); } else closeEvent(); });
 $("evCal").addEventListener("click", saveIcs);
 $("evMap").addEventListener("click", showEventOnMap);
-$("evRsvpL").addEventListener("click", () => { if (isMobile()) closeEvent(false); });
+// „Kurze Nachricht …“ öffnet das Kontaktformular mit vorausgewähltem Thema „Event-Anmeldung“
+$("evRsvpL").addEventListener("click", () => {
+  if (isMobile()) closeEvent(false);
+  const box = $("topics").querySelector('input[value="event"]');
+  if (box) { box.checked = true; syncEventHint(); }
+});
 renderEvent();
 syncEvent();
 setInterval(syncEvent, 60000);   // offene Seite: verschwindet zum Ende von selbst
@@ -3699,6 +3713,13 @@ function setMsg(id, text, kind) {
   m.className = "msg" + (kind ? " " + kind : "");
 }
 
+// Themen im Kontaktformular: „Event-Anmeldung“ nur, solange das Event läuft
+function renderTopics() {
+  renderChips("topics", "topic", TOPICS.filter((v) => v !== "event" || evActive()), "t_", true);
+  syncEventHint();
+}
+function syncEventHint() { $("kEventHint").hidden = !$("topics").querySelector('input[value="event"]:checked'); }
+$("topics").addEventListener("change", syncEventHint);
 function renderChips(boxId, name, values, prefix, multi) {
   const box = $(boxId);
   const chosen = [...box.querySelectorAll("input:checked")].map((i) => i.value);
@@ -4090,7 +4111,7 @@ $("contact").addEventListener("submit", async (e) => {
       name: $("kName").value.trim() || null,
       topics: [...$("topics").querySelectorAll("input:checked")].map((i) => i.value)
     });
-    if (status === 201) { $("contact").reset(); setMsg("kMsg", t("kThanks"), "ok"); }
+    if (status === 201) { $("contact").reset(); syncEventHint(); setMsg("kMsg", t("kThanks"), "ok"); }
     else setMsg("kMsg", errText(status, data.error), "err");
   } catch (err) {
     setMsg("kMsg", t("error"), "err");
@@ -4121,7 +4142,7 @@ function applyLang() {
   renderNewChips();
   renderAddChips();
   renderEvent();
-  renderChips("topics", "topic", TOPICS, "t_", true);
+  renderTopics();
   renderTips();
   renderHelp();
   document.querySelectorAll("[data-info]").forEach((el) => {

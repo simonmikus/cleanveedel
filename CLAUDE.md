@@ -337,6 +337,15 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   automatisch gesendet (`markPending`, `tsHook.mark`); Fenster schließen oder andere Stelle öffnen sendet nichts.
   `color-scheme: only light` auf allen fünf Seiten (manche Browser färben trotzdem um). Gewählter Reiter Anmelden/Registrieren
   mit Haken und fett.
+* Profil, Event-Anmeldung, Über uns (Übergabe Version 7, Teil A, Branch `event-anmeldung`): Kontaktformular hat das Thema
+  `event` (Knopf „Event“, erster Knopf, nur solange `evActive()`), „Kurze Nachricht …“ in der Event-Box wählt es vor, Hinweis
+  „Wie viele Personen kommen, davon Kinder? Namen und Alter brauchen wir nicht.“; Mail an uns mit Betreff „Event-Anmeldung über
+  cleanveedel.de“. Thema „Verbesserung“ heißt auf der Seite „Ideen“ (Wert bleibt `verbesserung`). Drei Listen müssen gleich sein:
+  `messages_topics_check` (Migration `_27`), `TOPICS` in `submit-report`, `TOPICS` in `index.html`; Ausrollen Migration → Edge
+  Function → Seite. Anmeldungen gehen nicht an Dritte (Simon, 24.12.2026), Datenschutz Abschnitt 6 ergänzt.
+  Profil: E-Mail-Adresse unter „Profil ändern“ (nur aus der Sitzung), „Clean Veedel weitersagen“ vor „Organisationen“,
+  Kamera-Symbol am Avatar entfernt bis es ein echtes Profilbild gibt (nach dem Pilot). Über uns: about3 „jeder Helfer steckt
+  andere an“, hinter about2 ein „i“ mit der Studie Sagebiel u. a. 2020 (Berlin 2018, Table 1: 1,019 / 1,651 Kippen je 2 h).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
   erneuert und erst nach gespeichertem Passwort übernommen (Schutz vor untergeschobenen Links).
@@ -431,6 +440,8 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   anon/authenticated, auch Funktionen, die in RLS-Regeln oder security-invoker-Funktionen aufgerufen werden.
   `create or replace function` behält die Rechte, `drop` + `create` setzt sie zurück: dann neu freigeben.
   Gilt nur für Objekte von `postgres`; legt Supabase selbst (`supabase_admin`) etwas in public an, ist es offen.
+  `20261224_27_event_anmeldung` (Thema `event` im Kontaktformular) ist ausgeführt (24.12.2026), Edge Function `submit-report`
+  Version 10 deployt (24.12.2026, Verify JWT aus).
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
