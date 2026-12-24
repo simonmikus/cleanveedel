@@ -355,9 +355,10 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   (Status hidden oder archiviert nach Moderation „hide“); archivierte Stellen ohne gültige Abhakung fehlen in „Meine Orte“.
   „Mit Foto“ = Meldefoto gehört im Storage dem meldenden Konto; „angezweifelt“ = nur Fake-Hinweise. Route, Team-Link,
   „Gefahr melden“ und Abmelden in anderem Tab beenden die Ansicht. „Von mir angezweifelt“ (B3) bewusst nicht gebaut.
+  Ein selbst angelegtes Depot zählt als „gesammelt“, aber nicht als „von anderen weggeräumt“ (Simon, 24.12.2026).
   Datenschutz Abschnitt 5 ergänzt (lit. b). Unabhängig geprüft 24.12.2026. Bekannte Grenzen (belassen): Nach 12 Monaten
   ist das Moderationsprotokoll weg, eine ausgeblendete archivierte Stelle mit Abhakung erscheint dann wieder; nach 12 Monaten
-  archivierte Depots zeigen sauber; eigene Depots zählen bei „als Depot gesammelt“ mit; Abfrage liest alle Meldungen
+  archivierte Depots zeigen sauber; Abfrage liest alle Meldungen
   (später `union` und Index auf `cleanups(user_id)`).
 * Passwort vergessen (Entscheidung Simon, 06.12.2026): Link per Mail über Supabase Auth, zugestellt über Resend
   (Custom SMTP im Dashboard, eigener Resend-Schlüssel, nicht der der Edge Function). Die Sitzung aus dem Link wird sofort
@@ -456,7 +457,7 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   `20261224_27_event_anmeldung` (Thema `event` im Kontaktformular) ist ausgeführt (24.12.2026), Edge Function `submit-report`
   Version 10 deployt (24.12.2026, Verify JWT aus).
   `20261224_28_meine_meldungen` (nur lesend: `my_report_stats`, `my_places`, `cv_report_hidden`) als Probelauf gegen die Live-DB
-  bestanden (24.12.2026), Test `meine_meldungen_test.sql`; noch nicht ausgeführt.
+  ist ausgeführt (24.12.2026), Test `meine_meldungen_test.sql` live bestanden.
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
