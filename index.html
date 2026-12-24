@@ -11,11 +11,13 @@
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="description" content="Mitmach-Karte für Köln: Müll melden, wegräumen und sehen, welches Veedel am meisten aufräumt.">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="only light">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
   /* Schriften: Montserrat und Inter liegen in assets/fonts (nie von Google laden). */
   :root {
+    color-scheme: only light;            /* Seite ist nur hell gestaltet: Browser sollen nicht selbst abdunkeln */
     --red: #C8102E; --red-dark: #8F0B21;
     --logo-light: #FF6B7F; --logo-dark: #8F0B21; --logo-shadow: #1A1A1A;
     --ink: #1A1A1A; --text: #3D3935; --muted: #5A5550; --soft: #6B6560;
@@ -94,6 +96,15 @@
   .pill.clean.on { outline: 2px solid var(--green); outline-offset: 2px; }
   .pill.depot { background: #FBEEDF; color: #7A3A06; } .pill.depot .dot { background: var(--depot); border-radius: 2px; }
   .pill.depot.on { outline: 2px solid var(--depot); outline-offset: 2px; }
+  /* Filter unter „offene Stellen“ (Usability-Test 2, Simon 21.12.2026): Alle · ! Liegt noch da · ? Bitte prüfen */
+  .pills .ofwrap { padding-top: 0; flex-wrap: nowrap; gap: 6px; }
+  .pills .ofwrap[hidden] { display: none !important; }
+  .ofwrap button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid var(--input); background: #fff;
+    font-size: 14px; font-weight: 500; color: var(--text); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .ofwrap button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .ofwrap .ofmk { width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; flex: none;
+    font: 800 12px/18px Inter, system-ui, sans-serif; font-style: normal; text-align: center; }
+  .ofwrap button[aria-pressed="true"] .ofmk { box-shadow: 0 0 0 1.5px #fff; }
   /* Kasten „Depots richtig anlegen“ über der Karte */
   .depotbox { position: absolute; z-index: 560; left: 12px; top: 12px; max-width: 420px; margin-right: 64px; padding: 14px 52px 14px 16px;
     border-radius: 12px; background: #fff; border-left: 5px solid var(--depot); box-shadow: 0 4px 14px rgba(0,0,0,.18); font-size: 14px; line-height: 1.45; }
@@ -322,7 +333,8 @@
   .pin { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
     border: 3px solid #fff; color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
   .pin.open { background: var(--red); } .pin.clean { background: var(--green); }
-  .pin.marked { background: var(--gray); } .pin.depot { background: var(--depot); border-radius: 6px; }
+  /* „?“ = ohne Konto als weggeräumt gesagt, noch nicht geprüft: rot wie offen, nur das Zeichen unterscheidet (Simon, 21.12.2026) */
+  .pin.marked { background: var(--red); } .pin.depot { background: var(--depot); border-radius: 6px; }
   /* Gefahr: rot-gelb gestreift, Zeichen in weißem Kreis (⚠-Ersatz „!“, Lebensgefahr: schwarzer Totenkopf) */
   .pin.danger { background: repeating-linear-gradient(45deg, var(--red) 0 4px, var(--danger) 4px 8px); }
   .pin .pg, .legend i.ldanger b { display: flex; align-items: center; justify-content: center; border-radius: 50%;
@@ -330,6 +342,9 @@
   .pin .pg { width: 14px; height: 14px; font-size: 11px; }
   .pin .pg .skl { width: 11px; height: 11px; vertical-align: 0; }
   .pin.sel { border-color: var(--ink); }
+  /* Lebensgefahr, ohne Konto als weggeräumt gesagt: Totenkopf bleibt, kleines „?“ unten links (die anderen Ecken sind belegt) */
+  .pin .pq { position: absolute; left: -8px; bottom: -8px; width: 16px; height: 16px; border-radius: 8px; background: #fff; color: #111;
+    border: 1px solid #111; font: 800 11px/14px Inter, system-ui, sans-serif; font-style: normal; text-align: center; }
   .draft { display: block; width: 26px; height: 26px; border-radius: 50%; border: 3px dashed var(--red); background: rgba(200,16,46,.2); }
 
   /* ---------- Seitenleiste / Fenster von unten ---------- */
@@ -658,6 +673,8 @@
   .rtlist.plain { list-style: none; padding-left: 0; }
   .rtlist .linkbtn { padding: 4px 0; text-align: left; }
   .rtlist .ok { color: var(--green); margin-left: 6px; } .rtlist .err { color: var(--red); margin-left: 6px; }
+  .legend i.lmk { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-style: normal; }
+  .legend i.lmk b { font: 800 10px/1 Inter, system-ui, sans-serif; }
   .legend i.lcam { background: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
   .legend i.ldanger { background: repeating-linear-gradient(45deg, var(--red) 0 3px, var(--danger) 3px 6px);
     display: inline-flex; align-items: center; justify-content: center; }
@@ -703,6 +720,10 @@
   .tabs { display: flex; gap: 6px; }
   .tabs button { flex: 1; height: 40px; border-radius: 20px; border: 2px solid var(--input); background: #fff; font-weight: 600; }
   .tabs button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  /* Gewählter Reiter nicht nur an der Farbe erkennbar (z. B. bei erzwungenem Dunkelmodus): Haken davor, darunter fett */
+  .tabs button { font-weight: 500; }
+  .tabs button.on { font-weight: 700; }
+  .tabs button.on::before { content: "✓\00a0"; }
   #aTitle { margin: 0; font-size: 24px; letter-spacing: .01em; display: flex; align-items: center; }
   #aTitle .mark { flex: none; margin-right: 10px; }   /* Wort-Bildmarke wie in der Kopfzeile (Simon, 18.12.2026) */
   #aTitle .w1 { font-weight: 300; color: var(--text); }
@@ -846,6 +867,8 @@
     .pills:has(.plus:not([hidden])) .pill.active .dot { display: none; }
     .pill .plus { padding: 1px 4px; font-size: 11px; }
     .pill svg, .long { display: none; } .short { display: inline; }
+    .pills .ofwrap { padding: 0 12px 4px; gap: 4px; }
+    .ofwrap button { flex: 1 1 auto; justify-content: center; padding: 0 7px; gap: 4px; font-size: 13px; }
     /* Kopfzeile bleibt auch hineingezoomt stehen (Wunsch Simon, 13.12.2026; vorher ab Zoom 15 weggeklappt) */
 
     .block, .about { padding-top: 72px; padding-bottom: 72px; }
@@ -952,6 +975,11 @@
       <button type="button" class="pill depot" id="pillDepot" aria-pressed="false"><span class="dot"></span><span><strong id="nDepot">–</strong> <span class="long" data-i18n="pDepot"></span><span class="short" data-i18n="pDepotS"></span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="pill active" id="pillActive"><span class="dot"></span><span><strong id="nActive">–</strong> <span class="long" data-i18n="pActive"></span><span class="short" data-i18n="pActiveS"></span></span><span class="plus" id="nNew" hidden></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
+    <div class="wrap ofwrap" id="oFilter" role="group" data-i18n-aria="ofAria" hidden>
+      <button type="button" data-of="all" aria-pressed="true"><span data-i18n="ofAll"></span> <b id="ofNAll">0</b></button>
+      <button type="button" data-of="open" aria-pressed="false"><i class="ofmk" aria-hidden="true">!</i><span data-i18n="ofOpen"></span> <b id="ofNOpen">0</b></button>
+      <button type="button" data-of="marked" aria-pressed="false"><i class="ofmk" aria-hidden="true">?</i><span data-i18n="ofMarked"></span> <b id="ofNMarked">0</b></button>
+    </div>
   </div>
 </header>
 
@@ -962,10 +990,10 @@
     <div class="toolbar">
       <button type="button" class="chipbtn on" aria-pressed="true" data-i18n="fTrash"></button>
       <div class="legend" id="mapLegend">
-        <span data-lg="open"><i style="background:var(--red)"></i><span data-i18n="lOpen"></span></span>
+        <span data-lg="open"><i class="lmk" style="background:var(--red)" aria-hidden="true"><b>!</b></i><span data-i18n="lOpen"></span></span>
         <span data-lg="danger"><i class="ldanger" aria-hidden="true"><b>!</b></i><span data-i18n="lDanger"></span></span>
         <span data-lg="deadly"><i class="ldanger" aria-hidden="true"><b><svg class="skl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2C7.1 2.2 3.6 5.6 3.6 10c0 2.5 1.1 4.5 2.9 5.7v3.1c0 .7.5 1.2 1.2 1.2h1.6v-2.2h1.8V20h1.8v-2.2h1.8V20h1.6c.7 0 1.2-.5 1.2-1.2v-3.1c1.8-1.2 2.9-3.2 2.9-5.7 0-4.4-3.5-7.8-8.4-7.8ZM6.4 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM13.2 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM12 13.3l1.3 2.3h-2.6Z"/></svg></b></i><span data-i18n="lDeadly"></span></span>
-        <span data-lg="marked"><i style="background:var(--gray)"></i><span data-i18n="lMarked"></span></span>
+        <span data-lg="marked"><i class="lmk" style="background:var(--red)" aria-hidden="true"><b>?</b></i><span data-i18n="lMarked"></span></span>
         <span data-lg="depot"><i style="background:var(--depot);border-radius:3px"></i><span data-i18n="lDepot"></span></span>
         <span data-lg="clean"><i style="background:var(--green)"></i><span data-i18n="lClean"></span></span>
         <span data-lg="photo"><i class="lcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span data-i18n="lPhoto"></span></span>
@@ -1467,6 +1495,7 @@ const T = {
     menuOpen: "Menü öffnen", menuClose: "Menü schließen",
     pClean: "Stellen diese Woche sauber", pCleanS: "sauber",
     pOpen: "offene Stellen", pOpenS: "offen",
+    ofAria: "Offene Stellen filtern", ofAll: "Alle", ofOpen: "Liegt noch da", ofMarked: "Bitte prüfen",
     pActive: "Aktive", pActiveS: "aktiv",
     goalText: "{n} von {goal} Aktiven",
     activeExpl: "Aktiv ist, wer in den letzten 30 Tagen eine Stelle mit Foto abgehakt (auch im Team) oder zwei Stellen mit Foto gemeldet hat.",
@@ -1478,18 +1507,19 @@ const T = {
     welT: "Schön, dat do do bes!\u00a0👋",
     welP: "Hier räumen wir Köln zusammen auf, Stelle für Stelle. So machst du mit:\u00a0👇",
     wel1L: "Melden", wel1: "Stelle antippen", wel1i: "Zoom rein und tipp genau auf die Stelle. Geht ohne Konto.",
-    wel2L: "Wegräumen", wel2: "mit Foto abhaken", wel2i: "Räum den Müll weg und hak die Stelle mit Foto ab. Ohne Konto markierst du sie nur als weggeräumt.",
+    wel2L: "Wegräumen", wel2: "mit Foto abhaken", wel2i: "Räum den Müll weg und hak die Stelle mit Foto ab. Ohne Konto bekommt sie nur ein „?“, bis jemand sie prüft.",
     wel3L: "Punkten", wel3: "mit Konto sammeln", wel3i: "Mit Konto und Foto sammelst du Punkte für dich und dein Veedel. Für eigene Meldungen und ohne Foto gibt es keine Punkte.",
-    welLg: "Auf der Karte:", welLgOpen: "offen", welLgClean: "sauber", welSkip: "Überspringen", moreInfo: "Mehr dazu",
-    demoTag: "Vorschau", demoAcc: "mit Konto", demoSkip: "Überspringen", demoStart: "Kurze Vorschau ansehen",
+    welLg: "Auf der Karte:", welLgOpen: "offen", welLgClean: "sauber", welSkip: "Direkt zur Karte", moreInfo: "Mehr dazu",
+    demoTag: "Demo", demoAcc: "mit Konto", demoSkip: "Demo beenden", demoStart: "Demo ansehen",
+    demoEnd: "Demo beendet. Ab jetzt ist alles echt.",
     demoNext: "Weiter", demoDone: "Fertig",
-    demo1T: "1. Melden", demo1P: "Du siehst Müll? Zoom rein und tipp genau auf die Stelle.",
+    demo1T: "1. Melden", demo1P: "Du siehst Müll? Zoom rein und tipp auf die Stelle. Geht ohne Konto.",
     demo2T: "Was liegt dort?", demo2P: "Im Fenster „Müll melden“ wählst du eine oder mehrere Arten. Text ist freiwillig.",
-    demo3T: "Foto dazu", demo3P: "Mit Konto kannst du hier ein Foto anhängen. Dann zählt die Stelle als „mit Foto“.",
-    demo4T: "Gemeldet", demo4P: "Nach dem Abschicken zeigt der rote Punkt allen: Hier liegt noch Müll.",
+    demo3T: "Foto dazu (freiwillig)", demo3P: "Nur für das Foto brauchst du ein Konto. Melden geht auch ohne.",
+    demo4T: "Gemeldet", demo4P: "Fertig gemeldet. Der rote Punkt zeigt allen: Hier liegt Müll. Wegräumen kannst du, musst du aber nicht.",
     demo5T: "2. Wegräumen", demo5P: "Müll weg? Dann hak die Stelle ab. Hier machst du das Nachher-Foto.",
     demo6T: "Sauber!", demo6P: "Die Stelle wird grün. Deine Punkte siehst du in deinem Profil.",
-    welGo: "Los geht's", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", aerialBtn: "Luftbild", infoT: "Kurz erklärt",
+    welGo: "Demo starten", welHow: "So geht's", infoBtn: "Info und Kurzanleitung", aerialBtn: "Luftbild", infoT: "Kurz erklärt",
     a2hsT: "Als App auf den Startbildschirm", a2hsP: "Dann ist Clean Veedel mit einem Tipp da, ohne die Adresse zu tippen.",
     a2hsAndroid: "(Chrome): Menü ⋮ antippen, dann „Zum Startbildschirm hinzufügen“ und „Installieren“.",
     a2hsIos: "(Safari): Teilen-Symbol (Quadrat mit Pfeil, ggf. hinter „•••“) antippen, nach unten wischen, „Zum Home-Bildschirm“, dann „Hinzufügen“.",
@@ -1512,7 +1542,7 @@ const T = {
     slogan: "Zusammen für saubere Veedel.",
     heroText: "Jeder Punkt auf der Karte ist eine Aufgabe. Melde Müll, räum ihn weg und hak die Stelle ab, wenn sie wieder sauber ist.",
     fTrash: "Müll",
-    lOpen: "offen", lDanger: "Gefahr", lDeadly: "Lebensgefahr", lMarked: "ohne Konto markiert", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", lgMarkedS: "markiert", lgPhotoS: "mit Foto", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
+    lOpen: "offen", lDanger: "Gefahr", lDeadly: "Lebensgefahr", lMarked: "Weggeräumt? Bitte prüfen", lDepot: "Depot", lClean: "sauber (bleibt eine Woche)", lPhoto: "mit Foto gemeldet", lgMarkedS: "bitte prüfen", lgPhotoS: "mit Foto", rtTakenPin: "Für eine Route reserviert bis {time} Uhr. Bis dahin kann nur diese Person hier abhaken.",
     locate: "Mein Standort",
     introMobile: "Tippe auf einen Punkt, um die Meldung zu sehen. Oder zoom rein und tippe auf die Stelle, um Müll zu melden.",
     introTitle: "Tippe auf einen Punkt",
@@ -1568,19 +1598,20 @@ const T = {
     geoDenied: "Standort nicht erlaubt. Du kannst ihn in den Einstellungen deines Browsers freigeben.",
     error: "Das hat nicht geklappt. Bitte versuch es später nochmal.",
     loadErr: "Meldungen konnten nicht geladen werden.",
-    st_open: "Offen", st_marked: "Ohne Konto markiert", st_depot: "Depot · wartet auf Abholung", st_cleaned: "Sauber",
+    st_open: "Offen", st_marked: "Weggeräumt? Bitte prüfen", st_depot: "Depot · wartet auf Abholung", st_cleaned: "Sauber",
     reported: "Gemeldet am",
-    marks: "Hier wurde schon {n}× als weggeräumt markiert. Liegt hier immer wieder Müll?",
+    marks: "Hier hieß es schon {n}×: weggeräumt. Liegt hier immer wieder Müll?",
     gone: "Schon weggeräumt?", dispQ: "Wo ist der Müll jetzt?",
-    markedText: "Jemand hat hier ohne Konto weggeräumt. Bist du in der Nähe? Kontrolliere die Stelle mit Fotos.",
+    markedText: "Jemand ohne Konto sagt: weggeräumt. Bist du in der Nähe? Prüf die Stelle mit Fotos.",
     d_tuete: "Tüte", d_muellsack: "Müllsack", d_muelleimer: "Öffentlicher Mülleimer", d_depot: "Depot zum Abholen",
     pointsFor: "Punkte für", here: "hier", yours: "dein Veedel",
     before: "Vorher-Foto", after: "Nachher-Foto", choose: "Foto wählen",
     confirmAcc: "Mit Konto abhaken · Punkte", checkAcc: "Vor Ort kontrollieren · Punkte",
     loginFirst: "Melde dich an, um abzuhaken und Punkte zu sammeln.",
-    markGuest: "Als weggeräumt markieren", markNow: "Jetzt markieren",
-    markNote: "Ohne Konto wird die Stelle grau. Jemand mit Konto kontrolliert sie vor Ort und bekommt die Punkte. Ohne Kontrolle ist sie nach 72 Stunden wieder offen.",
-    marked: "Als weggeräumt markiert. Danke!",
+    markGuest: "Ist weggeräumt", markWait: "Kurze Prüfung, dann wird gesendet.",
+    markTsErr: "Die Prüfung hat nicht geklappt. Tipp noch einmal auf „Ist weggeräumt“.",
+    markNote: "Ohne Konto bekommt die Stelle ein „?“. Jemand mit Konto prüft sie und bekommt die Punkte. Ohne Prüfung ist sie nach 72 Stunden wieder „!“.",
+    marked: "Danke! Die Stelle bleibt rot mit „?“, bis jemand sie geprüft hat.",
     needDisp: "Bitte wähle, wohin der Müll kam.", needPhotos: "Bitte wähle ein Vorher- und ein Nachher-Foto.",
     uploading: "Fotos werden hochgeladen …",
     doneClean: "Abgehakt. Die Stelle ist jetzt grün.", doneDepot: "Danke! Das Depot ist jetzt auf der Karte.",
@@ -1607,12 +1638,12 @@ const T = {
     honorP: "Keine Rangliste für Personen. Ein- bis zweimal im Jahr stellen wir die drei engagiertesten Aktiven vor und sagen mit einer Kleinigkeit Danke. Nur wer im Profil zustimmt, wird genannt.",
     faqTitle: "Fragen und Antworten",
     q1: "Brauche ich ein Konto?",
-    a1: "Zum Melden nicht. Zum Abhaken mit Foto und für Punkte schon.", a1i: "Räumst du ohne Konto weg, wird die Stelle grau markiert, bis jemand mit Konto sie kontrolliert. Mit Konto kannst du auch Fotos anhängen.",
+    a1: "Zum Melden nicht. Zum Abhaken mit Foto und für Punkte schon.", a1i: "Räumst du ohne Konto weg, bekommt die Stelle ein rotes „?“, bis jemand mit Konto sie prüft. Mit Konto kannst du auch Fotos anhängen.",
     q2: "Warum stehen manchmal Müllsäcke an der Straße?",
     a2: "Das sind Depots: gesammelte Säcke, die auf Abholung warten.",
     a2more: "Volle Säcke lassen sich viel leichter abholen als Müll, der verstreut in Büschen und am Straßenrand liegt. Ein Depot bleibt auf der Karte, bis es abgeholt ist; jedes Konto kann es als abgeholt markieren. Wir haben die AWB angefragt, damit Depots gezielt abgeholt werden.",
     q3: "Was passiert, wenn ich ohne Konto auf „weggeräumt“ tippe?",
-    a3: "Die Stelle wird grau. Jemand mit Konto kontrolliert sie vor Ort.", a3i: "Die Punkte bekommt, wer kontrolliert. Ohne Kontrolle ist die Stelle nach 72 Stunden wieder offen.",
+    a3: "Die Stelle bekommt ein rotes „?“. Jemand mit Konto prüft sie vor Ort.", a3i: "Die Punkte bekommt, wer prüft. Ohne Prüfung ist die Stelle nach 72 Stunden wieder „!“.",
     q4: "Wofür gibt es Punkte?",
     a4: "Für jede Stelle, die du mit Foto abhakst.",
     a4i: ["Mit Meldefoto reicht dein Nachher-Foto.",
@@ -1658,7 +1689,7 @@ const T = {
     aWrong: "E-Mail oder Passwort stimmt nicht.", aExists: "Zu dieser E-Mail gibt es schon ein Konto.",
     aWeak: "Das Passwort ist zu kurz (mind. 8 Zeichen).", aName2: "Bitte gib einen Namen mit 2 bis 30 Zeichen ein.",
     aHello: "Willkommen, du bist angemeldet.",
-    aConfirm: "Fast geschafft! Bestätige deine Adresse über den Link in unserer Mail (auch im Spam). Schon ein Konto? Dann melde dich an.",
+    aConfirm: "Fast geschafft! Klick auf den Link in unserer Mail, auch im Spam schauen. Keine Mail? Dann gibt es dein Konto vielleicht schon: Melde dich an oder setz dein Passwort neu.",
     aNotConf: "Bitte bestätige zuerst deine E-Mail. Keine Mail da? Registriere dich einfach noch einmal.",
     aConfInfo: "E-Mail bestätigt! Leg jetzt dein Passwort für {mail} fest. Es darf das von der Registrierung sein.",
     aReauth: "Melde dich zur Sicherheit neu an. Danach geht es zurück zu „Konto löschen“.",
@@ -1707,6 +1738,7 @@ const T = {
     menuOpen: "Open menu", menuClose: "Close menu",
     pClean: "spots cleaned this week", pCleanS: "clean",
     pOpen: "open spots", pOpenS: "open",
+    ofAria: "Filter open spots", ofAll: "All", ofOpen: "Still there", ofMarked: "Please check",
     pActive: "active members", pActiveS: "active",
     goalText: "{n} of {goal} active members",
     activeExpl: "Active means: in the last 30 days you checked off one spot with a photo (also in a team) or reported two spots with a photo.",
@@ -1718,18 +1750,19 @@ const T = {
     welT: "Good to have you here!\u00a0👋",
     welP: "Here we clean up Cologne together, one spot at a time. Here's how to join in:\u00a0👇",
     wel1L: "Report", wel1: "tap the spot", wel1i: "Zoom in and tap exactly on the spot. No account needed.",
-    wel2L: "Clean up", wel2: "check off with a photo", wel2i: "Clean up the litter and check off the spot with a photo. Without an account you can only mark it as cleaned up.",
+    wel2L: "Clean up", wel2: "check off with a photo", wel2i: "Clean up the litter and check off the spot with a photo. Without an account it only gets a “?” until someone checks it.",
     wel3L: "Score", wel3: "collect with an account", wel3i: "With an account and a photo you score for you and your Veedel (Cologne for neighbourhood). Your own reports don't count.",
-    welLg: "On the map:", welLgOpen: "open", welLgClean: "clean", welSkip: "Skip", moreInfo: "More info",
-    demoTag: "Preview", demoAcc: "with an account", demoSkip: "Skip", demoStart: "Watch a short preview",
+    welLg: "On the map:", welLgOpen: "open", welLgClean: "clean", welSkip: "Go to the map", moreInfo: "More info",
+    demoTag: "Demo", demoAcc: "with an account", demoSkip: "End demo", demoStart: "Watch the demo",
+    demoEnd: "Demo finished. From here on it's real.",
     demoNext: "Next", demoDone: "Done",
-    demo1T: "1. Report", demo1P: "See litter? Zoom in and tap exactly on the spot.",
+    demo1T: "1. Report", demo1P: "See litter? Zoom in and tap the spot. No account needed.",
     demo2T: "What's there?", demo2P: "In the “Report litter” window you choose one or more types. Text is optional.",
-    demo3T: "Add a photo", demo3P: "With an account you can attach a photo here. The spot then counts as “with photo”.",
-    demo4T: "Reported", demo4P: "Once sent, the red dot shows everyone: there's still litter here.",
+    demo3T: "Add a photo (optional)", demo3P: "You only need an account for the photo. Reporting works without one.",
+    demo4T: "Reported", demo4P: "Reported. The red dot shows everyone there's litter here. You can clean it up, but you don't have to.",
     demo5T: "2. Clean up", demo5P: "Litter gone? Then check off the spot. This is where you take the after photo.",
     demo6T: "Clean!", demo6P: "The spot turns green. You can see your points in your profile.",
-    welGo: "Let's go", welHow: "How it works", infoBtn: "Info and quick guide", aerialBtn: "Aerial view", infoT: "In short",
+    welGo: "Start demo", welHow: "How it works", infoBtn: "Info and quick guide", aerialBtn: "Aerial view", infoT: "In short",
     a2hsT: "Add to your home screen", a2hsP: "Then Clean Veedel is one tap away, no need to type the address.",
     a2hsAndroid: "(Chrome): tap the menu ⋮, then “Add to Home screen” and “Install”.",
     a2hsIos: "(Safari): tap the Share icon (square with arrow, possibly behind “•••”), scroll down, “Add to Home Screen”, then “Add”.",
@@ -1752,7 +1785,7 @@ const T = {
     slogan: "Together for clean Veedels.",
     heroText: "Every dot on the map is a task. Report litter, clean it up and check off the spot once it is clean again.",
     fTrash: "Litter",
-    lOpen: "open", lDanger: "hazard", lDeadly: "danger to life", lMarked: "marked without account", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", lgMarkedS: "marked", lgPhotoS: "with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
+    lOpen: "open", lDanger: "hazard", lDeadly: "danger to life", lMarked: "Cleaned up? Please check", lDepot: "depot", lClean: "clean (stays one week)", lPhoto: "reported with photo", lgMarkedS: "please check", lgPhotoS: "with photo", rtTakenPin: "Reserved for a route until {time}. Until then only that person can check it off here.",
     locate: "My location",
     introMobile: "Tap a dot to see the report. Or zoom in and tap the spot to report litter.",
     introTitle: "Tap a dot",
@@ -1808,19 +1841,20 @@ const T = {
     geoDenied: "Location not allowed. You can allow it in your browser settings.",
     error: "That did not work. Please try again later.",
     loadErr: "Reports could not be loaded.",
-    st_open: "Open", st_marked: "Marked without account", st_depot: "Depot · waiting for pick-up", st_cleaned: "Clean",
+    st_open: "Open", st_marked: "Cleaned up? Please check", st_depot: "Depot · waiting for pick-up", st_cleaned: "Clean",
     reported: "Reported on",
-    marks: "This spot has been marked as cleaned {n} times. Does litter keep coming back here?",
+    marks: "People have said {n} times that this spot was cleaned up. Does litter keep coming back here?",
     gone: "Already cleaned up?", dispQ: "Where is the litter now?",
-    markedText: "Someone cleaned up here without an account. Are you nearby? Check the spot with photos.",
+    markedText: "Someone without an account says it's cleaned up. Are you nearby? Check the spot with photos.",
     d_tuete: "Bag", d_muellsack: "Bin bag", d_muelleimer: "Public bin", d_depot: "Depot for pick-up",
     pointsFor: "Points for", here: "here", yours: "your Veedel",
     before: "Before photo", after: "After photo", choose: "Choose photo",
     confirmAcc: "Check off with account · points", checkAcc: "Check on site · points",
     loginFirst: "Sign in to check off and collect points.",
-    markGuest: "Mark as cleaned up", markNow: "Mark now",
-    markNote: "Without an account the spot turns grey. Someone with an account checks it on site and gets the points. Unchecked, it is open again after 72 hours.",
-    marked: "Marked as cleaned up. Thanks!",
+    markGuest: "It's been cleaned up", markWait: "Quick check, then it's sent.",
+    markTsErr: "The check didn't work. Tap “It's been cleaned up” again.",
+    markNote: "Without an account the spot gets a “?”. Someone with an account checks it and gets the points. Unchecked, it goes back to “!” after 72 hours.",
+    marked: "Thanks! The spot stays red with a “?” until someone has checked it.",
     needDisp: "Please choose where the litter went.", needPhotos: "Please choose a before and an after photo.",
     uploading: "Uploading photos …",
     doneClean: "Checked off. The spot is now green.", doneDepot: "Thanks! The depot is now on the map.",
@@ -1847,12 +1881,12 @@ const T = {
     honorP: "There is no ranking of people. Once or twice a year we introduce the three most engaged members and give them a small thank you. Only people who agree to this in their profile are named.",
     faqTitle: "Questions and answers",
     q1: "Do I need an account?",
-    a1: "Not for reporting. For checking off with a photo and for points, yes.", a1i: "If you clean up without an account, the spot is marked grey until someone with an account checks it. With an account you can also add photos.",
+    a1: "Not for reporting. For checking off with a photo and for points, yes.", a1i: "If you clean up without an account, the spot gets a red “?” until someone with an account checks it. With an account you can also add photos.",
     q2: "Why are there sometimes rubbish bags by the road?",
     a2: "Those are depots: collected bags waiting to be picked up.",
     a2more: "Full bags are much easier to collect than litter scattered in bushes and along the roadside. A depot stays on the map until it has been picked up; any account can mark it as picked up. We have asked the AWB (Cologne's waste company) to pick up depots specifically.",
     q3: "What happens if I tap “cleaned up” without an account?",
-    a3: "The spot turns grey. Someone with an account checks it on site.", a3i: "Whoever checks it gets the points. Unchecked, the spot is open again after 72 hours.",
+    a3: "The spot gets a red “?”. Someone with an account checks it on site.", a3i: "Whoever checks it gets the points. Unchecked, the spot goes back to “!” after 72 hours.",
     q4: "What do I get points for?",
     a4: "For every spot you check off with a photo.",
     a4i: ["If the report has a photo, your after photo is enough.",
@@ -1898,7 +1932,7 @@ const T = {
     aWrong: "E-mail or password is wrong.", aExists: "There is already an account for this e-mail.",
     aWeak: "The password is too short (min. 8 characters).", aName2: "Please enter a name with 2 to 30 characters.",
     aHello: "Welcome, you are signed in.",
-    aConfirm: "Almost done! Confirm your address using the link in our e-mail (check spam too). Already have an account? Just sign in.",
+    aConfirm: "Almost done! Click the link in our e-mail, and check your spam folder too. No e-mail? Then you may already have an account: sign in or reset your password.",
     aNotConf: "Please confirm your e-mail first. No e-mail? Just register again.",
     aConfInfo: "E-mail confirmed! Now set your password for {mail}. It can be the one you registered with.",
     aReauth: "Please sign in again for security. You will then return to “Delete account”.",
@@ -2068,37 +2102,45 @@ addEventListener("resize", syncHead);
 const LOOK = {
   open:    { cls: "open",   mark: "!", color: "var(--red)" },
   danger:  { cls: "danger", mark: "!", color: "var(--red)" },
-  marked:  { cls: "marked", mark: "?", color: "var(--gray)" },
+  marked:  { cls: "marked", mark: "?", color: "var(--red)" },
   depot:   { cls: "depot",  mark: "D", color: "var(--depot)" },
   cleaned: { cls: "clean",  mark: "✓", color: "var(--green)" }
 };
-// Gefahr hat Vorrang vor „offen“ (rot-gelb gestreift); markiert, Depot und sauber bleiben wie sie sind
-const isDanger = (r) => !!r.danger && r.status === "open";
-const stKey = (r) => (isDanger(r) ? (r.deadly ? "st_deadly" : "st_danger") : "st_" + r.status);
+// Gefahr hat Vorrang vor „offen“ und „?“ (rot-gelb gestreift). Seit 21.12.2026 auch bei „?“: eine Gefahr soll ihre
+// Warnfarbe nicht verlieren, nur weil jemand ohne Konto „weggeräumt“ sagt (ungeprüft). Depot und sauber bleiben wie sie sind.
+const isDanger = (r) => !!r.danger && (r.status === "open" || r.status === "marked");
+const stKey = (r) => (r.status === "marked" ? "st_marked" : isDanger(r) ? (r.deadly ? "st_deadly" : "st_danger") : "st_" + r.status);
 // Zeichen im Pin: bei Gefahr „!“ bzw. Totenkopf (Text-Darstellung, kein buntes Emoji) in weißem Kreis
 const SKULL_SVG = '<svg class="skl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2C7.1 2.2 3.6 5.6 3.6 10c0 2.5 1.1 4.5 2.9 5.7v3.1c0 .7.5 1.2 1.2 1.2h1.6v-2.2h1.8V20h1.8v-2.2h1.8V20h1.6c.7 0 1.2-.5 1.2-1.2v-3.1c1.8-1.2 2.9-3.2 2.9-5.7 0-4.4-3.5-7.8-8.4-7.8ZM6.4 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM13.2 10.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0ZM12 13.3l1.3 2.3h-2.6Z"/></svg>';
 const pinMark = (r) => (isDanger(r)
-  ? (r.deadly ? '<b class="pg skull">' + SKULL_SVG + "</b>" : '<b class="pg">!</b>')
+  ? (r.deadly ? '<b class="pg skull">' + SKULL_SVG + "</b>" + (r.status === "marked" ? '<i class="pq">?</i>' : "")
+    : '<b class="pg">' + (r.status === "marked" ? "?" : "!") + "</b>")
   : look(r).mark);
 const look = (r) => (isDanger(r) ? LOOK.danger : LOOK[r.status] || LOOK.open);
 // Alle Kategorien einer Meldung als Text (ältere Daten: nur category)
 const catText = (r) => (r.categories && r.categories.length ? r.categories : [r.category]).map((c) => t("cat_" + c)).join(", ");
 const CAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-const isOpen = (r) => r.status === "open";
+// Filter „!“ / „?“: nur im Arbeitsspeicher. Eine geöffnete Stelle bleibt immer sichtbar.
+let oFilter = "all";               // "all" | "open" | "marked"
+const ofOk = (r) => oFilter === "all" || r.id === selId || r.status === oFilter;
 const canClean = (r) => r.status === "open" || r.status === "marked";
 const ORDER = { cleaned: 0, depot: 1, marked: 2, open: 3 };
 const order = (r) => (isDanger(r) ? 4 : ORDER[r.status] || 0);   // Gefahr liegt oben
 
 function draw() {
   // leaflet.heat 0.2.0 stürzt bei setLatLngs ab, solange die Ebene nicht auf der Karte liegt.
-  heat._latlngs = reports.filter(isOpen).map((r) => [r.lat, r.lng, 1]);
+  heat._latlngs = reports.filter(canClean).map((r) => [r.lat, r.lng, 1]);   // auch „?“: dort liegt vielleicht noch Müll
   if (map.hasLayer(heat)) safeHeat(() => heat.redraw());
+  let nO = 0, nM = 0;
+  for (const r of reports) { if (r.status === "open") nO++; else if (r.status === "marked") nM++; }
+  $("ofNAll").textContent = nO + nM; $("ofNOpen").textContent = nO; $("ofNMarked").textContent = nM;
   dots.clearLayers();
   for (const r of reports) {
     if (r.status !== "open" && r.status !== "marked") continue;
+    if (!ofOk(r)) continue;
     L.circleMarker([r.lat, r.lng], {
       radius: 6, weight: isDanger(r) ? 3 : 2, color: isDanger(r) ? "#C8102E" : "#fff", fillOpacity: 1,
-      fillColor: isDanger(r) ? (r.deadly ? "#111" : "#FACC15") : r.status === "open" ? "#C8102E" : "#6B7280"
+      fillColor: isDanger(r) ? (r.deadly ? "#111" : "#FACC15") : "#C8102E"
     }).on("click", () => onPinClick(r)).addTo(dots);
   }
   cleanDots.clearLayers();
@@ -2119,6 +2161,7 @@ function draw() {
   pins.clearLayers();
   for (const r of [...reports].sort((a, b) => order(a) - order(b))) {
     if (r.status === "depot" && !showDepot && r.id !== selId) continue;   // Depots nur mit Knopf (oder gerade geöffnet)
+    if (canClean(r) && !ofOk(r)) continue;
     const l = look(r);
     const cnt = r.mark_count >= 2 ? '<i class="cnt">×' + r.mark_count + "</i>" : "";
     const cam = r.photo_path && canClean(r) ? '<i class="pcam">' + CAM_SVG + "</i>" : "";
@@ -2174,7 +2217,33 @@ function setPill(id, on) {
   onZoom();
   toMap();
 }
-$("pillOpen").addEventListener("click", () => { showDots = !showDots; setPill("pillOpen", showDots); });
+$("pillOpen").addEventListener("click", () => {
+  showDots = !showDots;
+  if (showDots) {                    // Filter nie zugleich mit Event- oder Depot-Kasten (gleiche Stelle im Blick)
+    $("depotBox").hidden = true;
+    if (!$("evBox").hidden) { $("evBox").hidden = true; $("evBtn").setAttribute("aria-expanded", "false"); }
+  }
+  setPill("pillOpen", showDots);
+  syncFilter();
+});
+// Auswahl nur, solange „offene Stellen“ an ist und weder Route, Team-Route, Demo noch ein Kasten (Willkommen,
+// Event, Depot) offen ist. Sonst ausgeblendet und zurück auf „Alle“, damit die Karte vollständig ist.
+function filterAllowed() {
+  return showDots && !demoOn && !$("routeBtn").classList.contains("has") && !routeMode &&
+    $("welBox").hidden && $("evBox").hidden && $("depotBox").hidden;
+}
+function setFilter(v) {
+  if (oFilter !== v) { oFilter = v; draw(); }
+  $("oFilter").querySelectorAll("[data-of]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.of === oFilter)));
+}
+function syncFilter() {
+  const on = filterAllowed();
+  if (!on) setFilter("all");
+  if ($("oFilter").hidden !== !on) { $("oFilter").hidden = !on; syncHead(); }
+}
+$("oFilter").querySelectorAll("[data-of]").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.of)));
+new MutationObserver(() => syncFilter()).observe($("routeBtn"), { attributes: true, attributeFilter: ["class"] });
+for (const id of ["welBox", "evBox", "depotBox"]) new MutationObserver(() => syncFilter()).observe($(id), { attributes: true, attributeFilter: ["hidden"] });
 $("pillClean").addEventListener("click", () => { showClean = !showClean; setPill("pillClean", showClean); });
 // „Aufräumer aktiv“: springt immer zur Rangliste (früher: toMap, das bei sichtbarer Karte nichts tat)
 function toRanking() { openPage("rangliste"); }
@@ -2247,6 +2316,7 @@ const DEMO_STEPS = [
 function startDemo() {
   if (demoOn) return;
   demoOn = true; demoStep = 0; demoReturn = document.activeElement;
+  syncFilter();
   closePanel();
   $("depotBox").hidden = true;
   $("evBox").hidden = true;
@@ -2325,8 +2395,11 @@ function endDemo(focusBack = true) {
   renderAuth();                        // Melde-Fenster wieder wie für dieses Konto bzw. ohne Konto
   $("demoCard").hidden = true;
   document.body.classList.remove("demo-on", "demo-panel");
-  maybeShowEvent();                    // Vorschau aus der Willkommens-Box: danach die Event-Box
-  if (!focusBack || !$("evBox").hidden) return;
+  syncFilter();
+  // Usability-Test 2 (19.12.2026): klar sagen, dass die Demo vorbei ist. Die Event-Box kommt erst, wenn die
+  // Einblendung weg ist (beide liegen oben auf der Karte und dürfen sich nicht überdecken).
+  setTimeout(maybeShowEvent, toast(t("demoEnd")) + 150);
+  if (!focusBack) return;
   const back = demoReturn && document.contains(demoReturn) && demoReturn !== document.body && !demoReturn.closest("[hidden]") ? demoReturn : $("infoBtn");
   back.focus({ preventScroll: true });
 }
@@ -2718,7 +2791,9 @@ function toast(text) {
   el.textContent = text;
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, Math.min(6000, 2400 + text.length * 45));
+  const ms = Math.min(6000, 2400 + text.length * 45);
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+  return ms;                           // Dauer, damit danach etwas anderes erscheinen kann
 }
 // Nach Melden, Abhaken und „Hier ist nicht sauber“ (Usability-Test 14.12.2026): Fenster zu, Stelle mittig,
 // kurze Einblendung. Das Fenster der Stelle öffnet erst wieder, wenn jemand sie bewusst antippt.
@@ -2884,6 +2959,8 @@ function setAuthMode(mode, keepMsg) {   // keepMsg: nur Sprache gewechselt, Hinw
   authMode = mode;
   $("aTabLogin").classList.toggle("on", mode === "login");
   $("aTabReg").classList.toggle("on", mode === "register");
+  $("aTabLogin").setAttribute("aria-pressed", String(mode === "login"));
+  $("aTabReg").setAttribute("aria-pressed", String(mode === "register"));
   $("aTabs").hidden = mode === "forgot" || mode === "newpass";
   $("aNameRow").hidden = mode !== "register";
   $("aMailRow").hidden = mode === "newpass";
@@ -3032,6 +3109,7 @@ function inKoeln(p) {
 
 let teamOnClose = null;    // route.js: Team-Fenster zu; geladene Team-Route bleibt (Token nur im Arbeitsspeicher)
 function showPanel(id) {
+  if (id !== "p-pin") cancelMark();     // anderes Fenster (Melden, Route, Team): „Ist weggeräumt“ nicht mehr senden
   if (id !== "p-team" && !$("p-team").hidden && teamOnClose) teamOnClose(false);
   for (const p of ["p-intro", "p-new", "p-pin", "p-route", "p-team"]) $(p).hidden = p !== id;
   document.body.classList.toggle("sheet-open", id !== "p-intro");
@@ -3047,6 +3125,7 @@ let routeOnClose = null;   // route.js: Planung beenden, wenn ihr Fenster geschl
 let routeKeepOpen = null;  // route.js: am Handy wird die Planung beim Schließen zur Leiste (true = nicht schließen)
 function closePanel() {
   if (!$("p-route").hidden && routeKeepOpen && routeKeepOpen()) return;
+  cancelMark();                        // Fenster zu: „Ist weggeräumt“ wird nicht mehr gesendet
   clearDraft();
   if (selId !== null) { selId = null; draw(); }
   if (!$("p-route").hidden && routeOnClose) routeOnClose();
@@ -3328,6 +3407,7 @@ $("moreBtn").addEventListener("click", () => setMore($("moreBox").hidden));
 $("notCleanBtn").addEventListener("click", () => setDispute($("disputeBox").hidden));
 
 function openPin(r) {
+  if (markPending !== null && markPending !== r.id) cancelMark();   // andere Stelle: nichts senden
   clearDraft();
   $("p-pin").classList.remove("govonly");
   if (selId !== r.id) {
@@ -3379,11 +3459,12 @@ function openPin(r) {
   $("confirmBtn").textContent = t(r.status === "marked" ? "checkAcc" : "confirmAcc");
   $("loginNote").hidden = on;
   $("guestBox").hidden = on || r.status !== "open";
-  $("markBtn").textContent = t(ts.mark !== undefined ? "markNow" : "markGuest");
+  if (on) cancelMark();                // inzwischen angemeldet: nicht mehr „ohne Konto“ senden
+  if (markPending === null && !markSending) { $("markBtn").disabled = false; $("markBtn").textContent = t("markGuest"); }
   $("pinDepot").hidden = r.status !== "depot";
   $("pickupBtn").disabled = !on;
   $("pinClean").hidden = r.status !== "cleaned";
-  setMsg("pinMsg", "");
+  setMsg("pinMsg", markPending === r.id ? t("markWait") : "");   // Hinweis bleibt beim Neuzeichnen derselben Stelle
   renderDisposals();
   renderVeedel(r);
   renderPinPhotos(r);
@@ -3617,15 +3698,16 @@ function renderChips(boxId, name, values, prefix, multi) {
 
 // Turnstile: ein Widget pro Formular. tsToken[name] wird bei Erfolg gesetzt.
 const tsToken = {};
+const tsHook = {};   // optional je Widget: { ok(), fail() } nach bestandener bzw. gescheiterter Prüfung
 function renderTurnstile(name, sel) {
   if (!window.turnstile) { setTimeout(() => renderTurnstile(name, sel), 300); return; }
   if (ts[name] !== undefined) { turnstile.reset(ts[name]); tsToken[name] = null; return; }
   ts[name] = turnstile.render(sel, {
     sitekey: CFG.turnstileSiteKey,
     language: lang,
-    callback: (tok) => { tsToken[name] = tok; },
+    callback: (tok) => { tsToken[name] = tok; if (tsHook[name]) tsHook[name].ok(); },
     "expired-callback": () => { tsToken[name] = null; },
-    "error-callback": () => { tsToken[name] = null; }
+    "error-callback": () => { tsToken[name] = null; if (tsHook[name]) tsHook[name].fail(); }
   });
 }
 function resetTurnstile(name) {
@@ -3706,34 +3788,62 @@ $("p-new").addEventListener("submit", async (e) => {
   }
 });
 
-// Ohne Konto markieren: erster Klick zeigt den Spamschutz, zweiter Klick markiert
-$("markBtn").addEventListener("click", async () => {
-  const r = reports.find((x) => x.id === selId);
-  if (!r) return;
-  if (ts.mark === undefined || !tsToken.mark) {
-    renderTurnstile("mark", "#ts2");
-    $("markBtn").textContent = t("markNow");
-    if (ts.mark !== undefined && !tsToken.mark) setMsg("pinMsg", t("noCaptcha"), "err");
-    return;
-  }
-  $("markBtn").disabled = true;
+// Ohne Konto „Ist weggeräumt“ (Usability-Test 2, 21.12.2026): ein Tipp zeigt den Spamschutz und „Kurze Prüfung, dann
+// wird gesendet“. Sobald die Prüfung bestanden ist, wird automatisch gesendet, genau einmal. Wird das Fenster vorher
+// geschlossen oder eine andere Stelle geöffnet, wird nichts gesendet. Die Prüfung auf dem Server bleibt, wie sie ist.
+let markPending = null;             // id der Stelle, für die nach bestandener Prüfung gesendet wird
+let markSending = false;
+function cancelMark() {
+  if (markPending === null) return;
+  markPending = null;
+  $("markBtn").disabled = false;
+  $("markBtn").textContent = t("markGuest");
+}
+// Fehler nur im Fenster dieser Stelle zeigen; ist inzwischen eine andere offen, als Einblendung
+function markErr(r, text) { if (selId === r.id && !$("p-pin").hidden) setMsg("pinMsg", text, "err"); else toast(text); }
+async function sendMark() {
+  const id = markPending;
+  const r = reports.find((x) => x.id === id);
+  // Nur senden, wenn genau diese Stelle noch offen im Fenster ist und ein frisches Token da ist
+  if (id === null || markSending) return;
+  if (!r || selId !== id || $("p-pin").hidden) { cancelMark(); return; }   // Stelle weg oder nicht mehr offen: nichts senden, Knopf frei
+  if (!tsToken.mark) return;
+  markPending = null;
+  markSending = true;
+  const token = tsToken.mark;
+  tsToken.mark = null;              // ein Token, eine Anfrage
   try {
-    const { status, data } = await callFunction({ type: "mark", report_id: r.id, token: tsToken.mark });
+    const { status, data } = await callFunction({ type: "mark", report_id: r.id, token });
     if (status === 200) {
       r.status = "marked"; r.mark_count = (r.mark_count || 0) + 1;
       draw();
-      afterAction(r, t("marked"));
+      if (selId === r.id) afterAction(r, t("marked")); else toast(t("marked"));
       loadStats();
     } else {
-      setMsg("pinMsg", data.error === "not_open" ? t("notOpen") : errText(status, data.error), "err");
+      markErr(r, data.error === "not_open" ? t("notOpen") : errText(status, data.error));
     }
   } catch (e) {
-    setMsg("pinMsg", t("error"), "err");
+    markErr(r, t("error"));
   } finally {
+    markSending = false;
     $("markBtn").disabled = false;
+    $("markBtn").textContent = t("markGuest");
     resetTurnstile("mark");
   }
+}
+$("markBtn").addEventListener("click", () => {
+  const r = reports.find((x) => x.id === selId);
+  if (!r || markPending !== null || markSending) return;
+  markPending = r.id;
+  $("markBtn").disabled = true;
+  setMsg("pinMsg", t("markWait"));
+  if (tsToken.mark) { sendMark(); return; }   // Prüfung schon bestanden (z. B. nach einem Fehler beim Senden)
+  renderTurnstile("mark", "#ts2");
 });
+tsHook.mark = {
+  ok: () => sendMark(),
+  fail: () => { if (markPending === null) return; cancelMark(); setMsg("pinMsg", t("markTsErr"), "err"); }
+};
 
 // Beseitigung eintragen. Ob es Punkte gibt, entscheidet nur die Datenbank.
 async function saveCleanup(r, body) {
