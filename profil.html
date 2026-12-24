@@ -77,6 +77,8 @@
   table.rep td { font-variant-numeric: tabular-nums; }
   table.rep tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
   details.more { margin-top: 10px; }
+  .btn-orte { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 10px; border-radius: 22px;
+    border: 2px solid var(--ink); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
   details.more summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 10px 0; min-height: 24px; }
   .tag { flex: none; font: 700 12px/1 Inter, system-ui, sans-serif; color: #fff; background: var(--red); border-radius: 10px; padding: 5px 8px; }
   #newsList .lbl small { display: block; font-size: 13px; color: var(--muted); }
@@ -189,6 +191,7 @@
     </table>
     <p class="empty" id="repEmpty" hidden>Noch keine Meldungen.</p>
     <details class="more" id="repMore"><summary>Was daraus wurde</summary><div id="repOut"></div></details>
+    <a class="btn-orte" id="repMap" href="./#orte">Meine Orte ansehen</a>
   </section>
   <section class="card" id="kinds" hidden>
     <h2>Was du weggeräumt hast</h2>

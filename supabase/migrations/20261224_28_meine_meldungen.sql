@@ -1,4 +1,4 @@
--- Clean Veedel – Migration 28: „Deine Meldungen“ (Zahlen) und „Meine Orte“ (Übergabe Version 7, Teil B)
+-- Clean Veedel – Migration 28 (24.12.2026): „Deine Meldungen“ (Zahlen) und „Meine Orte“ (Übergabe Version 7, Teil B)
 -- Nur lesende Funktionen. Keine neue Tabelle, Leseregeln (RLS) bleiben unverändert.
 --
 -- my_report_stats(): nur Zahlen zu den eigenen Meldungen (reports.reporter_id = eigenes Konto),
