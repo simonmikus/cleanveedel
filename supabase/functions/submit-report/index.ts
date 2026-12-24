@@ -134,6 +134,7 @@ Deno.serve(async (req) => {
     lang = body.lang === "en" ? "en" : "de";
     // Mehrere Themen möglich; "topic" (ein Thema) bleibt für ältere Seitenstände erlaubt
     const raw = Array.isArray(body.topics) ? body.topics : [body.topic];
+    if (raw.length > 10) return reply(422, { error: "invalid" });
     const topics = TOPICS.filter((t) => raw.includes(t));
     if (!email || !EMAIL.test(email) || !text) return reply(422, { error: "invalid" });
     message = { topics: topics.length ? topics : null, name: str(body.name, 80), email, body: text };
