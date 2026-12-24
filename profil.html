@@ -48,9 +48,6 @@
   .who { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; }
   .avatar { position: relative; width: 64px; height: 64px; border-radius: 32px; background: #fff; color: var(--red); flex: none;
     display: flex; align-items: center; justify-content: center; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 26px; }
-  .avatar .cam { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 13px; background: var(--ink);
-    color: #fff; display: flex; align-items: center; justify-content: center; border: 2px solid var(--red); }
-  .avatar .cam svg { width: 14px; height: 14px; }
   h1 { margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2; }
   .sub { margin: 2px 0 0; font-size: 14px; opacity: .9; }
   .stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
@@ -94,6 +91,9 @@
   .honor input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--green); flex: none; }
   .honor label { font-size: 14px; line-height: 1.45; }
   .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; margin-bottom: 10px; }
+  .mailrow { gap: 2px; }
+  .mailrow .hint { font-weight: 400; }
+  #eMail { font-weight: 400; font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }   /* lange Adressen umbrechen */
   .field input, .field select { height: 46px; border: 1px solid var(--input); border-radius: 10px; padding: 0 12px; background: #fff; font-weight: 400; }
   .btn { height: 44px; padding: 0 20px; border-radius: 22px; border: 0; font-weight: 700; cursor: pointer; white-space: nowrap;
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -135,8 +135,8 @@
 
   <section class="hero" id="in" hidden>
     <div class="who">
-      <span class="avatar" title="Profilbild kommt bald"><span id="initial"></span>
-        <span class="cam" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></span>
+      <!-- Kamera-Symbol erst mit echtem Profilbild (nach dem Pilot, Übergabe 7, A7/C) -->
+      <span class="avatar"><span id="initial"></span></span>
       <div>
         <h1 id="name"></h1>
         <p class="sub" id="home"></p>
@@ -174,17 +174,17 @@
     <div id="veedelList"></div>
   </section>
 
-  <section class="card" id="orgBox" hidden>
-    <h2>Organisationen <span class="soon">bald</span></h2>
-    <p class="hint" style="margin-bottom:10px">Verbinde dich mit Vereinen, Schulen oder Initiativen, mit denen du aufräumst. Ihre Webseiten stehen dann hier.</p>
-    <div class="org"><input type="url" placeholder="https://…" disabled aria-label="Webseite der Organisation"><button class="btn dark" type="button" disabled>Hinzufügen</button></div>
-  </section>
-
   <section class="card share" id="shareBox" hidden>
     <h2><svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>Clean Veedel weitersagen</h2>
     <p>Je mehr mitmachen, desto sauberer wird dein Veedel. Schick den Link an Freunde, Nachbarn oder deinen Verein.</p>
     <div class="sharerow"><code id="shareUrl">https://cleanveedel.de</code><button class="btn red" type="button" id="shareBtn">Teilen</button></div>
     <p class="msg" id="shareMsg" role="status"></p>
+  </section>
+
+  <section class="card" id="orgBox" hidden>
+    <h2>Organisationen <span class="soon">bald</span></h2>
+    <p class="hint" style="margin-bottom:10px">Verbinde dich mit Vereinen, Schulen oder Initiativen, mit denen du aufräumst. Ihre Webseiten stehen dann hier.</p>
+    <div class="org"><input type="url" placeholder="https://…" disabled aria-label="Webseite der Organisation"><button class="btn dark" type="button" disabled>Hinzufügen</button></div>
   </section>
 
   <section class="card honor" id="honorBox" hidden>
@@ -195,6 +195,7 @@
   <section class="card" id="edit" hidden>
     <h2>Profil ändern</h2>
     <form id="editForm" novalidate>
+      <div class="field mailrow">Deine E-Mail<span id="eMail"></span><span class="hint">Nur du siehst sie.</span></div>
       <label class="field">Name (wird angezeigt)<input id="eName" maxlength="30"></label>
       <label class="field">Dein Veedel<select id="eHome"><option value="">– bitte wählen –</option></select></label>
       <p class="hint">Hakst du in 30 Tagen eine Stelle mit Fotos ab oder meldest zwei mit Foto, zählst du in der Rangliste bei diesem Veedel als aktive Person mit, nur als Zahl, ohne Namen. Willst du das nicht, wähle kein Veedel. In der Gesamtzahl zählst du trotzdem.</p>
@@ -264,6 +265,7 @@ let me = null;
 
 function show(on) {
   $("out").hidden = on;
+  if (!on) $("eMail").textContent = "";   // abgemeldet oder Konto gelöscht: Adresse sofort weg
   for (const id of ["in", "badgeBox", "kinds", "veedel", "orgBox", "shareBox", "honorBox", "edit", "logout", "delBox"]) $(id).hidden = !on;
 }
 
@@ -292,6 +294,7 @@ function render() {
   $("teamRoutenL").textContent = "an " + (tr === 1 ? "Team-Route" : "Team-Routen") + " teilgenommen";
   $("honor").checked = !!me.honor;
   $("eName").value = me.display_name;
+  $("eMail").textContent = (CV.user && CV.user.email) || "";   // nur aus der Sitzung, keine Abfrage
   $("eHome").value = me.stadtteil || "";
 
   const kl = $("kindList"); kl.innerHTML = "";
