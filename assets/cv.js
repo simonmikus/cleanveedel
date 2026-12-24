@@ -78,6 +78,7 @@ const CV = (() => {
       const data = await res.json().catch(() => ({}));
       const err = new Error(data.msg || data.message || "recover");
       err.code = String(data.error_code || data.code || res.status);
+      err.status = res.status;
       throw err;
     }
   }

@@ -1490,7 +1490,7 @@
   </form>
 </dialog>
 
-<script src="assets/cv.js?v=20261218f"></script>
+<script src="assets/cv.js?v=20261224a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -1747,6 +1747,9 @@ const T = {
     aPassSaved: "Neues Passwort gespeichert. Du bist angemeldet.", aSamePass: "Das ist dein bisheriges Passwort. Bitte wähle ein anderes.",
     aLinkBad: "Der Link ist abgelaufen oder wurde schon benutzt. Melde dich an oder hol dir unter „Passwort vergessen?“ einen neuen.",
     aTooMany: "Zu viele Versuche. Bitte warte kurz und versuche es dann noch einmal.",
+    aWaitSec: "Bitte warte noch {n} Sekunden und versuch es dann noch einmal.",
+    aMailHour: "Gerade gehen sehr viele Mails raus. Bitte versuch es in einer Stunde noch einmal.",
+    aMailDay: "Für heute sind keine Mails mehr frei. Bitte versuch es ab {h} Uhr nachts noch einmal.",
     aMailBad: "Bitte gib eine gültige E-Mail-Adresse ein.",
     aOtherAcc: "Achtung: Gerade bist du als {mail} angemeldet. Nach dem Speichern bist du mit dem Konto aus dem Link angemeldet.",
     descL: "Beschreibung (freiwillig, bitte keine Namen)",
@@ -2000,6 +2003,9 @@ const T = {
     aPassSaved: "New password saved. You are signed in.", aSamePass: "That is your current password. Please choose a different one.",
     aLinkBad: "The link has expired or was already used. Sign in or get a new one under “Forgot password?”.",
     aTooMany: "Too many attempts. Please wait a moment and try again.",
+    aWaitSec: "Please wait {n} more seconds, then try again.",
+    aMailHour: "We are sending a lot of e-mails right now. Please try again in an hour.",
+    aMailDay: "We can't send any more e-mails today. Please try again after {h} am (Cologne time).",
     aMailBad: "Please enter a valid e-mail address.",
     aOtherAcc: "Note: you are currently signed in as {mail}. After saving, you will be signed in with the account from the link.",
     descL: "Description (optional, please no names)",
@@ -3080,6 +3086,23 @@ $("aBack").addEventListener("click", () => setAuthMode("login"));
 $("aClose").addEventListener("click", () => $("authDlg").close());
 // Fenster zu ohne gespeichertes Passwort: Sitzung aus dem Link verwerfen
 $("authDlg").addEventListener("close", () => { if (authMode === "newpass") CV.discardRecovery(); sessionStorage.removeItem(RET_KEY); });
+// Mail-Grenzen bei Registrieren und „Passwort vergessen“:
+// - Supabase, gleiche Adresse: „only request this after N seconds“ → Sekunden nennen
+// - Supabase, ganzes Projekt (Grenze pro Stunde): over_email_send_rate_limit → in einer Stunde
+// - Resend (100 Mails pro Tag, zurückgesetzt um 0 Uhr UTC): Supabase meldet nur „Error sending … email“ (500)
+//   → Uhrzeit des Zurücksetzens in Kölner Zeit (Winter 1 Uhr, Sommer 2 Uhr)
+function mailLimitText(err, c) {
+  const sec = /after (\d+) seconds?/i.exec(err.message || "");
+  if (sec) return t("aWaitSec").replace("{n}", sec[1]);
+  if (/over_email_send_rate_limit/i.test(c)) return t("aMailHour");
+  if (err.status >= 500 && /error sending .*e-?mail/i.test(err.message || "")) {
+    const now = new Date();
+    const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+    const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Berlin" }).format(reset));
+    return t("aMailDay").replace("{h}", h);
+  }
+  return null;
+}
 $("authForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("aMail").value.trim(), pass = $("aPass").value, name = $("aName").value.trim();
@@ -3126,7 +3149,8 @@ $("authForm").addEventListener("submit", async (e) => {
     const c = (err.code || "") + " " + err.message;
     // Registriert, aber noch nicht bestätigt (nur wenn „Confirm email“ in Supabase an ist)
     if (err.code === "confirm") { msg.textContent = t("aConfirm"); msg.className = "msg ok"; return; }
-    msg.textContent = /email_not_confirmed/i.test(c) ? t("aNotConf") : /rate_limit|429/i.test(c) ? t("aTooMany")
+    const ml = mailLimitText(err, c);
+    msg.textContent = /email_not_confirmed/i.test(c) ? t("aNotConf") : ml ? ml : /rate_limit|429/i.test(c) ? t("aTooMany")
       : /captcha/i.test(c) ? t("captcha")
       : authMode === "newpass" && /401|403|bad_jwt|session|expired/i.test(c) ? t("aLinkBad")
       : /same_password/i.test(c) ? t("aSamePass")
