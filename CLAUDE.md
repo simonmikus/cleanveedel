@@ -368,6 +368,9 @@ Betreiber im Pilot: Simon (später ein Verein). Kommunikation mit Simon auf Deut
   Anbieter Turnstile, derselbe Secret Key wie `TURNSTILE_SECRET`) ist an, live geprüft. Neues Passwort über den
   Mail-Link (`PUT /auth/v1/user`) und Sitzung erneuern brauchen kein Token. Wer Auth-Aufrufe ändert: ohne Token
   lehnt Supabase mit `captcha_failed` ab.
+  Mail-Grenzen (Branch `mail-grenze`, 24.12.2026): eigene Hinweise für Wartezeit, Stunden- und Tagesgrenze. Der
+  Wartezeit-Hinweis kommt nur bei schon registrierten Adressen (Verhalten von Supabase, verrät minimal, ob es ein Konto
+  gibt; Simon: so lassen).
 * Punkte rechnet nur die Datenbank, nie der Browser.
 * Pilotziel: 200 aktive Aufräumer drei Monate nach dem offiziellen Launch (Datum offen, nicht öffentlich nennen).
 Aktiv (geändert Simon, 18.12.2026, Migration `_20`) = in 30 Tagen mindestens eine Beseitigung mit Foto (auch Team-Route) oder
@@ -458,8 +461,10 @@ Wird ein Schlüssel versehentlich committet: sofort bei Supabase/Cloudflare neu 
   Version 10 deployt (24.12.2026, Verify JWT aus).
   `20261224_28_meine_meldungen` (nur lesend: `my_report_stats`, `my_places`, `cv_report_hidden`) als Probelauf gegen die Live-DB
   ist ausgeführt (24.12.2026), Test `meine_meldungen_test.sql` live bestanden.
-  `20261224_29_fotopfade` (Fotos ohne Ordner, Verschieben alter Fotos) als Probelauf gegen die Live-DB bestanden
-  (24.12.2026), Test `fotopfade_test.sql`; noch nicht ausgeführt. `20261231_30_fotopfade_abschluss` erst eine Woche später.
+  `20261224_29_fotopfade` (Fotos ohne Ordner, Verschieben alter Fotos, Bucket nur noch JPEG) ist ausgeführt (25.12.2026),
+  Test `fotopfade_test.sql` vorher im Probelauf bestanden. Edge Function `move-photos` Version 1 deployt (Verify JWT aus)
+  und aufgerufen: 33 verschoben, 0 fehlgeschlagen, Live-DB geprüft. `20261231_30_fotopfade_abschluss` erst eine Woche später.
+  Bekannt: 2 Einträge in `cleanup_disputes` gelöschter Konten verweisen auf Fotos, die es nicht mehr gibt (ohne Folgen).
 * Skripte `assets/cv.js`, `assets/route.js` und `assets/moderation.js` (Nummer in `loadStaff()`) werden mit `?v=<Datum><Buchstabe>` eingebunden (index.html, profil.html).
   Bei jeder Änderung an einem Skript die Nummer überall erhöhen: GitHub Pages lässt Browser 10 Minuten zwischenspeichern,
   neue Seite + altes Skript hat am 06.12.2026 die ganze Seite lahmgelegt (PR #10).
@@ -611,5 +616,6 @@ bis ausgeschlossen ist, dass es eine Fake-Kombination ist.
    `assets/route.js`. Sicherheitsregeln und Datenschutzerklärung unabhängig prüfen lassen. Erst Plan, dann bauen.
    Umsetzung (Plan `docs/plan-fotopfade.md`, Entscheidung Simon 24.12.2026, Branch `plan-fotopfade`): Fotos heißen
    `<uuid>.jpg` ohne Ordner, „eigenes Foto“ nur über `owner_id` (`photo_ok`, Migration `_29`). Alte Fotos verschiebt die
-   einmalige Edge Function `move-photos` (Verify JWT aus, ohne Eingaben, danach löschen). Frühestens eine Woche nach der
-   neuen Seite: `move-photos` noch einmal aufrufen, dann Migration `_30` (alter Ordner beim Hochladen verboten).
+   einmalige Edge Function `move-photos` (Verify JWT aus, ohne Eingaben, danach löschen). Etwa eine Stunde nach dem Merge
+   der Seite `move-photos` noch einmal aufrufen; frühestens eine Woche danach Migration `_30` (alter Ordner beim
+   Hochladen verboten, bricht ab, solange benutzte Fotos im Ordner liegen), dann `move-photos` löschen.
