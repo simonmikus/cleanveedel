@@ -1490,7 +1490,7 @@
   </form>
 </dialog>
 
-<script src="assets/cv.js?v=20261224a"></script>
+<script src="assets/cv.js?v=20261224b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -3959,7 +3959,7 @@ $("p-new").addEventListener("submit", async (e) => {
     if (CV.user) {
       let photo_path = null;
       const file = newPhoto.file;
-      if (file && me) photo_path = await CV.uploadPhoto(file, me.photo_key);
+      if (file && me) photo_path = await CV.uploadPhoto(file);
       try {
         const rows = await CV.api("/rest/v1/reports?select=" + REPORT_COLS, {
           method: "POST",
@@ -4155,7 +4155,7 @@ $("addSend").addEventListener("click", async () => {
   setMsg("addMsg", t(addPhoto.file ? "uploading" : "sending"));
   try {
     if (!me) await loadMe();
-    const photo = addPhoto.file ? await CV.uploadPhoto(addPhoto.file, me.photo_key) : null;
+    const photo = addPhoto.file ? await CV.uploadPhoto(addPhoto.file) : null;
     const a = await CV.rpc("add_to_report", { p_report: r.id, p_categories: cats, p_note: note || null, p_photo: photo });
     if (a && a.danger) r.danger = true;
     if (a && a.deadly) r.deadly = true;
@@ -4187,7 +4187,7 @@ $("dspSend").addEventListener("click", async () => {
   setMsg("dspMsg", t("uploading"));
   try {
     if (!me) await loadMe();
-    const photo = await CV.uploadPhoto(dspPhoto.file, me.photo_key);
+    const photo = await CV.uploadPhoto(dspPhoto.file);
     const res = await CV.rpc("dispute_cleanup", { p_report: r.id, p_photo: photo, p_note: $("dspText").value.trim() || null });
     dspPhoto.clear(); $("dspText").value = "";
     setDispute(false);
@@ -4227,8 +4227,8 @@ $("confirmBtn").addEventListener("click", async () => {
   setMsg("pinMsg", t("uploading"));
   try {
     const body = { report_id: r.id, user_id: CV.user.id, kind, disposal, stadtteil: $("veedelSel").value || null };
-    if (kind === "fotos") body.before_photo_path = await CV.uploadPhoto(fb, me.photo_key);
-    body.after_photo_path = await CV.uploadPhoto(fa, me.photo_key);
+    if (kind === "fotos") body.before_photo_path = await CV.uploadPhoto(fb);
+    body.after_photo_path = await CV.uploadPhoto(fa);
     await saveCleanup(r, body);
   } catch (err) {
     cleanupError(err);
@@ -4339,6 +4339,6 @@ syncHead();
 loadMe();
 loadStaff();
 </script>
-<script src="assets/route.js?v=20261224a"></script>
+<script src="assets/route.js?v=20261224b"></script>
 </body>
 </html>
